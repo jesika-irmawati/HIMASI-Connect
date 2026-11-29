@@ -5,8 +5,8 @@
 **Sumber acuan:** `agent/PRD(1).md`, `agent/design(1).md`, `agent/task-instruction.md`, `AGENTS.md`
 **Lokasi tasklist:** `agent/tasklist.md` — menggantikan `.agents/tasklist.md` yang tidak ada di repo
 **Terakhir diperbarui:** 29 November 2026
-**Progress:** **8%** (8/100 task)
-**Status:** Task 1.1-1.8 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, dan halaman error dasar 403/404/419/500 tersedia. Belum ada task implementasi fitur yang dikerjakan.
+**Progress:** **9%** (9/100 task)
+**Status:** Task 1.1-1.8 dan 2.1 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, halaman error dasar 403/404/419/500, serta migration `roles`, `permissions`, dan `permission_role` tersedia. Belum ada task implementasi fitur yang dikerjakan.
 
 > **Penting:** Jangan menandai task selesai sebelum benar-benar diimplementasikan dan diverifikasi. Setiap satu task atau satu grup task selesai, file ini wajib diperbarui.
 
@@ -69,8 +69,9 @@
 
 ## 2. Database & Migration
 
-- [ ] Task 2.1 - Membuat migration `roles`, `permissions`, dan `permission_role` `[Sedang]`
-  - Target: `database/migrations/*_create_roles_and_permissions_tables.php`.
+- [x] ✅ Task 2.1 - Membuat migration `roles`, `permissions`, dan `permission_role` `[Sedang]` (Selesai)
+  - **File:** `database/migrations/2026_11_29_173458_create_roles_and_permissions_tables.php`, `tests/Feature/RolePermissionSchemaTest.php`.
+  - **Catatan:** Tabel `roles` memuat `name` unik, `description` nullable, dan `is_system` untuk proteksi role sistem. Tabel `permissions` memuat `name` unik sebagai kunci pengecekan kode, `label`, `group_name` terindeks untuk pengelompokan UI, dan `description` nullable. Pivot `permission_role` memakai primary key gabungan `role_id` + `permission_id` serta foreign key `cascadeOnDelete` ke kedua tabel. Verifikasi MySQL: `php artisan migrate` berhasil, `migrate:rollback --step=1` menghapus ketiga tabel, lalu migration diterapkan kembali; uji cascade menunjukkan baris pivot terhapus saat role atau permission dihapus. Kompatibilitas SQLite `:memory:` diverifikasi melalui `RefreshDatabase`. `php artisan test`: **9 passed (28 assertions)**. Warning schema XML PHPUnit yang deprecated masih muncul. Model, seeder, dan kolom `role_id` pada `users` belum dibuat karena termasuk task berikutnya.
 - [ ] Task 2.2 - Membuat migration alter `users`: NIM, HP, prodi, foto, role_id, position, is_active, last_login_at `[Sedang]`
   - Target: `database/migrations/*_add_profile_and_role_fields_to_users_table.php`.
 - [ ] Task 2.3 - Membuat migration `discussions` `[Mudah]`
@@ -309,3 +310,4 @@
 | 28 November 2026 | 7% (7/100) | Task 1.7 selesai: konfigurasi PHPUnit SQLite `:memory:` dan `withoutVite()` diterapkan; blocker `pdo_sqlite` dilaporkan. |
 | 28 November 2026 | 7% (7/100) | Blocker Task 1.7 terselesaikan: `pdo_sqlite`/`sqlite3` aktif, SQLite `:memory:` dan `withoutVite()` terverifikasi, 4 test lulus. |
 | 29 November 2026 | 8% (8/100) | Task 1.8 selesai: struktur route web dan konvensi nama route, alias middleware `active`/`permission`, serta halaman error dasar 403/404/419/500 ditambahkan; 7 test lulus (22 assertions). |
+| 29 November 2026 | 9% (9/100) | Task 2.1 selesai: migration `roles`, `permissions`, dan `permission_role` dibuat; foreign key cascade, rollback, dan kompatibilitas SQLite terverifikasi; 9 test lulus (28 assertions). |
