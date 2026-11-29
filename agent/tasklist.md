@@ -4,7 +4,7 @@
 **Stack:** Laravel 10.50.5, PHP 8.1.10, Node 26.13.0, npm 11.20.0, Blade, Bootstrap 5, Vite 4, MySQL 8.0.30 (development), SQLite `:memory:` (testing)
 **Sumber acuan:** `agent/PRD(1).md`, `agent/design(1).md`, `agent/task-instruction.md`, `AGENTS.md`
 **Lokasi tasklist:** `agent/tasklist.md` — menggantikan `.agents/tasklist.md` yang tidak ada di repo
-**Terakhir diperbarui:** 28 November 2026
+**Terakhir diperbarui:** 29 November 2026
 **Progress:** **7%** (7/100 task)
 **Status:** Task 1.1-1.7 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; `pdo_sqlite` dan `sqlite3` sudah aktif. Belum ada task implementasi fitur yang dikerjakan.
 
@@ -60,7 +60,7 @@
   - **Catatan:** Disk `public` tetap mengarah ke `storage/app/public` dengan URL `/storage`; disk `private` baru mengarah ke `storage/app/private` dengan visibility `private` dan tanpa URL publik. `php artisan storage:link` berhasil membuat junction `public/storage` ke `storage/app/public`. Verifikasi tulis/baca pada kedua disk berhasil; file uji di disk private tidak dapat diakses melalui `public/storage`, lalu file uji dibersihkan.
 - [x] ✅ Task 1.7 - Konfigurasi PHPUnit SQLite `:memory:` dan `withoutVite()` pada TestCase `[Sedang]` (Selesai)
   - **File:** `phpunit.xml`, `tests/TestCase.php`, `tests/Feature/TestingConfigurationTest.php`, `.gitignore` (ignore cache PHPUnit), `php.ini` (ekstensi `pdo_sqlite` dan `sqlite3`).
-  - **Catatan:** `DB_CONNECTION=sqlite` dan `DB_DATABASE=:memory:` diaktifkan khusus untuk PHPUnit; koneksi utama tetap MySQL (`HIMASI-Connect`). `withoutVite()` ditambahkan di `setUp()`. Test suite berhasil: 4 passed (6 assertions), termasuk test konfigurasi testing dan test `withoutVite()`. Ekstensi `pdo_sqlite` dan `sqlite3` sudah aktif; koneksi SQLite `:memory:` berhasil diuji dan blocker sebelumnya sudah terselesaikan. PHPUnit juga memberi warning schema XML deprecated; belum diubah karena di luar scope task ini.
+  - **Catatan:** `DB_CONNECTION=sqlite` dan `DB_DATABASE=:memory:` diaktifkan khusus untuk PHPUnit; koneksi utama tetap MySQL (`HIMASI-Connect`). `withoutVite()` ditambahkan di `setUp()` TestCase. **Blocker `pdo_sqlite` dan `sqlite3` sudah terselesaikan:** kedua ekstensi aktif dan koneksi SQLite `:memory:` berhasil diuji. **Hasil verifikasi terakhir `php artisan test`: 4 passed (6 assertions)**, mencakup test konfigurasi SQLite `:memory:` dan test `withoutVite()`. **Warning yang tetap dicatat (belum diperbaiki, di luar scope task ini):** PHPUnit menampilkan `Your XML configuration validates against a deprecated schema. Migrate your XML configuration using "--migrate-configuration"!`; `phpunit.xml` masih memakai schema lama dan perlu dimigrasi pada task lanjutan.
 - [ ] Task 1.8 - Konfigurasi struktur route web, middleware alias, dan error pages dasar `[Sedang]`
   - Target: `routes/web.php`, `app/Http/Kernel.php`, `resources/views/errors/*`.
 
