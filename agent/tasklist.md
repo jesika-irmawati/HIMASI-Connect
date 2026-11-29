@@ -5,8 +5,8 @@
 **Sumber acuan:** `agent/PRD(1).md`, `agent/design(1).md`, `agent/task-instruction.md`, `AGENTS.md`
 **Lokasi tasklist:** `agent/tasklist.md` — menggantikan `.agents/tasklist.md` yang tidak ada di repo
 **Terakhir diperbarui:** 29 November 2026
-**Progress:** **7%** (7/100 task)
-**Status:** Task 1.1-1.7 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; `pdo_sqlite` dan `sqlite3` sudah aktif. Belum ada task implementasi fitur yang dikerjakan.
+**Progress:** **8%** (8/100 task)
+**Status:** Task 1.1-1.8 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, dan halaman error dasar 403/404/419/500 tersedia. Belum ada task implementasi fitur yang dikerjakan.
 
 > **Penting:** Jangan menandai task selesai sebelum benar-benar diimplementasikan dan diverifikasi. Setiap satu task atau satu grup task selesai, file ini wajib diperbarui.
 
@@ -61,8 +61,9 @@
 - [x] ✅ Task 1.7 - Konfigurasi PHPUnit SQLite `:memory:` dan `withoutVite()` pada TestCase `[Sedang]` (Selesai)
   - **File:** `phpunit.xml`, `tests/TestCase.php`, `tests/Feature/TestingConfigurationTest.php`, `.gitignore` (ignore cache PHPUnit), `php.ini` (ekstensi `pdo_sqlite` dan `sqlite3`).
   - **Catatan:** `DB_CONNECTION=sqlite` dan `DB_DATABASE=:memory:` diaktifkan khusus untuk PHPUnit; koneksi utama tetap MySQL (`HIMASI-Connect`). `withoutVite()` ditambahkan di `setUp()` TestCase. **Blocker `pdo_sqlite` dan `sqlite3` sudah terselesaikan:** kedua ekstensi aktif dan koneksi SQLite `:memory:` berhasil diuji. **Hasil verifikasi terakhir `php artisan test`: 4 passed (6 assertions)**, mencakup test konfigurasi SQLite `:memory:` dan test `withoutVite()`. **Warning yang tetap dicatat (belum diperbaiki, di luar scope task ini):** PHPUnit menampilkan `Your XML configuration validates against a deprecated schema. Migrate your XML configuration using "--migrate-configuration"!`; `phpunit.xml` masih memakai schema lama dan perlu dimigrasi pada task lanjutan.
-- [ ] Task 1.8 - Konfigurasi struktur route web, middleware alias, dan error pages dasar `[Sedang]`
-  - Target: `routes/web.php`, `app/Http/Kernel.php`, `resources/views/errors/*`.
+- [x] ✅ Task 1.8 - Konfigurasi struktur route web, middleware alias, dan error pages dasar `[Sedang]` (Selesai)
+  - **File:** `routes/web.php`, `app/Http/Kernel.php`, `resources/views/errors/layout.blade.php`, `resources/views/errors/403.blade.php`, `resources/views/errors/404.blade.php`, `resources/views/errors/419.blade.php`, `resources/views/errors/500.blade.php`, `tests/Feature/RouteConfigurationTest.php`.
+  - **Catatan:** `routes/web.php` diberi struktur dan konvensi nama route per modul (`auth.*`, `dashboard`, `forum.*`, `voting.*`, `activities.*`, `announcements.*`, `documents.*`, `notifications.*`, `profile.*`, `admin.*`); route `/` dinamai `home` dan route modul tetap didaftarkan pada Task 4.19. Di `Kernel.php`, seluruh alias standar Laravel diverifikasi dan alias aplikasi `active` serta `permission` didaftarkan; kelas middleware-nya baru dibuat pada Task 5.1-5.2 sehingga alias tersebut belum dipakai route mana pun. Empat halaman error dasar 403/404/419/500 dibuat dalam bahasa Indonesia dengan layout mandiri (belum memakai layout aplikasi/Bootstrap; penyempurnaan di Task 6.14). Verifikasi: `php artisan test` **7 passed (22 assertions)**, `php artisan route:list` menampilkan `/` sebagai `home`, dan `php artisan view:cache` berhasil. Warning schema XML PHPUnit yang deprecated masih muncul, sama seperti Task 1.7.
 
 ---
 
@@ -307,3 +308,4 @@
 | 28 November 2026 | 6% (6/100) | Task 1.6 selesai: disk public/private, direktori upload, dan storage link disiapkan. |
 | 28 November 2026 | 7% (7/100) | Task 1.7 selesai: konfigurasi PHPUnit SQLite `:memory:` dan `withoutVite()` diterapkan; blocker `pdo_sqlite` dilaporkan. |
 | 28 November 2026 | 7% (7/100) | Blocker Task 1.7 terselesaikan: `pdo_sqlite`/`sqlite3` aktif, SQLite `:memory:` dan `withoutVite()` terverifikasi, 4 test lulus. |
+| 29 November 2026 | 8% (8/100) | Task 1.8 selesai: struktur route web dan konvensi nama route, alias middleware `active`/`permission`, serta halaman error dasar 403/404/419/500 ditambahkan; 7 test lulus (22 assertions). |

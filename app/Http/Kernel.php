@@ -63,5 +63,18 @@ class Kernel extends HttpKernel
         'signed' => \App\Http\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+
+        /*
+         * Alias middleware aplikasi HIMASI Connect.
+         *
+         * Kelas middleware-nya dibuat pada task berikutnya:
+         * - `active`     : Task 5.1 (App\Http\Middleware\EnsureUserIsActive)
+         * - `permission` : Task 5.2 (App\Http\Middleware\EnsurePermission)
+         *
+         * Alias didaftarkan sekarang agar struktur route dan grup middleware
+         * dapat langsung memakainya setelah kelas tersebut tersedia.
+         */
+        'active' => \App\Http\Middleware\EnsureUserIsActive::class,
+        'permission' => \App\Http\Middleware\EnsurePermission::class,
     ];
 }
