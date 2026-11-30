@@ -5,8 +5,8 @@
 **Sumber acuan:** `agent/PRD(1).md`, `agent/design(1).md`, `agent/task-instruction.md`, `AGENTS.md`
 **Lokasi tasklist:** `agent/tasklist.md` — menggantikan `.agents/tasklist.md` yang tidak ada di repo
 **Terakhir diperbarui:** 30 November 2026
-**Progress:** **10%** (10/100 task)
-**Status:** Task 1.1-1.8, 2.1, dan 2.2 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, halaman error dasar 403/404/419/500, migration `roles`, `permissions`, `permission_role`, serta perluasan tabel `users` (profil, role, status, dan login terakhir) tersedia. Belum ada task implementasi fitur yang dikerjakan.
+**Progress:** **12%** (12/100 task)
+**Status:** Task 1.1-1.8 dan 2.1-2.4 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, halaman error dasar 403/404/419/500, migration `roles`, `permissions`, `permission_role`, perluasan tabel `users` (profil, role, status, dan login terakhir), serta tabel `discussions` dan `messages` tersedia. Belum ada task implementasi fitur yang dikerjakan.
 
 > **Penting:** Jangan menandai task selesai sebelum benar-benar diimplementasikan dan diverifikasi. Setiap satu task atau satu grup task selesai, file ini wajib diperbarui.
 
@@ -75,10 +75,12 @@
 - [x] ✅ Task 2.2 - Membuat migration alter `users`: NIM, HP, prodi, foto, role_id, position, is_active, last_login_at `[Sedang]` (Selesai)
   - **File:** `database/migrations/2026_11_29_174405_add_profile_and_role_fields_to_users_table.php`, `tests/Feature/UserProfileSchemaTest.php`.
   - **Catatan:** Kolom `nim` (varchar 20, nullable, unique), `no_hp` (varchar 20, nullable), `prodi` (nullable), `foto` (nullable), `role_id` (foreign key nullable ke `roles.id`, `restrictOnDelete`), `position` (nullable), `is_active` (boolean default `true`), dan `last_login_at` (timestamp nullable) ditambahkan. `down()` dibuat kompatibel MySQL dan SQLite. Verifikasi MySQL: `migrate`, `migrate:rollback --step=1`, lalu `migrate` ulang berhasil; FK `users_role_id_foreign` menolak `role_id` tidak valid (1452) dan menghapus role yang masih dipakai (1451). Pengujian SQLite `:memory:` mencakup tipe/nullability kolom, default aktif, penyimpanan profil/role, unique NIM, dan NIM null ganda: 5 test (51 assertions) lulus. **Keterbatasan:** SQLite tidak menerapkan foreign key yang ditambahkan lewat `ALTER TABLE`, sehingga constraint FK diverifikasi langsung di MySQL; rollback SQLite diuji dengan database file sementara. `php artisan test`: **14 passed (79 assertions)**; `vendor/bin/pint --test`: **56 file PASS**. Warning schema XML PHPUnit yang deprecated masih muncul.
-- [ ] Task 2.3 - Membuat migration `discussions` `[Mudah]`
-  - Target: `database/migrations/*_create_discussions_table.php`.
-- [ ] Task 2.4 - Membuat migration `messages` `[Mudah]`
-  - Target: `database/migrations/*_create_messages_table.php`.
+- [x] ✅ Task 2.3 - Membuat migration `discussions` `[Mudah]` (Selesai)
+  - **File:** `database/migrations/2026_11_30_000001_create_discussions_table.php`, `tests/Feature/ForumSchemaTest.php`.
+  - **Catatan:** Tabel `discussions` memuat `id`, `user_id` (FK ke `users`, `restrictOnDelete`), `title`, `description` (text), `category` (varchar 50, default `Umum`, index), `status` enum `open`/`closed` (default `open`, index), dan timestamps. Index gabungan `user_id`+`created_at` ditambahkan untuk daftar diskusi per pengguna. Verifikasi MySQL: migration, rollback, dan migrate ulang berhasil; SQLite: schema, index, foreign key, default kategori/status, serta penolakan status tidak valid terverifikasi. User yang memiliki diskusi tidak dapat dihapus agar riwayat forum tetap terjaga. **Asumsi yang perlu dikonfirmasi:** PRD hanya menyebut `Status_Diskusi` dan filter kategori tanpa daftar nilai; `category` dibuat string dengan default `Umum`, sedangkan `status` dibatasi `open`/`closed` untuk mendukung penutupan topik.
+- [x] ✅ Task 2.4 - Membuat migration `messages` `[Mudah]` (Selesai)
+  - **File:** `database/migrations/2026_11_30_000002_create_messages_table.php`, `tests/Feature/ForumSchemaTest.php`.
+  - **Catatan:** Tabel `messages` memuat `id`, `discussion_id` (FK ke `discussions`, `cascadeOnDelete`), `user_id` (FK ke `users`, `restrictOnDelete`), `body` (text), dan timestamps. Index gabungan `discussion_id`+`created_at` dan `user_id`+`created_at` ditambahkan untuk urutan pesan dan aktivitas pengguna. Verifikasi: rollback `messages` terpisah berhasil, penghapusan diskusi menghapus seluruh pesannya, user yang memiliki pesan tidak dapat dihapus, dan `discussion_id`/`user_id` tidak valid ditolak foreign key. `php artisan test`: **20 passed (147 assertions)**; `vendor/bin/pint --test`: **59 file PASS**. Warning schema XML PHPUnit yang deprecated masih muncul.
 - [ ] Task 2.5 - Membuat migration `votings` dan `voting_options` `[Sedang]`
   - Target: `database/migrations/*_create_votings_and_voting_options_tables.php`.
 - [ ] Task 2.6 - Membuat migration `votes` dengan unique constraint user+voting `[Sedang]`
@@ -313,3 +315,5 @@
 | 29 November 2026 | 8% (8/100) | Task 1.8 selesai: struktur route web dan konvensi nama route, alias middleware `active`/`permission`, serta halaman error dasar 403/404/419/500 ditambahkan; 7 test lulus (22 assertions). |
 | 29 November 2026 | 9% (9/100) | Task 2.1 selesai: migration `roles`, `permissions`, dan `permission_role` dibuat; foreign key cascade, rollback, dan kompatibilitas SQLite terverifikasi; 9 test lulus (28 assertions). |
 | 30 November 2026 | 10% (10/100) | Task 2.2 selesai: migration alter `users` (NIM, HP, prodi, foto, role_id, position, is_active, last_login_at) dan pengujian schema diperluas; FK `role_id` memakai `restrictOnDelete`, rollback MySQL/SQLite berhasil, 14 test lulus (79 assertions), Pint 56 file lulus. |
+| 30 November 2026 | 11% (11/100) | Task 2.3 selesai: migration `discussions` dengan FK `user_id` restrict, kategori/status terindeks, dan pengujian schema forum; rollback MySQL/SQLite berhasil. |
+| 30 November 2026 | 12% (12/100) | Task 2.4 selesai: migration `messages` dengan cascade dari diskusi, FK `user_id` restrict, index urutan pesan, dan pengujian cascade/FK; 20 test lulus (147 assertions), Pint 59 file lulus. |
