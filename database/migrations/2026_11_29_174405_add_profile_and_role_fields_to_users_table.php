@@ -29,8 +29,14 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropForeign(['role_id']);
+            if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+                $table->dropForeign(['role_id']);
+            }
+
             $table->dropUnique(['nim']);
+        });
+
+        Schema::table('users', function (Blueprint $table) {
             $table->dropColumn([
                 'nim',
                 'no_hp',

@@ -4,9 +4,9 @@
 **Stack:** Laravel 10.50.5, PHP 8.1.10, Node 26.13.0, npm 11.20.0, Blade, Bootstrap 5, Vite 4, MySQL 8.0.30 (development), SQLite `:memory:` (testing)
 **Sumber acuan:** `agent/PRD(1).md`, `agent/design(1).md`, `agent/task-instruction.md`, `AGENTS.md`
 **Lokasi tasklist:** `agent/tasklist.md` — menggantikan `.agents/tasklist.md` yang tidak ada di repo
-**Terakhir diperbarui:** 29 November 2026
-**Progress:** **9%** (9/100 task)
-**Status:** Task 1.1-1.8 dan 2.1 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, halaman error dasar 403/404/419/500, serta migration `roles`, `permissions`, dan `permission_role` tersedia. Belum ada task implementasi fitur yang dikerjakan.
+**Terakhir diperbarui:** 30 November 2026
+**Progress:** **10%** (10/100 task)
+**Status:** Task 1.1-1.8, 2.1, dan 2.2 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, halaman error dasar 403/404/419/500, migration `roles`, `permissions`, `permission_role`, serta perluasan tabel `users` (profil, role, status, dan login terakhir) tersedia. Belum ada task implementasi fitur yang dikerjakan.
 
 > **Penting:** Jangan menandai task selesai sebelum benar-benar diimplementasikan dan diverifikasi. Setiap satu task atau satu grup task selesai, file ini wajib diperbarui.
 
@@ -71,9 +71,10 @@
 
 - [x] ✅ Task 2.1 - Membuat migration `roles`, `permissions`, dan `permission_role` `[Sedang]` (Selesai)
   - **File:** `database/migrations/2026_11_29_173458_create_roles_and_permissions_tables.php`, `tests/Feature/RolePermissionSchemaTest.php`.
-  - **Catatan:** Tabel `roles` memuat `name` unik, `description` nullable, dan `is_system` untuk proteksi role sistem. Tabel `permissions` memuat `name` unik sebagai kunci pengecekan kode, `label`, `group_name` terindeks untuk pengelompokan UI, dan `description` nullable. Pivot `permission_role` memakai primary key gabungan `role_id` + `permission_id` serta foreign key `cascadeOnDelete` ke kedua tabel. Verifikasi MySQL: `php artisan migrate` berhasil, `migrate:rollback --step=1` menghapus ketiga tabel, lalu migration diterapkan kembali; uji cascade menunjukkan baris pivot terhapus saat role atau permission dihapus. Kompatibilitas SQLite `:memory:` diverifikasi melalui `RefreshDatabase`. `php artisan test`: **9 passed (28 assertions)**. Warning schema XML PHPUnit yang deprecated masih muncul. Model, seeder, dan kolom `role_id` pada `users` belum dibuat karena termasuk task berikutnya.
-- [ ] Task 2.2 - Membuat migration alter `users`: NIM, HP, prodi, foto, role_id, position, is_active, last_login_at `[Sedang]`
-  - Target: `database/migrations/*_add_profile_and_role_fields_to_users_table.php`.
+  - **Catatan:** Tabel `roles` memuat `name` unik, `description` nullable, dan `is_system` untuk proteksi role sistem. Tabel `permissions` memuat `name` unik sebagai kunci pengecekan kode, `label`, `group_name` terindeks untuk pengelompokan UI, dan `description` nullable. Pivot `permission_role` memakai primary key gabungan `role_id` + `permission_id` serta foreign key `cascadeOnDelete` ke kedua tabel. Verifikasi MySQL: `php artisan migrate` berhasil, `migrate:rollback --step=1` menghapus ketiga tabel, lalu migration diterapkan kembali; uji cascade menunjukkan baris pivot terhapus saat role atau permission dihapus. Kompatibilitas SQLite `:memory:` diverifikasi melalui `RefreshDatabase`. `php artisan test`: **9 passed (28 assertions)**. Warning schema XML PHPUnit yang deprecated masih muncul. Model, seeder, dan kolom `role_id` pada `users` belum dibuat pada saat Task 2.1; kolom `role_id` kemudian dibuat pada Task 2.2.
+- [x] ✅ Task 2.2 - Membuat migration alter `users`: NIM, HP, prodi, foto, role_id, position, is_active, last_login_at `[Sedang]` (Selesai)
+  - **File:** `database/migrations/2026_11_29_174405_add_profile_and_role_fields_to_users_table.php`, `tests/Feature/UserProfileSchemaTest.php`.
+  - **Catatan:** Kolom `nim` (varchar 20, nullable, unique), `no_hp` (varchar 20, nullable), `prodi` (nullable), `foto` (nullable), `role_id` (foreign key nullable ke `roles.id`, `restrictOnDelete`), `position` (nullable), `is_active` (boolean default `true`), dan `last_login_at` (timestamp nullable) ditambahkan. `down()` dibuat kompatibel MySQL dan SQLite. Verifikasi MySQL: `migrate`, `migrate:rollback --step=1`, lalu `migrate` ulang berhasil; FK `users_role_id_foreign` menolak `role_id` tidak valid (1452) dan menghapus role yang masih dipakai (1451). Pengujian SQLite `:memory:` mencakup tipe/nullability kolom, default aktif, penyimpanan profil/role, unique NIM, dan NIM null ganda: 5 test (51 assertions) lulus. **Keterbatasan:** SQLite tidak menerapkan foreign key yang ditambahkan lewat `ALTER TABLE`, sehingga constraint FK diverifikasi langsung di MySQL; rollback SQLite diuji dengan database file sementara. `php artisan test`: **14 passed (79 assertions)**; `vendor/bin/pint --test`: **56 file PASS**. Warning schema XML PHPUnit yang deprecated masih muncul.
 - [ ] Task 2.3 - Membuat migration `discussions` `[Mudah]`
   - Target: `database/migrations/*_create_discussions_table.php`.
 - [ ] Task 2.4 - Membuat migration `messages` `[Mudah]`
@@ -311,3 +312,4 @@
 | 28 November 2026 | 7% (7/100) | Blocker Task 1.7 terselesaikan: `pdo_sqlite`/`sqlite3` aktif, SQLite `:memory:` dan `withoutVite()` terverifikasi, 4 test lulus. |
 | 29 November 2026 | 8% (8/100) | Task 1.8 selesai: struktur route web dan konvensi nama route, alias middleware `active`/`permission`, serta halaman error dasar 403/404/419/500 ditambahkan; 7 test lulus (22 assertions). |
 | 29 November 2026 | 9% (9/100) | Task 2.1 selesai: migration `roles`, `permissions`, dan `permission_role` dibuat; foreign key cascade, rollback, dan kompatibilitas SQLite terverifikasi; 9 test lulus (28 assertions). |
+| 30 November 2026 | 10% (10/100) | Task 2.2 selesai: migration alter `users` (NIM, HP, prodi, foto, role_id, position, is_active, last_login_at) dan pengujian schema diperluas; FK `role_id` memakai `restrictOnDelete`, rollback MySQL/SQLite berhasil, 14 test lulus (79 assertions), Pint 56 file lulus. |
