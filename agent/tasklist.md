@@ -4,9 +4,9 @@
 **Stack:** Laravel 10.50.5, PHP 8.1.10, Node 26.13.0, npm 11.20.0, Blade, Bootstrap 5, Vite 4, MySQL 8.0.30 (development), SQLite `:memory:` (testing)
 **Sumber acuan:** `agent/PRD(1).md`, `agent/design(1).md`, `agent/task-instruction.md`, `AGENTS.md`
 **Lokasi tasklist:** `agent/tasklist.md` — menggantikan `.agents/tasklist.md` yang tidak ada di repo
-**Terakhir diperbarui:** 30 November 2026
-**Progress:** **12%** (12/100 task)
-**Status:** Task 1.1-1.8 dan 2.1-2.4 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, halaman error dasar 403/404/419/500, migration `roles`, `permissions`, `permission_role`, perluasan tabel `users` (profil, role, status, dan login terakhir), serta tabel `discussions` dan `messages` tersedia. Belum ada task implementasi fitur yang dikerjakan.
+**Terakhir diperbarui:** 1 Desember 2026
+**Progress:** **13%** (13/100 task)
+**Status:** Task 1.1-1.8 dan 2.1-2.5 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, halaman error dasar 403/404/419/500, migration `roles`, `permissions`, `permission_role`, perluasan tabel `users` (profil, role, status, dan login terakhir), serta tabel `discussions`, `messages`, `votings`, dan `voting_options` tersedia. Belum ada task implementasi fitur yang dikerjakan.
 
 > **Penting:** Jangan menandai task selesai sebelum benar-benar diimplementasikan dan diverifikasi. Setiap satu task atau satu grup task selesai, file ini wajib diperbarui.
 
@@ -81,8 +81,9 @@
 - [x] ✅ Task 2.4 - Membuat migration `messages` `[Mudah]` (Selesai)
   - **File:** `database/migrations/2026_11_30_000002_create_messages_table.php`, `tests/Feature/ForumSchemaTest.php`.
   - **Catatan:** Tabel `messages` memuat `id`, `discussion_id` (FK ke `discussions`, `cascadeOnDelete`), `user_id` (FK ke `users`, `restrictOnDelete`), `body` (text), dan timestamps. Index gabungan `discussion_id`+`created_at` dan `user_id`+`created_at` ditambahkan untuk urutan pesan dan aktivitas pengguna. Verifikasi: rollback `messages` terpisah berhasil, penghapusan diskusi menghapus seluruh pesannya, user yang memiliki pesan tidak dapat dihapus, dan `discussion_id`/`user_id` tidak valid ditolak foreign key. `php artisan test`: **20 passed (147 assertions)**; `vendor/bin/pint --test`: **59 file PASS**. Warning schema XML PHPUnit yang deprecated masih muncul.
-- [ ] Task 2.5 - Membuat migration `votings` dan `voting_options` `[Sedang]`
-  - Target: `database/migrations/*_create_votings_and_voting_options_tables.php`.
+- [x] ✅ Task 2.5 - Membuat migration `votings` dan `voting_options` `[Sedang]` (Selesai)
+  - **File:** `database/migrations/2026_11_30_000003_create_votings_and_voting_options_tables.php`, `tests/Feature/VotingSchemaTest.php`.
+  - **Catatan:** Tabel `votings` memuat `discussion_id` (nullable, unik, FK ke `discussions` dengan `nullOnDelete`), `title`, `question` (text), `starts_at`, `ends_at`, enum `status` `active`/`closed` (default `active`), timestamps, serta index gabungan `status`+`ends_at`. Relasi 1:1 diskusi-voting sesuai PRD diterapkan lewat unique `discussion_id`, sedangkan voting tetap boleh berdiri sendiri tanpa diskusi. Tabel `voting_options` memuat `voting_id` (FK `cascadeOnDelete`), `name`, `description` nullable, dan timestamps dengan unique `voting_id`+`name`. Verifikasi MySQL: `migrate`, `migrate:rollback --step=1`, lalu `migrate` ulang berhasil. Pengujian SQLite `:memory:` mencakup tipe/nullability kolom, index, foreign key, default status `active`, penolakan status tidak valid, cascade pilihan saat voting dihapus, diskusi yang dihapus tidak menghapus voting (hanya mengosongkan `discussion_id`), batas satu voting per diskusi, unique nama pilihan per voting, dan penolakan FK tidak valid. **Asumsi yang perlu dikonfirmasi:** PRD hanya menyebut `Status_Voting` tanpa daftar nilai, sehingga `status` dibatasi `active`/`closed`; relasi voting-kegiatan belum dibuat karena tabel `activities` baru dikerjakan pada Task 2.7. `php artisan test`: **28 passed (216 assertions)**, dengan `VotingSchemaTest` **8 passed (69 assertions)**; `vendor/bin/pint --test`: **61 file PASS**. Warning schema XML PHPUnit yang deprecated masih muncul.
 - [ ] Task 2.6 - Membuat migration `votes` dengan unique constraint user+voting `[Sedang]`
   - Target: `database/migrations/*_create_votes_table.php`.
 - [ ] Task 2.7 - Membuat migration `activities` `[Mudah]`
@@ -317,3 +318,4 @@
 | 30 November 2026 | 10% (10/100) | Task 2.2 selesai: migration alter `users` (NIM, HP, prodi, foto, role_id, position, is_active, last_login_at) dan pengujian schema diperluas; FK `role_id` memakai `restrictOnDelete`, rollback MySQL/SQLite berhasil, 14 test lulus (79 assertions), Pint 56 file lulus. |
 | 30 November 2026 | 11% (11/100) | Task 2.3 selesai: migration `discussions` dengan FK `user_id` restrict, kategori/status terindeks, dan pengujian schema forum; rollback MySQL/SQLite berhasil. |
 | 30 November 2026 | 12% (12/100) | Task 2.4 selesai: migration `messages` dengan cascade dari diskusi, FK `user_id` restrict, index urutan pesan, dan pengujian cascade/FK; 20 test lulus (147 assertions), Pint 59 file lulus. |
+| 1 Desember 2026 | 13% (13/100) | Task 2.5 selesai: migration `votings` dan `voting_options` dengan relasi 1:1 diskusi-voting, status `active`/`closed`, cascade pilihan, dan pengujian schema; 28 test lulus (216 assertions), Pint 61 file lulus. |
