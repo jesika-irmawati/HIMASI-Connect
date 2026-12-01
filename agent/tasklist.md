@@ -5,8 +5,8 @@
 **Sumber acuan:** `agent/PRD(1).md`, `agent/design(1).md`, `agent/task-instruction.md`, `AGENTS.md`
 **Lokasi tasklist:** `agent/tasklist.md` — menggantikan `.agents/tasklist.md` yang tidak ada di repo
 **Terakhir diperbarui:** 1 Desember 2026
-**Progress:** **16%** (16/100 task)
-**Status:** Task 1.1-1.8 dan 2.1-2.8 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, halaman error dasar 403/404/419/500, migration `roles`, `permissions`, `permission_role`, perluasan tabel `users` (profil, role, status, dan login terakhir), serta tabel `discussions`, `messages`, `votings`, `voting_options`, `votes`, `activities`, dan `tasks` tersedia. Belum ada task implementasi fitur yang dikerjakan.
+**Progress:** **17%** (17/100 task)
+**Status:** Task 1.1-1.8 dan 2.1-2.9 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, halaman error dasar 403/404/419/500, migration `roles`, `permissions`, `permission_role`, perluasan tabel `users` (profil, role, status, dan login terakhir), serta tabel `discussions`, `messages`, `votings`, `voting_options`, `votes`, `activities`, `tasks`, dan `announcements` tersedia. Belum ada task implementasi fitur yang dikerjakan.
 
 > **Penting:** Jangan menandai task selesai sebelum benar-benar diimplementasikan dan diverifikasi. Setiap satu task atau satu grup task selesai, file ini wajib diperbarui.
 
@@ -93,8 +93,9 @@
 - [x] ✅ Task 2.8 - Membuat migration `tasks` (pembagian tugas) `[Mudah]` (Selesai)
   - **File:** `database/migrations/2026_12_01_000003_create_tasks_table.php`, `tests/Feature/TaskSchemaTest.php`.
   - **Catatan:** Tabel `tasks` memuat `activity_id` (FK ke `activities`, `cascadeOnDelete`), `user_id` (FK ke `users`, `restrictOnDelete`), `title`, `description` (text nullable), `start_date` (date nullable), `due_date` (date nullable), enum `status` `todo`/`in_progress`/`done`/`cancelled` (default `todo`), dan timestamps. Index eksplisit `status`; index FK mengikuti konvensi Laravel. Cascade/restrict diverifikasi di MySQL. Verifikasi: `php artisan test` **46 passed (370 assertions)**, `vendor/bin/pint --test` **67 file PASS**. Warning schema XML PHPUnit yang deprecated masih muncul.
-- [ ] Task 2.9 - Membuat migration `announcements` `[Mudah]`
-  - Target: `database/migrations/*_create_announcements_table.php`.
+- [x] ✅ Task 2.9 - Membuat migration `announcements` `[Mudah]` (Selesai)
+  - **File:** `database/migrations/2026_12_01_000004_create_announcements_table.php`, `tests/Feature/AnnouncementSchemaTest.php`.
+  - **Catatan:** Tabel `announcements` memuat `user_id` (FK ke `users`, `restrictOnDelete`), `activity_id` (nullable, FK ke `activities`, `nullOnDelete`), `title`, `content` (text), `category` (varchar 50, default `Umum`), `image` (nullable), `is_important` (boolean, default false), enum `status` `draft`/`published`/`archived` (default `draft`), `published_at` (timestamp nullable), dan timestamps. Index `status`, `category`, `is_important`, `published_at`, dan composite `(status, published_at)` ditambahkan. Cascade/restrict diverifikasi di MySQL. Verifikasi: `php artisan test` **51 passed (435 assertions)**, `vendor/bin/pint --test` **69 file PASS**. Warning schema XML PHPUnit yang deprecated masih muncul.
 - [ ] Task 2.10 - Membuat migration `notifications` `[Sedang]`
   - Target: `database/migrations/*_create_notifications_table.php`.
 - [ ] Task 2.11 - Membuat migration `documents` `[Sedang]`
@@ -325,3 +326,4 @@
 | 1 Desember 2026 | 14% (14/100) | Task 2.6 selesai: migration `votes` dengan FK voting/opsi cascade, user restrict, unique user+voting, index agregasi hasil, dan pengujian schema; 36 test lulus (265 assertions), Pint 63 file lulus. |
 | 1 Desember 2026 | 15% (15/100) | Task 2.7 selesai: migration `activities` dengan FK `voting_id` nullable/unique/nullOnDelete, enum status 4 nilai, index `status`/`starts_at`, dan pengujian schema; 41 test lulus (318 assertions), Pint 65 file lulus. |
 | 1 Desember 2026 | 16% (16/100) | Task 2.8 selesai: migration `tasks` dengan FK `activity_id` cascade, `user_id` restrict, enum status 4 nilai, index `status`, dan pengujian schema; cascade/restrict diverifikasi MySQL; 46 test lulus (370 assertions), Pint 67 file lulus. |
+| 1 Desember 2026 | 17% (17/100) | Task 2.9 selesai: migration `announcements` dengan FK `user_id` restrict, `activity_id` nullOnDelete, enum status `draft`/`published`/`archived`, index yang diperlukan, dan pengujian schema; cascade/restrict diverifikasi MySQL; 51 test lulus (435 assertions), Pint 69 file lulus. |
