@@ -5,8 +5,8 @@
 **Sumber acuan:** `agent/PRD(1).md`, `agent/design(1).md`, `agent/task-instruction.md`, `AGENTS.md`
 **Lokasi tasklist:** `agent/tasklist.md` — menggantikan `.agents/tasklist.md` yang tidak ada di repo
 **Terakhir diperbarui:** 1 Desember 2026
-**Progress:** **19%** (19/100 task)
-**Status:** Task 1.1-1.8 dan 2.1-2.11 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, halaman error dasar 403/404/419/500, migration `roles`, `permissions`, `permission_role`, perluasan tabel `users` (profil, role, status, dan login terakhir), serta tabel `discussions`, `messages`, `votings`, `voting_options`, `votes`, `activities`, `tasks`, `announcements`, `notifications`, dan `documents` tersedia. Belum ada task implementasi fitur yang dikerjakan.
+**Progress:** **20%** (20/100 task)
+**Status:** Task 1.1-1.8 dan 2.1-2.12 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, halaman error dasar 403/404/419/500, migration `roles`, `permissions`, `permission_role`, perluasan tabel `users` (profil, role, status, dan login terakhir), tabel domain (`discussions`, `messages`, `votings`, `voting_options`, `votes`, `activities`, `tasks`, `announcements`, `notifications`, `documents`), serta seeder role, permission, dan akun demo tersedia. Belum ada task implementasi fitur yang dikerjakan.
 
 > **Penting:** Jangan menandai task selesai sebelum benar-benar diimplementasikan dan diverifikasi. Setiap satu task atau satu grup task selesai, file ini wajib diperbarui.
 
@@ -102,8 +102,9 @@
 - [x] ✅ Task 2.11 - Membuat migration `documents` `[Sedang]` (Selesai)
   - **File:** `database/migrations/2026_12_01_000006_create_documents_table.php`, `tests/Feature/DocumentSchemaTest.php`.
   - **Catatan:** Tabel `documents` memuat `user_id` (FK ke `users`, `restrictOnDelete`), `activity_id` (nullable, FK ke `activities`, `nullOnDelete`), `title`, `type` (varchar 50, default `Umum`), `description` (text nullable), `file_path`, `file_name`, `file_mime` (nullable), `file_size` (unsignedBigInteger nullable), dan timestamps. Index `type`, `created_at`, dan composite `(user_id, created_at)` ditambahkan. Restrict/nullOnDelete diverifikasi di MySQL. Verifikasi: `php artisan test` **61 passed (549 assertions)**, `vendor/bin/pint --test` **73 file PASS**. Warning schema XML PHPUnit yang deprecated masih muncul.
-- [ ] Task 2.12 - Membuat seeder roles, permissions, role-permission default, dan akun demo `[Sulit]`
-  - Target: `database/seeders/RolePermissionSeeder.php`, `database/seeders/UserSeeder.php`.
+- [x] ✅ Task 2.12 - Membuat seeder roles, permissions, role-permission default, dan akun demo `[Sulit]` (Selesai)
+  - **File:** `database/seeders/RolePermissionSeeder.php`, `database/seeders/UserSeeder.php`, `database/seeders/DatabaseSeeder.php`.
+  - **Catatan:** Seeder membuat 4 role sistem (`Super User`, `Pengurus`, `Anggota`, `Pembina`), 42 permission, dan pemetaan role-permission (Super User mengecualikan `voting.vote` dan `voting.create`). Pivot disinkronkan dalam transaksi DB. 5 akun demo dibuat dengan password `password`, termasuk Ketua dengan `position = 'Ketua'`. Seeder idempotent dan aman dijalankan berulang. Verifikasi: `php artisan db:seed` dua kali menghasilkan 4 role, 42 permission, 105 pivot, 5 user; `php artisan test` **61 passed (549 assertions)**; `vendor/bin/pint --test` **75 file PASS**. Warning schema XML PHPUnit yang deprecated masih muncul.
 - [ ] Task 2.13 - Membuat seeder data contoh forum, voting, kegiatan, pengumuman, dokumentasi, dan notifikasi `[Sedang]`
   - Target: `database/seeders/DemoDataSeeder.php`, `database/seeders/DatabaseSeeder.php`.
 
@@ -331,3 +332,4 @@
 | 1 Desember 2026 | 17% (17/100) | Task 2.9 selesai: migration `announcements` dengan FK `user_id` restrict, `activity_id` nullOnDelete, enum status `draft`/`published`/`archived`, index yang diperlukan, dan pengujian schema; cascade/restrict diverifikasi MySQL; 51 test lulus (435 assertions), Pint 69 file lulus. |
 | 1 Desember 2026 | 18% (18/100) | Task 2.10 selesai: migration `notifications` dengan FK `user_id` restrict, `announcement_id` nullOnDelete, enum `type` 4 nilai, `read_at` nullable, index yang diperlukan, dan pengujian schema; restrict/nullOnDelete diverifikasi MySQL; 56 test lulus (486 assertions), Pint 71 file lulus. |
 | 1 Desember 2026 | 19% (19/100) | Task 2.11 selesai: migration `documents` dengan FK `user_id` restrict, `activity_id` nullOnDelete, `type` varchar default `Umum`, metadata file, index yang diperlukan, dan pengujian schema; restrict/nullOnDelete diverifikasi MySQL; 61 test lulus (549 assertions), Pint 73 file lulus. |
+| 1 Desember 2026 | 20% (20/100) | Task 2.12 selesai: seeder role/permission (4 role, 42 permission), pemetaan role-permission dalam transaksi DB, dan 5 akun demo; idempotent; Super User tanpa `voting.vote` dan `voting.create`; 61 test lulus (549 assertions), Pint 75 file lulus. |
