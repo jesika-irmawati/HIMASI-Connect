@@ -5,8 +5,8 @@
 **Sumber acuan:** `agent/PRD(1).md`, `agent/design(1).md`, `agent/task-instruction.md`, `AGENTS.md`
 **Lokasi tasklist:** `agent/tasklist.md` — menggantikan `.agents/tasklist.md` yang tidak ada di repo
 **Terakhir diperbarui:** 1 Desember 2026
-**Progress:** **14%** (14/100 task)
-**Status:** Task 1.1-1.8 dan 2.1-2.6 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, halaman error dasar 403/404/419/500, migration `roles`, `permissions`, `permission_role`, perluasan tabel `users` (profil, role, status, dan login terakhir), serta tabel `discussions`, `messages`, `votings`, `voting_options`, dan `votes` tersedia. Belum ada task implementasi fitur yang dikerjakan.
+**Progress:** **15%** (15/100 task)
+**Status:** Task 1.1-1.8 dan 2.1-2.7 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, halaman error dasar 403/404/419/500, migration `roles`, `permissions`, `permission_role`, perluasan tabel `users` (profil, role, status, dan login terakhir), serta tabel `discussions`, `messages`, `votings`, `voting_options`, `votes`, dan `activities` tersedia. Belum ada task implementasi fitur yang dikerjakan.
 
 > **Penting:** Jangan menandai task selesai sebelum benar-benar diimplementasikan dan diverifikasi. Setiap satu task atau satu grup task selesai, file ini wajib diperbarui.
 
@@ -87,8 +87,9 @@
 - [x] ✅ Task 2.6 - Membuat migration `votes` dengan unique constraint user+voting `[Sedang]` (Selesai)
   - **File:** `database/migrations/2026_12_01_000001_create_votes_table.php`, `tests/Feature/VoteSchemaTest.php`.
   - **Catatan:** Tabel `votes` memuat `voting_id` (FK ke `votings`, `cascadeOnDelete`), `voting_option_id` (FK ke `voting_options`, `cascadeOnDelete`), `user_id` (FK ke `users`, `restrictOnDelete`), dan timestamps; `created_at` merepresentasikan tanggal/waktu memilih. Unique `user_id`+`voting_id` mencegah suara ganda per pengguna per voting, dan index `voting_id`+`voting_option_id` mendukung agregasi hasil. Verifikasi MySQL: `migrate`, `migrate:rollback --step=1`, lalu `migrate` ulang berhasil; `SHOW CREATE TABLE votes` mengonfirmasi unique `votes_user_id_voting_id_unique`, index `votes_voting_id_voting_option_id_index`, serta FK cascade/restrict. Pengujian SQLite `:memory:` mencakup struktur/tipe/nullability kolom, unique user+voting (termasuk percobaan suara kedua dengan opsi berbeda), satu suara per voting berbeda, banyak pengguna pada opsi yang sama, cascade voting ke opsi dan suara, cascade opsi ke suaranya saja, penolakan hapus user yang memiliki suara, dan penolakan FK tidak valid. **Ketentuan lanjutan (belum diimplementasikan):** suara yang sudah dikirim tidak dapat diubah; aturan ini diterapkan pada model/service/controller voting di Task 3.6 dan 4.9. `php artisan test`: **36 passed (265 assertions)**, dengan `VoteSchemaTest` **8 passed (49 assertions)**; `vendor/bin/pint --test`: **63 file PASS**. Warning schema XML PHPUnit yang deprecated masih muncul.
-- [ ] Task 2.7 - Membuat migration `activities` `[Mudah]`
-  - Target: `database/migrations/*_create_activities_table.php`.
+- [x] ✅ Task 2.7 - Membuat migration `activities` `[Mudah]` (Selesai)
+  - **File:** `database/migrations/2026_12_01_000002_create_activities_table.php`, `tests/Feature/ActivitySchemaTest.php`.
+  - **Catatan:** Tabel `activities` memuat `voting_id` (nullable, unique, FK ke `votings` dengan `nullOnDelete`), `title`, `type` (varchar 50 nullable), `description` (text), `starts_at` (timestamp), `location` (nullable), enum `status` `upcoming`/`ongoing`/`completed`/`cancelled` (default `upcoming`), `image` (nullable), dan timestamps. Index `status` dan `starts_at` ditambahkan. Tidak ada `user_id` atau `ends_at`. Verifikasi: `php artisan test` **41 passed (318 assertions)**, `vendor/bin/pint --test` **65 file PASS**. Warning schema XML PHPUnit yang deprecated masih muncul.
 - [ ] Task 2.8 - Membuat migration `tasks` (pembagian tugas) `[Mudah]`
   - Target: `database/migrations/*_create_tasks_table.php`.
 - [ ] Task 2.9 - Membuat migration `announcements` `[Mudah]`
@@ -321,3 +322,4 @@
 | 30 November 2026 | 12% (12/100) | Task 2.4 selesai: migration `messages` dengan cascade dari diskusi, FK `user_id` restrict, index urutan pesan, dan pengujian cascade/FK; 20 test lulus (147 assertions), Pint 59 file lulus. |
 | 1 Desember 2026 | 13% (13/100) | Task 2.5 selesai: migration `votings` dan `voting_options` dengan relasi 1:1 diskusi-voting, status `active`/`closed`, cascade pilihan, dan pengujian schema; 28 test lulus (216 assertions), Pint 61 file lulus. |
 | 1 Desember 2026 | 14% (14/100) | Task 2.6 selesai: migration `votes` dengan FK voting/opsi cascade, user restrict, unique user+voting, index agregasi hasil, dan pengujian schema; 36 test lulus (265 assertions), Pint 63 file lulus. |
+| 1 Desember 2026 | 15% (15/100) | Task 2.7 selesai: migration `activities` dengan FK `voting_id` nullable/unique/nullOnDelete, enum status 4 nilai, index `status`/`starts_at`, dan pengujian schema; 41 test lulus (318 assertions), Pint 65 file lulus. |
