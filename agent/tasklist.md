@@ -5,8 +5,8 @@
 **Sumber acuan:** `agent/PRD(1).md`, `agent/design(1).md`, `agent/task-instruction.md`, `AGENTS.md`
 **Lokasi tasklist:** `agent/tasklist.md` — menggantikan `.agents/tasklist.md` yang tidak ada di repo
 **Terakhir diperbarui:** 2 Desember 2026
-**Progress:** **22%** (22/100 task)
-**Status:** Task 1.1-1.8, 2.1-2.13, dan 3.1 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, halaman error dasar 403/404/419/500, migration `roles`, `permissions`, `permission_role`, perluasan tabel `users` (profil, role, status, dan login terakhir), tabel domain (`discussions`, `messages`, `votings`, `voting_options`, `votes`, `activities`, `tasks`, `announcements`, `notifications`, `documents`), seeder role/permission/akun demo, dan seeder data demo tersedia. Model `Role` dengan relasi `users`/`permissions` dan helper `isSystem` sudah tersedia. Belum ada task implementasi fitur yang dikerjakan.
+**Progress:** **23%** (23/100 task)
+**Status:** Task 1.1-1.8, 2.1-2.13, 3.1, dan 3.2 selesai. Konfigurasi testing SQLite `:memory:` dan `withoutVite()` terverifikasi; struktur route web, alias middleware `active`/`permission`, halaman error dasar 403/404/419/500, migration `roles`, `permissions`, `permission_role`, perluasan tabel `users` (profil, role, status, dan login terakhir), tabel domain (`discussions`, `messages`, `votings`, `voting_options`, `votes`, `activities`, `tasks`, `announcements`, `notifications`, `documents`), seeder role/permission/akun demo, dan seeder data demo tersedia. Model `Role` dan `Permission` dengan relasi pivot, helper `isSystem`, scope `group`, dan grouping permission sudah tersedia. Belum ada task implementasi fitur yang dikerjakan.
 
 > **Penting:** Jangan menandai task selesai sebelum benar-benar diimplementasikan dan diverifikasi. Setiap satu task atau satu grup task selesai, file ini wajib diperbarui.
 
@@ -116,8 +116,9 @@
 - [x] ✅ Task 3.1 - Membuat model `Role` dengan relasi users, permissions, dan helper `isSystem` `[Sedang]` (Selesai)
   - **File:** `app/Models/Role.php`, `tests/Feature/RoleModelTest.php`.
   - **Catatan:** Model `Role` memakai `HasFactory`, `$fillable` (`name`, `description`, `is_system`), cast boolean `is_system`, default `is_system = false`, relasi `users()` HasMany ke `User`, relasi `permissions()` BelongsToMany ke `Permission` melalui tabel `permission_role` tanpa timestamps, dan helper `isSystem()`. Verifikasi: `RoleModelTest` **5 passed (15 assertions)**; full suite `php artisan test` **66 passed (564 assertions)**; `vendor/bin/pint --test app/Models/Role.php tests/Feature/RoleModelTest.php` **2 file PASS**. Relasi `permissions()` baru diuji penuh pada Task 3.2 setelah model `Permission` tersedia. Warning schema XML PHPUnit yang deprecated masih muncul.
-- [ ] Task 3.2 - Membuat model `Permission` dengan relasi roles dan grouping `[Mudah]`
-  - Target: `app/Models/Permission.php`.
+- [x] ✅ Task 3.2 - Membuat model `Permission` dengan relasi roles dan grouping `[Mudah]` (Selesai)
+  - **File:** `app/Models/Permission.php`, `tests/Feature/PermissionModelTest.php`.
+  - **Catatan:** Model `Permission` memakai `HasFactory`, `$fillable` (`name`, `label`, `group_name`, `description`), relasi `roles()` BelongsToMany ke `Role` melalui tabel `permission_role` tanpa timestamps, scope `scopeGroup()` untuk filter `group_name`, dan helper statis `grouped()` yang mengurutkan `group_name` lalu `label` sebelum `groupBy('group_name')`. Verifikasi: `PermissionModelTest` **7 passed (21 assertions)** mencakup pivot dua arah, attach/detach, pivot tanpa kolom timestamp, scope group, grouping, dan unique name; full suite `php artisan test` **73 passed (585 assertions)**; `vendor/bin/pint --test app/Models/Permission.php tests/Feature/PermissionModelTest.php` **2 file PASS**. Warning schema XML PHPUnit yang deprecated masih muncul.
 - [ ] Task 3.3 - Memperbarui model `User`: relasi role, discussions, votes, tasks, notifications, documents; helper `hasPermission`, `isSuperUser`, `isActive` `[Sulit]`
   - Target: `app/Models/User.php`.
 - [ ] Task 3.4 - Membuat model `Discussion` dengan relasi user, messages, voting, dan scope status/search `[Sedang]`
@@ -337,3 +338,4 @@
 | 1 Desember 2026 | 20% (20/100) | Task 2.12 selesai: seeder role/permission (4 role, 42 permission), pemetaan role-permission dalam transaksi DB, dan 5 akun demo; idempotent; Super User tanpa `voting.vote` dan `voting.create`; 61 test lulus (549 assertions), Pint 75 file lulus. |
 | 1 Desember 2026 | 21% (21/100) | Task 2.13 selesai: DemoDataSeeder dengan 3 diskusi, 7 pesan, 2 voting, 5 pilihan, 6 suara, 3 kegiatan, 4 tugas, 3 pengumuman, 3 dokumen, 6 notifikasi; reseed atomik dan idempotent; unique constraint terpenuhi; Pembina/Super User tanpa vote demo; 61 test lulus (549 assertions), Pint 76 file lulus. |
 | 2 Desember 2026 | 22% (22/100) | Task 3.1 selesai: model `Role` dengan relasi `users`/`permissions`, helper `isSystem`, cast boolean, dan default non-sistem; `RoleModelTest` 5 test lulus (15 assertions); full suite 66 passed (564 assertions), Pint 2 file lulus. |
+| 2 Desember 2026 | 23% (23/100) | Task 3.2 selesai: model `Permission` dengan relasi pivot `roles`, scope `group`, dan helper `grouped`; `PermissionModelTest` 7 test lulus (21 assertions) mencakup pivot dua arah, attach/detach, pivot tanpa timestamps, grouping, dan unique name; full suite 73 passed (585 assertions), Pint 2 file lulus. |
