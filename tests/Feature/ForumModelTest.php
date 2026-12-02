@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Discussion;
+use App\Models\Message;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -151,6 +152,57 @@ class ForumModelTest extends TestCase
         }
     }
 
+    public function test_message_uses_expected_table_and_fillable_attributes(): void
+    {
+        $user = $this->createUser();
+        $discussion = $this->createDiscussion($user);
+
+        $message = Message::create([
+            'discussion_id' => $discussion->id,
+            'user_id' => $user->id,
+            'body' => 'Saya setuju dengan usulan tersebut.',
+        ]);
+
+        $this->assertSame('messages', $message->getTable());
+        $this->assertDatabaseHas('messages', [
+            'id' => $message->id,
+            'discussion_id' => $discussion->id,
+            'user_id' => $user->id,
+            'body' => 'Saya setuju dengan usulan tersebut.',
+        ]);
+    }
+
+    public function test_message_belongs_to_discussion_and_user(): void
+    {
+        $user = $this->createUser();
+        $discussion = $this->createDiscussion($user);
+        $message = $this->createMessage($discussion, $user);
+
+        $this->assertTrue($message->discussion->is($discussion));
+        $this->assertTrue($message->user->is($user));
+    }
+
+    public function test_discussion_has_many_messages(): void
+    {
+        $discussion = $this->createDiscussion();
+        $first = $this->createMessage($discussion);
+        $second = $this->createMessage($discussion);
+
+        $this->assertSame(2, $discussion->messages()->count());
+        $this->assertTrue($discussion->messages->contains($first));
+        $this->assertTrue($discussion->messages->contains($second));
+    }
+
+    public function test_deleting_discussion_cascades_its_messages(): void
+    {
+        $discussion = $this->createDiscussion();
+        $message = $this->createMessage($discussion);
+
+        $discussion->delete();
+
+        $this->assertDatabaseMissing('messages', ['id' => $message->id]);
+    }
+
     private function createUser(): User
     {
         return User::create([
@@ -175,6 +227,20 @@ class ForumModelTest extends TestCase
             'description' => $description,
             'category' => $category,
             'status' => $status,
+        ]);
+    }
+
+    private function createMessage(
+        Discussion $discussion,
+        ?User $user = null,
+        string $body = 'Pesan diskusi uji.'
+    ): Message {
+        $user ??= $this->createUser();
+
+        return Message::create([
+            'discussion_id' => $discussion->id,
+            'user_id' => $user->id,
+            'body' => $body,
         ]);
     }
 }
