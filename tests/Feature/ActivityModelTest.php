@@ -3,17 +3,27 @@
 namespace Tests\Feature;
 
 use App\Models\Activity;
+use App\Models\Task;
+use App\Models\User;
 use App\Models\Voting;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use ReflectionMethod;
 use Tests\TestCase;
 
 class ActivityModelTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+
+        parent::tearDown();
+    }
 
     public function test_activity_uses_expected_table_fillable_defaults_and_casts(): void
     {
@@ -193,6 +203,168 @@ class ActivityModelTest extends TestCase
         $this->assertNull($activity->voting_id);
         $this->assertNull($activity->voting);
         $this->assertDatabaseHas('activities', ['id' => $activity->id]);
+    }
+
+    public function test_task_uses_expected_table_fillable_defaults_and_casts(): void
+    {
+        $user = $this->createUser();
+        $activity = $this->createActivity();
+
+        $task = Task::create([
+            'activity_id' => $activity->id,
+            'user_id' => $user->id,
+            'title' => 'Menyusun Proposal Kegiatan',
+            'description' => 'Menyusun proposal untuk kegiatan mendatang.',
+            'start_date' => '2026-12-01',
+            'due_date' => '2026-12-10',
+            'status' => 'in_progress',
+        ]);
+
+        $this->assertSame('tasks', $task->getTable());
+        $this->assertInstanceOf(Carbon::class, $task->start_date);
+        $this->assertInstanceOf(Carbon::class, $task->due_date);
+        $this->assertSame('2026-12-01', $task->start_date->format('Y-m-d'));
+        $this->assertSame('2026-12-10', $task->due_date->format('Y-m-d'));
+        $this->assertTrue($task->activity->is($activity));
+        $this->assertTrue($task->user->is($user));
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'activity_id' => $activity->id,
+            'user_id' => $user->id,
+            'title' => 'Menyusun Proposal Kegiatan',
+            'description' => 'Menyusun proposal untuk kegiatan mendatang.',
+            'status' => 'in_progress',
+        ]);
+    }
+
+    public function test_task_defaults_to_todo_status_and_nullable_fields(): void
+    {
+        $task = $this->createTask($this->createActivity(), attributes: [
+            'description' => null,
+            'start_date' => null,
+            'due_date' => null,
+        ]);
+
+        $this->assertSame('todo', $task->status);
+        $this->assertNull($task->description);
+        $this->assertNull($task->start_date);
+        $this->assertNull($task->due_date);
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'description' => null,
+            'start_date' => null,
+            'due_date' => null,
+            'status' => 'todo',
+        ]);
+    }
+
+    public function test_activity_has_many_tasks(): void
+    {
+        $activity = $this->createActivity();
+        $first = $this->createTask($activity);
+        $second = $this->createTask($activity);
+
+        $this->assertSame(2, $activity->tasks()->count());
+        $this->assertTrue($activity->tasks->contains($first));
+        $this->assertTrue($activity->tasks->contains($second));
+    }
+
+    public function test_task_status_scopes(): void
+    {
+        $activity = $this->createActivity();
+        $tasks = [];
+
+        foreach (['todo', 'in_progress', 'done', 'cancelled'] as $status) {
+            $tasks[$status] = $this->createTask($activity, attributes: ['status' => $status]);
+        }
+
+        $this->assertSame([$tasks['todo']->id], Task::todo()->pluck('id')->all());
+        $this->assertSame([$tasks['in_progress']->id], Task::inProgress()->pluck('id')->all());
+        $this->assertSame([$tasks['done']->id], Task::done()->pluck('id')->all());
+        $this->assertSame([$tasks['cancelled']->id], Task::cancelled()->pluck('id')->all());
+        $this->assertSame(1, Task::status('in_progress')->count());
+        $this->assertSame(0, Task::status('archived')->count());
+    }
+
+    public function test_task_overdue_scope_and_helper(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-02 10:00:00'));
+
+        $activity = $this->createActivity();
+
+        $overdueTodo = $this->createTask($activity, attributes: [
+            'due_date' => '2026-12-01',
+            'status' => 'todo',
+        ]);
+        $overdueInProgress = $this->createTask($activity, attributes: [
+            'due_date' => '2026-12-01',
+            'status' => 'in_progress',
+        ]);
+        $dueToday = $this->createTask($activity, attributes: [
+            'due_date' => '2026-12-02',
+            'status' => 'todo',
+        ]);
+        $donePast = $this->createTask($activity, attributes: [
+            'due_date' => '2026-12-01',
+            'status' => 'done',
+        ]);
+        $cancelledPast = $this->createTask($activity, attributes: [
+            'due_date' => '2026-12-01',
+            'status' => 'cancelled',
+        ]);
+        $withoutDueDate = $this->createTask($activity, attributes: [
+            'due_date' => null,
+            'status' => 'todo',
+        ]);
+
+        $this->assertTrue($overdueTodo->isOverdue());
+        $this->assertTrue($overdueInProgress->isOverdue());
+        $this->assertFalse($dueToday->isOverdue());
+        $this->assertFalse($donePast->isOverdue());
+        $this->assertFalse($cancelledPast->isOverdue());
+        $this->assertFalse($withoutDueDate->isOverdue());
+
+        $this->assertSame(
+            [$overdueTodo->id, $overdueInProgress->id],
+            Task::overdue()->orderBy('id')->pluck('id')->all()
+        );
+    }
+
+    public function test_deleting_activity_cascades_tasks(): void
+    {
+        $activity = $this->createActivity();
+        $task = $this->createTask($activity);
+
+        $activity->delete();
+
+        $this->assertDatabaseMissing('tasks', ['id' => $task->id]);
+    }
+
+    private function createUser(): User
+    {
+        return User::create([
+            'name' => 'Pengguna Tugas',
+            'email' => Str::uuid()->toString().'@example.test',
+            'password' => 'rahasia',
+        ]);
+    }
+
+    private function createTask(
+        Activity $activity,
+        ?User $user = null,
+        array $attributes = []
+    ): Task {
+        $user ??= $this->createUser();
+
+        return Task::create(array_merge([
+            'activity_id' => $activity->id,
+            'user_id' => $user->id,
+            'title' => 'Tugas Uji',
+            'description' => 'Deskripsi tugas uji.',
+            'start_date' => null,
+            'due_date' => null,
+            'status' => 'todo',
+        ], $attributes));
     }
 
     private function createVoting(): Voting
