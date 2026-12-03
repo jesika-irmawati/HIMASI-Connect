@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -34,17 +35,29 @@ Route::get('/', function () {
 | Route Tamu
 |--------------------------------------------------------------------------
 |
-| Route login dan reset password menggunakan middleware `guest` dan akan
-| didaftarkan pada Task 4.1-4.2.
+| Route login menggunakan middleware `guest`. Route reset password akan
+| ditambahkan pada Task 4.2.
 |
 */
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthenticatedSessionController::class, 'create'])
+        ->name('auth.login');
+
+    Route::post('/login', [AuthenticatedSessionController::class, 'store'])
+        ->name('auth.login.store');
+});
 
 /*
 |--------------------------------------------------------------------------
 | Route Terautentikasi
 |--------------------------------------------------------------------------
 |
-| Route aplikasi menggunakan middleware `auth` dan `active` (Task 5.1).
-| Route per modul didaftarkan pada Task 4.19.
+| Route logout memakai middleware `auth` saja agar akun nonaktif tetap
+| dapat mengakhiri sesinya. Route modul lain didaftarkan pada Task 4.19.
 |
 */
+
+Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('auth.logout');
