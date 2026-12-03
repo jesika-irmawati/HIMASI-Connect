@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -66,10 +67,15 @@ Route::middleware('guest')->group(function () {
 | Route Terautentikasi
 |--------------------------------------------------------------------------
 |
-| Route logout memakai middleware `auth` saja agar akun nonaktif tetap
-| dapat mengakhiri sesinya. Route modul lain didaftarkan pada Task 4.19.
+| Dashboard hanya dapat diakses pengguna aktif yang sudah login. Route
+| logout memakai middleware `auth` saja agar akun nonaktif tetap dapat
+| mengakhiri sesinya. Route modul lain didaftarkan pada Task 4.19.
 |
 */
+
+Route::middleware(['auth', 'active'])->group(function () {
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+});
 
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')

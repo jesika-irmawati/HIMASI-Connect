@@ -1,4 +1,5 @@
 @import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
 
 :root {
     --himasi-blue: #1d4ed8;
@@ -91,4 +92,261 @@ body {
 
 .auth-card a:hover {
     color: var(--himasi-blue-dark);
+}
+
+/* --------------------------------------------------------------------------
+   Dashboard
+   -------------------------------------------------------------------------- */
+
+.app-page {
+    min-height: 100vh;
+    background: #f4f7fc;
+}
+
+.app-header {
+    background: #ffffff;
+    border-bottom: 1px solid var(--himasi-border);
+}
+
+.app-header .navbar {
+    min-height: 72px;
+}
+
+.app-shell {
+    display: flex;
+    align-items: stretch;
+    min-height: calc(100vh - 72px);
+}
+
+.app-sidebar {
+    position: sticky;
+    top: 72px;
+    flex: 0 0 280px;
+    width: 280px;
+    height: calc(100vh - 72px);
+    overflow-y: auto;
+    background: #ffffff;
+    border-right: 1px solid var(--himasi-border);
+}
+
+.app-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.sidebar-section-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8b95a5;
+}
+
+.app-sidebar .nav-link {
+    display: flex;
+    gap: 0.65rem;
+    align-items: center;
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.65rem;
+    color: #374151;
+}
+
+.app-sidebar .nav-link:hover {
+    color: var(--himasi-blue-dark);
+    background: var(--himasi-blue-light);
+}
+
+.app-sidebar .nav-link.active {
+    color: #ffffff;
+    background: var(--himasi-blue);
+}
+
+.app-sidebar .nav-link.disabled {
+    color: #9aa3af;
+    cursor: not-allowed;
+}
+
+.app-sidebar .nav-link .badge {
+    font-size: 0.65rem;
+}
+
+.app-user-role {
+    font-size: 0.72rem;
+}
+
+.avatar-initial {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--himasi-blue);
+    color: #ffffff;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.notification-indicator {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #f4f7fc;
+    color: var(--himasi-gray);
+}
+
+.notification-indicator .badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+}
+
+.dashboard-hero {
+    border: 0;
+    border-radius: 1rem;
+    background:
+        radial-gradient(circle at top left, rgba(242, 167, 195, 0.22), transparent 30rem),
+        linear-gradient(150deg, var(--himasi-blue-light) 0%, #ffffff 62%, #fdf1f6 100%);
+    box-shadow: 0 12px 35px rgba(22, 58, 138, 0.08);
+}
+
+.dashboard-hero h1 {
+    color: var(--himasi-blue-dark);
+}
+
+.dashboard-hero-meta {
+    min-width: 190px;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--himasi-border);
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.78);
+}
+
+.dashboard-stat-card,
+.dashboard-card {
+    border: 1px solid var(--himasi-border);
+    border-radius: 1rem;
+    box-shadow: 0 8px 24px rgba(22, 58, 138, 0.05);
+}
+
+.dashboard-card .card-header {
+    padding: 1rem 1.25rem;
+    background: #ffffff;
+    border-bottom: 1px solid var(--himasi-border);
+}
+
+.dashboard-card .card-body {
+    padding: 1.25rem;
+}
+
+.stat-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 0.85rem;
+    font-size: 1.2rem;
+}
+
+.schedule-date {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 0.75rem;
+    background: var(--himasi-blue-light);
+    color: var(--himasi-blue-dark);
+}
+
+.schedule-day {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.schedule-month {
+    margin-top: 0.2rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.35rem;
+}
+
+.calendar-weekday {
+    padding: 0.25rem 0;
+    color: var(--himasi-gray);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.calendar-day {
+    min-height: 92px;
+    padding: 0.35rem;
+    overflow: hidden;
+    border: 1px solid var(--himasi-border);
+    border-radius: 0.55rem;
+    background: #ffffff;
+}
+
+.calendar-day.is-outside {
+    color: #9aa3af;
+    background: #f8fafc;
+}
+
+.calendar-day.is-today {
+    border-color: var(--himasi-blue);
+    box-shadow: inset 0 0 0 1px var(--himasi-blue);
+}
+
+.calendar-date {
+    margin-bottom: 0.2rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.calendar-event {
+    margin-bottom: 0.15rem;
+    padding: 0.15rem 0.25rem;
+    overflow: hidden;
+    border-radius: 0.3rem;
+    background: var(--himasi-blue-light);
+    color: var(--himasi-blue-dark);
+    font-size: 0.65rem;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.calendar-more {
+    color: var(--himasi-gray);
+    font-size: 0.65rem;
+}
+
+@media (max-width: 991.98px) {
+    .app-sidebar {
+        display: none;
+    }
+
+    .calendar-day {
+        min-height: 72px;
+    }
+
+    .calendar-event {
+        font-size: 0.6rem;
+    }
 }
