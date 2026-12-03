@@ -84,3 +84,11 @@ body {
     border-color: var(--himasi-blue);
     box-shadow: 0 0 0 0.25rem rgba(29, 78, 216, 0.15);
 }
+
+.auth-card a {
+    color: var(--himasi-blue);
+}
+
+.auth-card a:hover {
+    color: var(--himasi-blue-dark);
+}

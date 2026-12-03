@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -35,8 +37,7 @@ Route::get('/', function () {
 | Route Tamu
 |--------------------------------------------------------------------------
 |
-| Route login menggunakan middleware `guest`. Route reset password akan
-| ditambahkan pada Task 4.2.
+| Route login dan reset password menggunakan middleware `guest`.
 |
 */
 
@@ -46,6 +47,18 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
         ->name('auth.login.store');
+
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])
+        ->name('auth.password.request');
+
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->name('auth.password.email');
+
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])
+        ->name('auth.password.reset');
+
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])
+        ->name('auth.password.store');
 });
 
 /*

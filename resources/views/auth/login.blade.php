@@ -117,7 +117,9 @@
                                     <label class="form-check-label" for="remember">Ingat saya</label>
                                 </div>
 
-                                <span class="small text-secondary">Lupa kata sandi? Hubungi Super User.</span>
+                                <a href="{{ route('auth.password.request') }}" class="small text-decoration-none">
+                                    Lupa kata sandi?
+                                </a>
                             </div>
 
                             <button type="submit" class="btn btn-primary w-100">
