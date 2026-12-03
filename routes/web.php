@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Forum\DiscussionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -67,14 +68,19 @@ Route::middleware('guest')->group(function () {
 | Route Terautentikasi
 |--------------------------------------------------------------------------
 |
-| Dashboard hanya dapat diakses pengguna aktif yang sudah login. Route
-| logout memakai middleware `auth` saja agar akun nonaktif tetap dapat
-| mengakhiri sesinya. Route modul lain didaftarkan pada Task 4.19.
+| Dashboard dan forum hanya dapat diakses pengguna aktif yang sudah login.
+| Setiap route modul memakai permission sesuai hak aksesnya. Route logout
+| memakai middleware `auth` saja agar akun nonaktif tetap dapat mengakhiri
+| sesinya. Route modul lain didaftarkan pada task fiturnya masing-masing.
 |
 */
 
 Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('/forum', [DiscussionController::class, 'index'])
+        ->middleware('permission:forum.view')
+        ->name('forum.index');
 });
 
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])

@@ -13,9 +13,9 @@
         [
             'label' => 'Forum Diskusi',
             'icon' => 'bi-chat-dots',
-            'route' => null,
-            'active' => false,
-            'available' => false,
+            'route' => 'forum.index',
+            'active' => request()->routeIs('forum.*'),
+            'available' => true,
             'permissions' => ['forum.view'],
         ],
         [
