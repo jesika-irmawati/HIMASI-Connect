@@ -3,9 +3,13 @@
 namespace App\Http\Controllers\Forum;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Forum\StoreDiscussionRequest;
 use App\Models\Discussion;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class DiscussionController extends Controller
@@ -40,11 +44,7 @@ class DiscussionController extends Controller
         $searchInput = $request->query('search');
         $search = is_string($searchInput) ? trim($searchInput) : '';
 
-        $categories = Discussion::query()
-            ->select('category')
-            ->distinct()
-            ->orderBy('category')
-            ->pluck('category');
+        $categories = $this->availableCategories();
 
         $categoryInput = $request->query('category');
         $category = is_string($categoryInput) && in_array($categoryInput, $categories->all(), true)
@@ -91,5 +91,81 @@ class DiscussionController extends Controller
             'status' => $status,
             'unreadNotifications' => $request->user()->notifications()->unread()->count(),
         ]);
+    }
+
+    /**
+     * Show the form for creating a new discussion.
+     */
+    public function create(Request $request): View
+    {
+        $categories = $this->availableCategories();
+
+        if (! $categories->contains('Umum')) {
+            $categories = $categories->push('Umum')->sort()->values();
+        }
+
+        return view('forum.create', [
+            'categories' => $categories,
+            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+        ]);
+    }
+
+    /**
+     * Store a newly created discussion.
+     */
+    public function store(StoreDiscussionRequest $request): RedirectResponse
+    {
+        $discussion = $request->user()->discussions()->create($request->validated());
+
+        return redirect()
+            ->route('forum.show', $discussion)
+            ->with('status', 'Topik diskusi berhasil dibuat.');
+    }
+
+    /**
+     * Display a discussion and its messages.
+     */
+    public function show(Request $request, Discussion $discussion): View
+    {
+        $discussion->load([
+            'user:id,name',
+            'messages' => fn (HasMany $query): HasMany => $query
+                ->with('user:id,name')
+                ->oldest()
+                ->orderBy('id'),
+        ])->loadCount('messages');
+
+        return view('forum.show', [
+            'discussion' => $discussion,
+            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+        ]);
+    }
+
+    /**
+     * Close the given discussion.
+     */
+    public function close(Discussion $discussion): RedirectResponse
+    {
+        $this->authorize('close', $discussion);
+
+        $discussion->update(['status' => 'closed']);
+
+        return redirect()
+            ->route('forum.show', $discussion)
+            ->with('status', 'Topik diskusi berhasil ditutup.');
+    }
+
+    /**
+     * Get the categories currently used by discussions.
+     *
+     * @return Collection<int, string>
+     */
+    private function availableCategories(): Collection
+    {
+        return Discussion::query()
+            ->select('category')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category');
     }
 }

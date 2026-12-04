@@ -19,6 +19,7 @@ class Voting extends Model
      * @var array<int, string>
      */
     protected $fillable = [
+        'user_id',
         'discussion_id',
         'title',
         'question',
@@ -45,6 +46,14 @@ class Voting extends Model
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
     ];
+
+    /**
+     * Get the user who created the voting.
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     /**
      * Get the discussion attached to the voting.
@@ -158,6 +167,15 @@ class Voting extends Model
     public function isClosed(): bool
     {
         return $this->status === 'closed' || $this->isEnded();
+    }
+
+    /**
+     * Determine whether the voting was created by the given user.
+     */
+    public function isCreatedBy(User $user): bool
+    {
+        return $this->user_id !== null
+            && (int) $this->user_id === (int) $user->getKey();
     }
 
     /**

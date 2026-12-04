@@ -17,6 +17,7 @@ class VotingSchemaTest extends TestCase
     {
         $this->assertTrue(Schema::hasColumns('votings', [
             'id',
+            'user_id',
             'discussion_id',
             'title',
             'question',
@@ -27,12 +28,18 @@ class VotingSchemaTest extends TestCase
             'updated_at',
         ]));
 
+        $this->assertColumnTypeIs('votings', 'user_id', ['integer', 'bigint']);
         $this->assertColumnTypeIs('votings', 'discussion_id', ['integer', 'bigint']);
         $this->assertColumnTypeIs('votings', 'title', ['varchar']);
         $this->assertColumnTypeIs('votings', 'question', ['text']);
         $this->assertColumnTypeIs('votings', 'starts_at', ['datetime', 'timestamp']);
         $this->assertColumnTypeIs('votings', 'ends_at', ['datetime', 'timestamp']);
         $this->assertColumnTypeIs('votings', 'status', ['varchar', 'enum']);
+
+        $this->assertTrue(
+            $this->column('votings', 'user_id')['nullable'],
+            'Kolom votings.user_id harus nullable agar voting lama tetap dapat dipertahankan.'
+        );
 
         $this->assertTrue(
             $this->column('votings', 'discussion_id')['nullable'],
@@ -49,6 +56,10 @@ class VotingSchemaTest extends TestCase
         $this->assertHasIndex('votings', ['discussion_id'], true);
         $this->assertHasIndex('votings', ['status', 'ends_at']);
         $this->assertForeignKey('votings', 'discussion_id', 'discussions', 'set null');
+
+        if ($this->supportsAlterTableForeignKeys()) {
+            $this->assertForeignKey('votings', 'user_id', 'users', 'restrict');
+        }
     }
 
     public function test_voting_options_table_has_expected_schema(): void
@@ -198,6 +209,19 @@ class VotingSchemaTest extends TestCase
             ],
         ];
 
+        if ($this->supportsAlterTableForeignKeys()) {
+            $invalidRows[] = [
+                'votings',
+                [
+                    'user_id' => 999999,
+                    'title' => 'Voting tanpa pembuat',
+                    'question' => 'Harus ditolak oleh foreign key.',
+                    'starts_at' => now(),
+                    'ends_at' => now()->addDay(),
+                ],
+            ];
+        }
+
         foreach ($invalidRows as [$table, $row]) {
             try {
                 DB::table($table)->insert($row + [
@@ -242,6 +266,14 @@ class VotingSchemaTest extends TestCase
         $this->assertNotNull($foreignKey, "Foreign key {$table}.{$column} tidak ditemukan.");
         $this->assertSame($foreignTable, $foreignKey['foreign_table']);
         $this->assertSame($onDelete, strtolower($foreignKey['on_delete']));
+    }
+
+    /**
+     * SQLite ignores foreign keys added to an existing table by Laravel.
+     */
+    private function supportsAlterTableForeignKeys(): bool
+    {
+        return DB::getDriverName() !== 'sqlite';
     }
 
     /**

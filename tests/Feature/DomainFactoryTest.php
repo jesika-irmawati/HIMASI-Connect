@@ -140,6 +140,8 @@ class DomainFactoryTest extends TestCase
         $voting = Voting::factory()->create();
 
         $this->assertNull($voting->discussion_id);
+        $this->assertNotNull($voting->user_id);
+        $this->assertTrue($voting->user->exists);
         $this->assertSame('active', $voting->status);
         $this->assertTrue($voting->isOpen());
         $this->assertSame(0, $voting->options()->count());
@@ -149,6 +151,12 @@ class DomainFactoryTest extends TestCase
 
         $this->assertTrue($attached->discussion->is($discussion));
         $this->assertTrue($discussion->voting->is($attached));
+
+        $creator = User::factory()->create();
+        $created = Voting::factory()->forCreator($creator)->create();
+
+        $this->assertTrue($created->user->is($creator));
+        $this->assertTrue($created->isCreatedBy($creator));
 
         $upcoming = Voting::factory()->upcoming()->create();
         $this->assertTrue($upcoming->isUpcoming());

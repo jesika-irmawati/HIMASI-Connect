@@ -21,18 +21,14 @@
                     </p>
                 </div>
 
-                <div class="d-flex align-items-center gap-2">
-                    <button
-                        class="btn btn-primary"
-                        type="button"
-                        disabled
-                        title="Fitur buat topik akan tersedia pada pengembangan berikutnya."
-                    >
-                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-                        Buat Topik Baru
-                    </button>
-                    <span class="badge rounded-pill text-bg-light border">Segera</span>
-                </div>
+                @if (auth()->user()?->hasPermission('forum.create'))
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="{{ route('forum.create') }}" class="btn btn-primary">
+                            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                            Buat Topik Baru
+                        </a>
+                    </div>
+                @endif
             </div>
         </div>
     </section>
@@ -123,7 +119,11 @@
                                 </span>
                             </div>
 
-                            <h3 class="h6 fw-semibold mb-2">{{ $discussion->title }}</h3>
+                            <h3 class="h6 fw-semibold mb-2">
+                                <a href="{{ route('forum.show', $discussion) }}" class="text-decoration-none text-reset">
+                                    {{ $discussion->title }}
+                                </a>
+                            </h3>
 
                             <p class="small text-secondary mb-3">
                                 {{ \Illuminate\Support\Str::limit($discussion->description, 180) }}
@@ -185,7 +185,11 @@
                                     <span class="avatar-initial flex-shrink-0">{{ $loop->iteration }}</span>
 
                                     <div class="flex-grow-1 overflow-hidden">
-                                        <div class="fw-semibold small text-break">{{ $popularDiscussion->title }}</div>
+                                        <div class="fw-semibold small text-break">
+                                            <a href="{{ route('forum.show', $popularDiscussion) }}" class="text-decoration-none text-reset">
+                                                {{ $popularDiscussion->title }}
+                                            </a>
+                                        </div>
                                         <div class="small text-secondary mt-1">
                                             {{ $popularDiscussion->recent_messages_count }} tanggapan
                                             · {{ $popularDiscussion->user?->name ?? 'Pengguna' }}

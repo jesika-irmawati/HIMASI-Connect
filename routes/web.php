@@ -5,6 +5,9 @@ use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Forum\DiscussionController;
+use App\Http\Controllers\Forum\MessageController;
+use App\Http\Controllers\Voting\VoteController;
+use App\Http\Controllers\Voting\VotingController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -81,6 +84,56 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/forum', [DiscussionController::class, 'index'])
         ->middleware('permission:forum.view')
         ->name('forum.index');
+
+    Route::get('/forum/create', [DiscussionController::class, 'create'])
+        ->middleware('permission:forum.create')
+        ->name('forum.create');
+
+    Route::post('/forum', [DiscussionController::class, 'store'])
+        ->middleware('permission:forum.create')
+        ->name('forum.store');
+
+    Route::get('/forum/{discussion}', [DiscussionController::class, 'show'])
+        ->whereNumber('discussion')
+        ->middleware('permission:forum.view')
+        ->name('forum.show');
+
+    Route::post('/forum/{discussion}/messages', [MessageController::class, 'store'])
+        ->whereNumber('discussion')
+        ->middleware('permission:forum.reply')
+        ->name('forum.messages.store');
+
+    Route::patch('/forum/{discussion}/close', [DiscussionController::class, 'close'])
+        ->whereNumber('discussion')
+        ->middleware('permission:forum.close')
+        ->name('forum.close');
+
+    Route::get('/voting', [VotingController::class, 'index'])
+        ->middleware('permission:voting.view')
+        ->name('voting.index');
+
+    Route::get('/voting/create', [VotingController::class, 'create'])
+        ->middleware('permission:voting.create')
+        ->name('voting.create');
+
+    Route::post('/voting', [VotingController::class, 'store'])
+        ->middleware('permission:voting.create')
+        ->name('voting.store');
+
+    Route::get('/voting/{voting}', [VoteController::class, 'show'])
+        ->whereNumber('voting')
+        ->middleware('permission:voting.view')
+        ->name('voting.show');
+
+    Route::post('/voting/{voting}/vote', [VoteController::class, 'store'])
+        ->whereNumber('voting')
+        ->middleware('permission:voting.vote')
+        ->name('voting.vote');
+
+    Route::patch('/voting/{voting}/close', [VotingController::class, 'close'])
+        ->whereNumber('voting')
+        ->middleware('permission:voting.close')
+        ->name('voting.close');
 });
 
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])

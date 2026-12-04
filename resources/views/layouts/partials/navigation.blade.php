@@ -21,9 +21,9 @@
         [
             'label' => 'Voting',
             'icon' => 'bi-check2-square',
-            'route' => null,
-            'active' => false,
-            'available' => false,
+            'route' => 'voting.index',
+            'active' => request()->routeIs('voting.*'),
+            'available' => true,
             'permissions' => ['voting.view'],
         ],
         [

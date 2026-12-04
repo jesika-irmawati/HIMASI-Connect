@@ -157,6 +157,19 @@ class User extends Authenticatable
     }
 
     /**
+     * Determine whether the user is the Ketua or Wakil Ketua of Pengurus.
+     */
+    public function isKetuaOrWakilKetua(): bool
+    {
+        if (! $this->relationLoaded('role')) {
+            $this->load('role');
+        }
+
+        return $this->role?->name === 'Pengurus'
+            && in_array($this->position, ['Ketua', 'Wakil Ketua'], true);
+    }
+
+    /**
      * Determine whether the user account is active.
      */
     public function isActive(): bool

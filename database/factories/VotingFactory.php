@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Discussion;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,6 +19,7 @@ class VotingFactory extends Factory
     public function definition(): array
     {
         return [
+            'user_id' => User::factory(),
             'discussion_id' => null,
             'title' => fake()->sentence(5),
             'question' => fake()->sentence().'?',
@@ -25,6 +27,18 @@ class VotingFactory extends Factory
             'ends_at' => now()->addWeek(),
             'status' => 'active',
         ];
+    }
+
+    /**
+     * Set the user who created the voting.
+     *
+     * @return $this
+     */
+    public function forCreator(User $user): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'user_id' => $user->id,
+        ]);
     }
 
     /**

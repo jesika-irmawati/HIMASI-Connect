@@ -269,6 +269,265 @@ class ForumTest extends TestCase
             });
     }
 
+    public function test_forum_create_store_and_show_routes_are_registered(): void
+    {
+        $this->assertTrue(Route::has('forum.create'));
+        $this->assertTrue(Route::has('forum.store'));
+        $this->assertTrue(Route::has('forum.show'));
+        $this->assertSame(url('/forum/create'), route('forum.create'));
+        $this->assertSame(url('/forum'), route('forum.store'));
+        $this->assertSame(url('/forum/10'), route('forum.show', 10));
+    }
+
+    public function test_guest_cannot_access_forum_create_store_or_detail(): void
+    {
+        $discussion = Discussion::factory()->create();
+
+        $this->get(route('forum.create'))
+            ->assertRedirect(route('auth.login'));
+
+        $this->post(route('forum.store'), [
+            'title' => 'Topik Tamu',
+            'category' => 'Umum',
+            'description' => 'Topik yang tidak boleh dibuat oleh tamu.',
+        ])->assertRedirect(route('auth.login'));
+
+        $this->get(route('forum.show', $discussion))
+            ->assertRedirect(route('auth.login'));
+
+        $this->assertDatabaseMissing('discussions', ['title' => 'Topik Tamu']);
+    }
+
+    public function test_user_without_forum_create_permission_cannot_create_discussion(): void
+    {
+        $user = $this->createUserWithPermissions(['forum.view']);
+
+        $this->actingAs($user)
+            ->get(route('forum.create'))
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->post(route('forum.store'), [
+                'title' => 'Topik Tanpa Izin',
+                'category' => 'Umum',
+                'description' => 'Topik yang tidak boleh dibuat tanpa izin.',
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('discussions', ['title' => 'Topik Tanpa Izin']);
+    }
+
+    public function test_user_without_forum_view_permission_cannot_view_discussion_detail(): void
+    {
+        $user = $this->createUserWithPermissions(['forum.create']);
+        $discussion = Discussion::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('forum.show', $discussion))
+            ->assertForbidden();
+    }
+
+    public function test_user_with_forum_create_permission_can_open_create_form(): void
+    {
+        $user = $this->createUserWithPermissions(['forum.view', 'forum.create']);
+        Discussion::factory()->create(['category' => 'Akademik']);
+
+        $this->actingAs($user)
+            ->get(route('forum.create'))
+            ->assertOk()
+            ->assertSee('Buat Topik Diskusi')
+            ->assertSee('name="title"', false)
+            ->assertSee('name="category"', false)
+            ->assertSee('name="description"', false)
+            ->assertSee('Akademik')
+            ->assertSee('action="'.route('forum.store').'"', false);
+    }
+
+    public function test_user_can_create_discussion(): void
+    {
+        $user = $this->createUserWithPermissions(
+            ['forum.view', 'forum.create'],
+            ['name' => 'Pembuat Topik Uji']
+        );
+        $otherUser = User::factory()->create();
+
+        $response = $this->actingAs($user)->post(route('forum.store'), [
+            'title' => '  Topik Baru Uji  ',
+            'category' => '  Akademik  ',
+            'description' => '  Deskripsi topik baru untuk pengujian.  ',
+            'user_id' => $otherUser->id,
+            'status' => 'closed',
+        ]);
+
+        $discussion = Discussion::query()
+            ->where('title', 'Topik Baru Uji')
+            ->firstOrFail();
+
+        $response
+            ->assertRedirect(route('forum.show', $discussion))
+            ->assertSessionHas('status', 'Topik diskusi berhasil dibuat.');
+
+        $this->assertDatabaseHas('discussions', [
+            'id' => $discussion->id,
+            'user_id' => $user->id,
+            'title' => 'Topik Baru Uji',
+            'category' => 'Akademik',
+            'description' => 'Deskripsi topik baru untuk pengujian.',
+            'status' => 'open',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('forum.show', $discussion))
+            ->assertOk()
+            ->assertSee('Topik Baru Uji')
+            ->assertSee('Deskripsi topik baru untuk pengujian.')
+            ->assertSee('Pembuat Topik Uji')
+            ->assertSee('Topik diskusi berhasil dibuat.');
+    }
+
+    public function test_store_validates_required_fields(): void
+    {
+        $user = $this->createUserWithPermissions(['forum.view', 'forum.create']);
+
+        $this->actingAs($user)
+            ->from(route('forum.create'))
+            ->post(route('forum.store'), [])
+            ->assertRedirect(route('forum.create'))
+            ->assertSessionHasErrors([
+                'title' => 'Judul topik wajib diisi.',
+                'category' => 'Kategori topik wajib diisi.',
+                'description' => 'Deskripsi topik wajib diisi.',
+            ]);
+
+        $this->assertDatabaseCount('discussions', 0);
+    }
+
+    public function test_store_validates_field_lengths(): void
+    {
+        $user = $this->createUserWithPermissions(['forum.view', 'forum.create']);
+
+        $this->actingAs($user)
+            ->from(route('forum.create'))
+            ->post(route('forum.store'), [
+                'title' => str_repeat('a', 256),
+                'category' => str_repeat('b', 51),
+                'description' => str_repeat('c', 5001),
+            ])
+            ->assertRedirect(route('forum.create'))
+            ->assertSessionHasErrors(['title', 'category', 'description']);
+
+        $this->assertDatabaseCount('discussions', 0);
+    }
+
+    public function test_discussion_detail_displays_description_and_messages(): void
+    {
+        $viewer = $this->createUserWithPermissions(['forum.view'], ['name' => 'Pembaca Detail Uji']);
+        $author = User::factory()->create(['name' => 'Penulis Detail Uji']);
+        $replier = User::factory()->create(['name' => 'Penanggap Detail Uji']);
+
+        $discussion = Discussion::factory()->create([
+            'user_id' => $author->id,
+            'title' => 'Diskusi Detail Uji',
+            'description' => 'Deskripsi lengkap topik detail.',
+            'category' => 'Akademik',
+            'status' => 'open',
+        ]);
+
+        $firstMessage = Message::factory()->create([
+            'discussion_id' => $discussion->id,
+            'user_id' => $replier->id,
+            'body' => 'Tanggapan pertama uji.',
+        ]);
+        $firstMessage->forceFill(['created_at' => now()->subHour()])->save();
+
+        $secondMessage = Message::factory()->create([
+            'discussion_id' => $discussion->id,
+            'user_id' => $author->id,
+            'body' => 'Tanggapan kedua uji.',
+        ]);
+        $secondMessage->forceFill(['created_at' => now()->subMinutes(30)])->save();
+
+        $this->actingAs($viewer)
+            ->get(route('forum.show', $discussion))
+            ->assertOk()
+            ->assertSee('Diskusi Detail Uji')
+            ->assertSee('Deskripsi lengkap topik detail.')
+            ->assertSee('Penulis Detail Uji')
+            ->assertSee('Penanggap Detail Uji')
+            ->assertSee('Akademik')
+            ->assertSee('Terbuka')
+            ->assertSee('2 tanggapan')
+            ->assertSeeInOrder(['Tanggapan pertama uji.', 'Tanggapan kedua uji.']);
+    }
+
+    public function test_discussion_detail_displays_closed_status_and_empty_state(): void
+    {
+        $viewer = $this->createUserWithPermissions(['forum.view']);
+
+        $discussion = Discussion::factory()->create([
+            'title' => 'Diskusi Tertutup Uji',
+            'description' => 'Topik ini sudah selesai dibahas.',
+            'status' => 'closed',
+        ]);
+
+        $this->actingAs($viewer)
+            ->get(route('forum.show', $discussion))
+            ->assertOk()
+            ->assertSee('Diskusi Tertutup Uji')
+            ->assertSee('Ditutup')
+            ->assertSee('Topik ini telah ditutup.')
+            ->assertSee('Belum ada tanggapan pada topik ini.');
+    }
+
+    public function test_discussion_detail_escapes_user_generated_content(): void
+    {
+        $viewer = $this->createUserWithPermissions(['forum.view']);
+        $author = User::factory()->create(['name' => 'Penulis Aman']);
+
+        $discussion = Discussion::factory()->create([
+            'user_id' => $author->id,
+            'title' => '<script>alert("judul")</script>',
+            'description' => '<b>Deskripsi aman</b>',
+        ]);
+
+        Message::factory()->create([
+            'discussion_id' => $discussion->id,
+            'user_id' => $author->id,
+            'body' => '<img src=x onerror=alert("pesan")>',
+        ]);
+
+        $this->actingAs($viewer)
+            ->get(route('forum.show', $discussion))
+            ->assertOk()
+            ->assertDontSee('<script>alert("judul")</script>', false)
+            ->assertDontSee('<b>Deskripsi aman</b>', false)
+            ->assertDontSee('<img src=x onerror=alert("pesan")>', false)
+            ->assertSee('&lt;script&gt;alert(&quot;judul&quot;)&lt;/script&gt;', false)
+            ->assertSee('&lt;b&gt;Deskripsi aman&lt;/b&gt;', false)
+            ->assertSee('&lt;img src=x onerror=alert(&quot;pesan&quot;)&gt;', false);
+    }
+
+    public function test_discussion_detail_returns_not_found_for_unknown_id(): void
+    {
+        $user = $this->createUserWithPermissions(['forum.view']);
+
+        $this->actingAs($user)
+            ->get(route('forum.show', 999999))
+            ->assertNotFound();
+    }
+
+    public function test_forum_index_links_to_create_and_detail_for_authorized_users(): void
+    {
+        $user = $this->createUserWithPermissions(['forum.view', 'forum.create']);
+        $discussion = Discussion::factory()->create(['title' => 'Topik Tautan Uji']);
+
+        $this->actingAs($user)
+            ->get(route('forum.index'))
+            ->assertOk()
+            ->assertSee(route('forum.create'))
+            ->assertSee(route('forum.show', $discussion));
+    }
+
     /**
      * Add messages to a discussion with a specific creation time.
      */

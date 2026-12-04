@@ -181,6 +181,7 @@ class DemoDataSeeder extends Seeder
 
             // Voting.
             $voting1Id = DB::table('votings')->insertGetId([
+                'user_id' => $ketuaId,
                 'discussion_id' => $discussionIds[0],
                 'title' => $votingTitles[0],
                 'question' => 'Apakah usulan program kerja disetujui?',
@@ -192,6 +193,7 @@ class DemoDataSeeder extends Seeder
             ]);
 
             $voting2Id = DB::table('votings')->insertGetId([
+                'user_id' => $ketuaId,
                 'discussion_id' => null,
                 'title' => $votingTitles[1],
                 'question' => 'Tema kegiatan mana yang dipilih?',
