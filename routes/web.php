@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\ActivityTaskController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -167,6 +168,24 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->whereNumber('activity')
         ->middleware('permission:activity.delete')
         ->name('activities.destroy');
+
+    Route::post('/activities/{activity}/tasks', [ActivityTaskController::class, 'store'])
+        ->whereNumber('activity')
+        ->middleware('permission:activity.task.manage')
+        ->scopeBindings()
+        ->name('activities.tasks.store');
+
+    Route::put('/activities/{activity}/tasks/{task}', [ActivityTaskController::class, 'update'])
+        ->whereNumber(['activity', 'task'])
+        ->middleware('permission:activity.task.manage')
+        ->scopeBindings()
+        ->name('activities.tasks.update');
+
+    Route::delete('/activities/{activity}/tasks/{task}', [ActivityTaskController::class, 'destroy'])
+        ->whereNumber(['activity', 'task'])
+        ->middleware('permission:activity.task.manage')
+        ->scopeBindings()
+        ->name('activities.tasks.destroy');
 });
 
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])

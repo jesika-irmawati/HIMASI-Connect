@@ -12,6 +12,13 @@ class Task extends Model
     use HasFactory;
 
     /**
+     * The statuses supported by a task.
+     *
+     * @var array<int, string>
+     */
+    public const STATUSES = ['todo', 'in_progress', 'done', 'cancelled'];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>

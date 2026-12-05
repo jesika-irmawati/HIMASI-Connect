@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Activity\StoreActivityRequest;
 use App\Http\Requests\Activity\UpdateActivityRequest;
 use App\Models\Activity;
+use App\Models\Task;
+use App\Models\User;
 use App\Models\Voting;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -123,8 +125,29 @@ class ActivityController extends Controller
         $activity->load('voting:id,title,status');
         $activity->loadCount(['tasks', 'announcements', 'documents']);
 
+        $canViewTasks = $request->user()->can('viewAny', Task::class);
+        $canManageTasks = $request->user()->can('create', Task::class);
+
+        if ($canViewTasks) {
+            $activity->load(['tasks' => function ($query): void {
+                $query->with('user:id,name')
+                    ->orderByRaw('due_date IS NULL')
+                    ->orderBy('due_date')
+                    ->orderBy('id');
+            }]);
+        }
+
         return view('activities.show', [
             'activity' => $activity,
+            'tasks' => $canViewTasks ? $activity->tasks : collect(),
+            'assignees' => $canManageTasks
+                ? User::query()
+                    ->where('is_active', true)
+                    ->orderBy('name')
+                    ->get(['id', 'name'])
+                : collect(),
+            'canViewTasks' => $canViewTasks,
+            'canManageTasks' => $canManageTasks,
             'canUpdate' => $request->user()->hasPermission('activity.update'),
             'canDelete' => $request->user()->hasPermission('activity.delete'),
             'unreadNotifications' => $request->user()->notifications()->unread()->count(),

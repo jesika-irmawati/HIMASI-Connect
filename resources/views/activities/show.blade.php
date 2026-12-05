@@ -120,6 +120,181 @@
                 </div>
             </section>
 
+            @if ($canViewTasks)
+                <section class="card dashboard-card mb-4" id="tugas">
+                    <div class="card-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-start gap-3">
+                        <div>
+                            <h2 class="h5 mb-1">Pembagian Tugas</h2>
+                            <p class="small text-secondary mb-0">
+                                Penanggung jawab, status, dan tenggat setiap tugas kegiatan.
+                            </p>
+                        </div>
+
+                        @if ($canManageTasks)
+                            <button
+                                class="btn btn-primary btn-sm"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#taskCreateForm"
+                                aria-expanded="{{ $errors->any() ? 'true' : 'false' }}"
+                                aria-controls="taskCreateForm"
+                            >
+                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                                Tambah Tugas
+                            </button>
+                        @endif
+                    </div>
+
+                    <div class="card-body">
+                        @if ($errors->any())
+                            <div class="alert alert-danger" role="alert">
+                                <div class="fw-semibold mb-1">Periksa kembali data tugas.</div>
+                                <ul class="mb-0 ps-3">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        @if ($canManageTasks)
+                            <div class="collapse {{ $errors->any() ? 'show' : '' }} mb-4" id="taskCreateForm">
+                                <div class="border rounded-3 bg-light-subtle p-3">
+                                    <h3 class="h6 mb-3">Tambah Tugas</h3>
+
+                                    <form method="POST" action="{{ route('activities.tasks.store', $activity) }}">
+                                        @csrf
+
+                                        @include('activities.partials.task-form', [
+                                            'task' => null,
+                                            'submitLabel' => 'Simpan Tugas',
+                                        ])
+                                    </form>
+                                </div>
+                            </div>
+                        @endif
+
+                        @if ($tasks->isEmpty())
+                            <div class="text-center text-secondary py-4">
+                                <i class="bi bi-list-check fs-3 d-block mb-2" aria-hidden="true"></i>
+                                <p class="mb-0">Belum ada pembagian tugas untuk kegiatan ini.</p>
+                            </div>
+                        @else
+                            <div class="list-group list-group-flush">
+                                @foreach ($tasks as $task)
+                                    @php
+                                        $taskBadges = [
+                                            'todo' => ['label' => 'Belum dikerjakan', 'class' => 'text-bg-secondary'],
+                                            'in_progress' => ['label' => 'Sedang dikerjakan', 'class' => 'text-bg-primary'],
+                                            'done' => ['label' => 'Selesai', 'class' => 'text-bg-success'],
+                                            'cancelled' => ['label' => 'Dibatalkan', 'class' => 'text-bg-danger'],
+                                        ];
+
+                                        $taskBadge = $taskBadges[$task->status] ?? [
+                                            'label' => ucfirst($task->status),
+                                            'class' => 'text-bg-light border',
+                                        ];
+                                    @endphp
+
+                                    <div class="list-group-item px-0 py-3">
+                                        <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+                                            <div>
+                                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                                    <h3 class="h6 mb-0">{{ $task->title }}</h3>
+                                                    <span class="badge {{ $taskBadge['class'] }}">{{ $taskBadge['label'] }}</span>
+
+                                                    @if ($task->isOverdue())
+                                                        <span class="badge text-bg-warning">
+                                                            <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+                                                            Terlambat
+                                                        </span>
+                                                    @endif
+                                                </div>
+
+                                                <p class="small text-secondary mb-1">
+                                                    <i class="bi bi-person me-1" aria-hidden="true"></i>
+                                                    {{ $task->user?->name ?? 'Pengguna tidak tersedia' }}
+                                                </p>
+
+                                                @if ($task->start_date || $task->due_date)
+                                                    <p class="small text-secondary mb-1">
+                                                        <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
+
+                                                        @if ($task->start_date)
+                                                            Mulai {{ $task->start_date->locale('id')->translatedFormat('d M Y') }}
+                                                        @endif
+
+                                                        @if ($task->start_date && $task->due_date)
+                                                            <span class="mx-1">·</span>
+                                                        @endif
+
+                                                        @if ($task->due_date)
+                                                            Tenggat {{ $task->due_date->locale('id')->translatedFormat('d M Y') }}
+                                                        @endif
+                                                    </p>
+                                                @endif
+
+                                                @if ($task->description)
+                                                    <p class="small mb-0 text-break">{{ $task->description }}</p>
+                                                @endif
+                                            </div>
+
+                                            @if ($canManageTasks)
+                                                <div class="d-flex flex-wrap gap-2 align-items-start">
+                                                    <button
+                                                        class="btn btn-sm btn-outline-primary"
+                                                        type="button"
+                                                        data-bs-toggle="collapse"
+                                                        data-bs-target="#taskEdit{{ $task->id }}"
+                                                        aria-expanded="false"
+                                                        aria-controls="taskEdit{{ $task->id }}"
+                                                    >
+                                                        <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
+                                                        Edit
+                                                    </button>
+
+                                                    <form
+                                                        method="POST"
+                                                        action="{{ route('activities.tasks.destroy', [$activity, $task]) }}"
+                                                        onsubmit="return confirm('Hapus tugas ini? Tindakan ini tidak dapat dibatalkan.')"
+                                                    >
+                                                        @csrf
+                                                        @method('DELETE')
+
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                            <i class="bi bi-trash me-1" aria-hidden="true"></i>
+                                                            Hapus
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            @endif
+                                        </div>
+
+                                        @if ($canManageTasks)
+                                            <div class="collapse mt-3" id="taskEdit{{ $task->id }}">
+                                                <div class="border rounded-3 bg-light-subtle p-3">
+                                                    <h4 class="h6 mb-3">Edit Tugas</h4>
+
+                                                    <form method="POST" action="{{ route('activities.tasks.update', [$activity, $task]) }}">
+                                                        @csrf
+                                                        @method('PUT')
+
+                                                        @include('activities.partials.task-form', [
+                                                            'task' => $task,
+                                                            'submitLabel' => 'Simpan Perubahan',
+                                                        ])
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                </section>
+            @endif
+
             @if ($activity->voting)
                 <section class="card dashboard-card">
                     <div class="card-header">
@@ -165,8 +340,10 @@
                         <dt class="col-5 text-secondary fw-normal">Lokasi</dt>
                         <dd class="col-7 text-end fw-semibold">{{ $activity->location ?: '—' }}</dd>
 
-                        <dt class="col-5 text-secondary fw-normal">Pembagian tugas</dt>
-                        <dd class="col-7 text-end fw-semibold">{{ $activity->tasks_count }} tugas</dd>
+                        @if ($canViewTasks)
+                            <dt class="col-5 text-secondary fw-normal">Pembagian tugas</dt>
+                            <dd class="col-7 text-end fw-semibold">{{ $activity->tasks_count }} tugas</dd>
+                        @endif
 
                         <dt class="col-5 text-secondary fw-normal">Pengumuman</dt>
                         <dd class="col-7 text-end fw-semibold">{{ $activity->announcements_count }}</dd>
@@ -185,8 +362,7 @@
                 <div class="card-body">
                     <p class="small text-secondary mb-0">
                         <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-                        Pembagian tugas dan dokumentasi kegiatan akan tersedia melalui modul terkait
-                        sesuai hak akses pengguna.
+                        Dokumentasi kegiatan akan tersedia melalui modul terkait sesuai hak akses pengguna.
                     </p>
                 </div>
             </section>
