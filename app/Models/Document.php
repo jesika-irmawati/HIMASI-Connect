@@ -12,6 +12,13 @@ class Document extends Model
     use HasFactory;
 
     /**
+     * Suggested document types shown in forms and filters.
+     *
+     * @var array<int, string>
+     */
+    public const TYPES = ['Umum', 'Proposal', 'LPJ', 'Laporan', 'Keputusan'];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
@@ -45,6 +52,29 @@ class Document extends Model
     protected $casts = [
         'file_size' => 'integer',
     ];
+
+    /**
+     * Get a human-readable label for the stored file size.
+     */
+    public function fileSizeLabel(): string
+    {
+        if ($this->file_size === null) {
+            return 'Tidak diketahui';
+        }
+
+        $size = max(0, (int) $this->file_size);
+        $units = ['B', 'KB', 'MB', 'GB'];
+        $power = $size > 0 ? (int) floor(log($size, 1024)) : 0;
+        $power = min($power, count($units) - 1);
+
+        $value = number_format($size / (1024 ** $power), $power === 0 ? 0 : 1, ',', '.');
+
+        if ($power > 0) {
+            $value = rtrim(rtrim($value, '0'), ',');
+        }
+
+        return $value.' '.$units[$power];
+    }
 
     /**
      * Get the user who uploaded the document.

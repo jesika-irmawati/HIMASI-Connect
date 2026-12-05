@@ -45,9 +45,9 @@
         [
             'label' => 'Manajemen Dokumentasi',
             'icon' => 'bi-folder2-open',
-            'route' => null,
-            'active' => false,
-            'available' => false,
+            'route' => 'documents.index',
+            'active' => request()->routeIs('documents.*'),
+            'available' => true,
             'permissions' => ['document.view'],
         ],
         [

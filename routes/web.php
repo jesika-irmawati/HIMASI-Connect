@@ -7,6 +7,8 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\DocumentDownloadController;
 use App\Http\Controllers\Forum\DiscussionController;
 use App\Http\Controllers\Forum\MessageController;
 use App\Http\Controllers\Voting\VoteController;
@@ -229,6 +231,43 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->whereNumber('announcement')
         ->middleware('permission:announcement.archive')
         ->name('announcements.archive');
+
+    Route::get('/documents', [DocumentController::class, 'index'])
+        ->middleware('permission:document.view')
+        ->name('documents.index');
+
+    Route::get('/documents/create', [DocumentController::class, 'create'])
+        ->middleware('permission:document.create')
+        ->name('documents.create');
+
+    Route::post('/documents', [DocumentController::class, 'store'])
+        ->middleware('permission:document.create')
+        ->name('documents.store');
+
+    Route::get('/documents/{document}/download', DocumentDownloadController::class)
+        ->whereNumber('document')
+        ->middleware('permission:document.download')
+        ->name('documents.download');
+
+    Route::get('/documents/{document}', [DocumentController::class, 'show'])
+        ->whereNumber('document')
+        ->middleware('permission:document.view')
+        ->name('documents.show');
+
+    Route::get('/documents/{document}/edit', [DocumentController::class, 'edit'])
+        ->whereNumber('document')
+        ->middleware('permission:document.update')
+        ->name('documents.edit');
+
+    Route::put('/documents/{document}', [DocumentController::class, 'update'])
+        ->whereNumber('document')
+        ->middleware('permission:document.update')
+        ->name('documents.update');
+
+    Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])
+        ->whereNumber('document')
+        ->middleware('permission:document.delete')
+        ->name('documents.destroy');
 });
 
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
