@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\ActivityTaskController;
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -186,6 +187,48 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('permission:activity.task.manage')
         ->scopeBindings()
         ->name('activities.tasks.destroy');
+
+    Route::get('/announcements', [AnnouncementController::class, 'index'])
+        ->middleware('permission:announcement.view')
+        ->name('announcements.index');
+
+    Route::get('/announcements/create', [AnnouncementController::class, 'create'])
+        ->middleware('permission:announcement.create')
+        ->name('announcements.create');
+
+    Route::post('/announcements', [AnnouncementController::class, 'store'])
+        ->middleware('permission:announcement.create')
+        ->name('announcements.store');
+
+    Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])
+        ->whereNumber('announcement')
+        ->middleware('permission:announcement.view')
+        ->name('announcements.show');
+
+    Route::get('/announcements/{announcement}/edit', [AnnouncementController::class, 'edit'])
+        ->whereNumber('announcement')
+        ->middleware('permission:announcement.update')
+        ->name('announcements.edit');
+
+    Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])
+        ->whereNumber('announcement')
+        ->middleware('permission:announcement.update')
+        ->name('announcements.update');
+
+    Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])
+        ->whereNumber('announcement')
+        ->middleware('permission:announcement.delete')
+        ->name('announcements.destroy');
+
+    Route::patch('/announcements/{announcement}/publish', [AnnouncementController::class, 'publish'])
+        ->whereNumber('announcement')
+        ->middleware('permission:announcement.publish')
+        ->name('announcements.publish');
+
+    Route::patch('/announcements/{announcement}/archive', [AnnouncementController::class, 'archive'])
+        ->whereNumber('announcement')
+        ->middleware('permission:announcement.archive')
+        ->name('announcements.archive');
 });
 
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])

@@ -37,9 +37,9 @@
         [
             'label' => 'Pengumuman Kegiatan',
             'icon' => 'bi-megaphone',
-            'route' => null,
-            'active' => false,
-            'available' => false,
+            'route' => 'announcements.index',
+            'active' => request()->routeIs('announcements.*'),
+            'available' => true,
             'permissions' => ['announcement.view'],
         ],
         [

@@ -13,6 +13,20 @@ class Announcement extends Model
     use HasFactory;
 
     /**
+     * Announcement statuses accepted by the application.
+     *
+     * @var array<int, string>
+     */
+    public const STATUSES = ['draft', 'published', 'archived'];
+
+    /**
+     * Suggested announcement categories.
+     *
+     * @var array<int, string>
+     */
+    public const CATEGORIES = ['Umum', 'Kegiatan', 'Rapat', 'Akademik', 'Organisasi', 'Prestasi'];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
