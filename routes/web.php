@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -134,6 +135,38 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->whereNumber('voting')
         ->middleware('permission:voting.close')
         ->name('voting.close');
+
+    Route::get('/activities', [ActivityController::class, 'index'])
+        ->middleware('permission:activity.view')
+        ->name('activities.index');
+
+    Route::get('/activities/create', [ActivityController::class, 'create'])
+        ->middleware('permission:activity.create')
+        ->name('activities.create');
+
+    Route::post('/activities', [ActivityController::class, 'store'])
+        ->middleware('permission:activity.create')
+        ->name('activities.store');
+
+    Route::get('/activities/{activity}', [ActivityController::class, 'show'])
+        ->whereNumber('activity')
+        ->middleware('permission:activity.view')
+        ->name('activities.show');
+
+    Route::get('/activities/{activity}/edit', [ActivityController::class, 'edit'])
+        ->whereNumber('activity')
+        ->middleware('permission:activity.update')
+        ->name('activities.edit');
+
+    Route::put('/activities/{activity}', [ActivityController::class, 'update'])
+        ->whereNumber('activity')
+        ->middleware('permission:activity.update')
+        ->name('activities.update');
+
+    Route::delete('/activities/{activity}', [ActivityController::class, 'destroy'])
+        ->whereNumber('activity')
+        ->middleware('permission:activity.delete')
+        ->name('activities.destroy');
 });
 
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])

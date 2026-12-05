@@ -29,9 +29,9 @@
         [
             'label' => 'Manajemen Kegiatan',
             'icon' => 'bi-calendar-event',
-            'route' => null,
-            'active' => false,
-            'available' => false,
+            'route' => 'activities.index',
+            'active' => request()->routeIs('activities.*'),
+            'available' => true,
             'permissions' => ['activity.view'],
         ],
         [

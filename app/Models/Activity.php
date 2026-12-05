@@ -13,6 +13,13 @@ class Activity extends Model
     use HasFactory;
 
     /**
+     * The statuses supported by an activity.
+     *
+     * @var array<int, string>
+     */
+    public const STATUSES = ['upcoming', 'ongoing', 'completed', 'cancelled'];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
