@@ -14,6 +14,7 @@ use App\Http\Controllers\DocumentDownloadController;
 use App\Http\Controllers\Forum\DiscussionController;
 use App\Http\Controllers\Forum\MessageController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Voting\VoteController;
 use App\Http\Controllers\Voting\VotingController;
 use Illuminate\Support\Facades\Route;
@@ -288,6 +289,18 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->whereNumber('notification')
         ->middleware('permission:notification.mark-read')
         ->name('notifications.mark-read');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->middleware('permission:profile.view')
+        ->name('profile.edit');
+
+    Route::patch('/profile', [ProfileController::class, 'update'])
+        ->middleware('permission:profile.update')
+        ->name('profile.update');
+
+    Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])
+        ->middleware('permission:profile.change-password')
+        ->name('profile.password.update');
 
     Route::get('/admin/users', [AdminUserController::class, 'index'])
         ->middleware('permission:user.view')

@@ -15,6 +15,8 @@
         $navRoleLabel = $roleLabel ?? $navUser?->role?->name ?? 'Tanpa Peran';
         $navUnread = $unreadNotifications ?? 0;
         $navCanViewNotifications = $navUser?->hasPermission('notification.view') ?? false;
+        $navCanViewProfile = $navUser?->hasPermission('profile.view') ?? false;
+        $navPhotoUrl = $navUser?->profilePhotoUrl();
     @endphp
 
     <header class="app-header sticky-top">
@@ -73,9 +75,19 @@
                             data-bs-toggle="dropdown"
                             aria-expanded="false"
                         >
-                            <span class="avatar-initial" aria-hidden="true">
-                                {{ mb_substr($navUser?->name ?? 'H', 0, 1) }}
-                            </span>
+                            @if ($navPhotoUrl)
+                                <img
+                                    src="{{ $navPhotoUrl }}"
+                                    alt="Foto profil {{ $navUser?->name }}"
+                                    class="avatar-photo"
+                                    width="36"
+                                    height="36"
+                                >
+                            @else
+                                <span class="avatar-initial" aria-hidden="true">
+                                    {{ mb_substr($navUser?->name ?? 'H', 0, 1) }}
+                                </span>
+                            @endif
                             <span class="d-none d-md-inline text-start">
                                 <span class="d-block small fw-semibold">{{ $navUser?->name }}</span>
                                 <span class="d-block text-secondary app-user-role">{{ $navRoleLabel }}</span>
@@ -90,10 +102,16 @@
                             </li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                <span class="dropdown-item-text small text-secondary d-flex justify-content-between align-items-center">
-                                    Profil Saya
-                                    <span class="badge text-bg-light border">Segera</span>
-                                </span>
+                                @if ($navCanViewProfile)
+                                    <a href="{{ route('profile.edit') }}" class="dropdown-item">
+                                        <i class="bi bi-person-gear me-1" aria-hidden="true"></i> Profil Saya
+                                    </a>
+                                @else
+                                    <span class="dropdown-item-text small text-secondary d-flex justify-content-between align-items-center">
+                                        Profil Saya
+                                        <span class="badge text-bg-light border">Tidak tersedia</span>
+                                    </span>
+                                @endif
                             </li>
                             <li>
                                 <form method="POST" action="{{ route('auth.logout') }}">

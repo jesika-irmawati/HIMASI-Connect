@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -175,5 +176,17 @@ class User extends Authenticatable
     public function isActive(): bool
     {
         return (bool) $this->is_active;
+    }
+
+    /**
+     * Get the public URL of the user's profile photo.
+     */
+    public function profilePhotoUrl(): ?string
+    {
+        if ($this->foto === null || $this->foto === '') {
+            return null;
+        }
+
+        return Storage::disk('public')->url($this->foto);
     }
 }

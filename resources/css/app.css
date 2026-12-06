@@ -187,6 +187,28 @@ body {
     text-transform: uppercase;
 }
 
+.avatar-initial-lg {
+    width: 96px;
+    height: 96px;
+    font-size: 2rem;
+}
+
+.avatar-photo {
+    display: block;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #dee2e6;
+    background: #ffffff;
+}
+
+.avatar-photo-lg {
+    width: 96px;
+    height: 96px;
+    border-width: 3px;
+}
+
 .notification-indicator {
     position: relative;
     display: inline-flex;
