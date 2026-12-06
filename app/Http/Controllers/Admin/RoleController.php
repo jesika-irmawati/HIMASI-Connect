@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\UpdateRolePermissionsRequest;
 use App\Http\Requests\Admin\UpdateRoleRequest;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Services\NotificationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,6 +36,8 @@ class RoleController extends Controller
         'system' => 'Sistem',
         'custom' => 'Kustom',
     ];
+
+    public function __construct(private readonly NotificationService $notifications) {}
 
     /**
      * Display the role list with search and type filters.
@@ -75,7 +78,7 @@ class RoleController extends Controller
             'stats' => $this->stats(),
             'permissionGroups' => Permission::grouped(),
             'totalPermissions' => Permission::query()->count(),
-            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($request->user()),
         ]);
     }
 
@@ -90,7 +93,7 @@ class RoleController extends Controller
             'role' => null,
             'permissionGroups' => Permission::grouped(),
             'totalPermissions' => Permission::query()->count(),
-            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($request->user()),
         ]);
     }
 
@@ -135,7 +138,7 @@ class RoleController extends Controller
             'permissionCount' => $role->permissions->count(),
             'users' => $users,
             'usersCount' => $role->users_count,
-            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($request->user()),
         ]);
     }
 
@@ -152,7 +155,7 @@ class RoleController extends Controller
             'role' => $role,
             'permissionGroups' => Permission::grouped(),
             'totalPermissions' => Permission::query()->count(),
-            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($request->user()),
         ]);
     }
 
@@ -213,7 +216,7 @@ class RoleController extends Controller
             'permissionGroups' => Permission::grouped(),
             'selectedPermissions' => $role->permissions->pluck('id')->all(),
             'totalPermissions' => Permission::query()->count(),
-            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($request->user()),
         ]);
     }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Voting;
 
 use App\Http\Controllers\Controller;
 use App\Models\Voting;
+use App\Services\NotificationService;
 use App\Services\VotingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,9 +12,10 @@ use Illuminate\View\View;
 
 class VoteController extends Controller
 {
-    public function __construct(private readonly VotingService $votingService)
-    {
-    }
+    public function __construct(
+        private readonly VotingService $votingService,
+        private readonly NotificationService $notifications
+    ) {}
 
     /**
      * Display the voting detail, its vote form, and the visible results.
@@ -41,7 +43,7 @@ class VoteController extends Controller
             'userVoteOptionId' => $hasVoted
                 ? $voting->votes()->where('user_id', $user->getKey())->value('voting_option_id')
                 : null,
-            'unreadNotifications' => $user->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($user),
         ]);
     }
 

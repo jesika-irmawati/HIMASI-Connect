@@ -6,6 +6,7 @@ use App\Http\Requests\Document\StoreDocumentRequest;
 use App\Http\Requests\Document\UpdateDocumentRequest;
 use App\Models\Activity;
 use App\Models\Document;
+use App\Services\NotificationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,6 +35,8 @@ class DocumentController extends Controller
     private const FILE_DISK = 'private';
 
     private const FILE_DIRECTORY = 'documents';
+
+    public function __construct(private readonly NotificationService $notifications) {}
 
     /**
      * Display the document list with search and filters.
@@ -100,7 +103,7 @@ class DocumentController extends Controller
             'canUpdate' => $user->hasPermission('document.update'),
             'canDelete' => $user->hasPermission('document.delete'),
             'canDownload' => $user->hasPermission('document.download'),
-            'unreadNotifications' => $user->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($user),
         ]);
     }
 
@@ -113,7 +116,7 @@ class DocumentController extends Controller
             'document' => null,
             'activities' => $this->availableActivities(),
             'types' => $this->typeOptions(),
-            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($request->user()),
         ]);
     }
 
@@ -171,7 +174,7 @@ class DocumentController extends Controller
             'canUpdate' => $user->can('update', $document),
             'canDelete' => $user->can('delete', $document),
             'canDownload' => $user->can('download', $document),
-            'unreadNotifications' => $user->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($user),
         ]);
     }
 
@@ -186,7 +189,7 @@ class DocumentController extends Controller
             'document' => $document,
             'activities' => $this->availableActivities(),
             'types' => $this->typeOptions($document->type),
-            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($request->user()),
         ]);
     }
 

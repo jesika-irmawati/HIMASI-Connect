@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Profile\UpdatePasswordRequest;
 use App\Http\Requests\Profile\UpdateProfileRequest;
+use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -23,6 +24,8 @@ class ProfileController extends Controller
 
     private const PHOTO_DIRECTORY = 'profiles';
 
+    public function __construct(private readonly NotificationService $notifications) {}
+
     /**
      * Display the authenticated user's profile and edit forms.
      */
@@ -36,7 +39,7 @@ class ProfileController extends Controller
             'role' => $user->role,
             'canUpdateProfile' => $user->hasPermission('profile.update'),
             'canChangePassword' => $user->hasPermission('profile.change-password'),
-            'unreadNotifications' => $user->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($user),
         ]);
     }
 

@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\NotificationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,6 +32,8 @@ class UserController extends Controller
         'active' => 'Aktif',
         'inactive' => 'Nonaktif',
     ];
+
+    public function __construct(private readonly NotificationService $notifications) {}
 
     /**
      * Display the user list with search and filters.
@@ -105,7 +108,7 @@ class UserController extends Controller
             'statuses' => self::STATUSES,
             'stats' => $this->stats(),
             'usersWithoutRole' => User::query()->whereNull('role_id')->count(),
-            'unreadNotifications' => $user->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($user),
         ]);
     }
 
@@ -120,7 +123,7 @@ class UserController extends Controller
             'managedUser' => null,
             'roles' => $this->availableRoles(),
             'positions' => $this->availablePositions(),
-            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($request->user()),
         ]);
     }
 
@@ -154,7 +157,7 @@ class UserController extends Controller
 
         return view('admin.users.show', [
             'managedUser' => $managedUser,
-            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($request->user()),
         ]);
     }
 
@@ -169,7 +172,7 @@ class UserController extends Controller
             'managedUser' => $managedUser,
             'roles' => $this->availableRoles(),
             'positions' => $this->availablePositions(),
-            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($request->user()),
         ]);
     }
 

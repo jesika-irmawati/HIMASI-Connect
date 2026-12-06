@@ -11,6 +11,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Models\Vote;
 use App\Models\Voting;
+use App\Services\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -23,6 +24,8 @@ class DashboardController extends Controller
      * Maximum number of items shown in each dashboard list.
      */
     private const LIST_LIMIT = 5;
+
+    public function __construct(private readonly NotificationService $notifications) {}
 
     /**
      * Display the authenticated user's dashboard.
@@ -66,7 +69,7 @@ class DashboardController extends Controller
             'calendar' => $this->calendarFor($this->resolveMonth(is_string($requestedMonth) ? $requestedMonth : null)),
             'myTasks' => $this->tasksFor($user, $roleName),
             'votingParticipation' => $this->votingParticipationFor($user, $roleName),
-            'unreadNotifications' => $user->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($user),
         ]);
     }
 

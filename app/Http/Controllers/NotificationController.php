@@ -3,8 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Notification;
-use App\Models\User;
-use Illuminate\Database\Eloquent\Builder;
+use App\Services\NotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,11 +11,6 @@ use Illuminate\View\View;
 
 class NotificationController extends Controller
 {
-    /**
-     * Number of notifications shown per page.
-     */
-    private const PER_PAGE = 10;
-
     /**
      * Supported notification types and their display metadata.
      *
@@ -40,6 +34,8 @@ class NotificationController extends Controller
         'read' => 'Sudah Dibaca',
     ];
 
+    public function __construct(private readonly NotificationService $notifications) {}
+
     /**
      * Display the authenticated user's notifications with search and filters.
      */
@@ -60,54 +56,28 @@ class NotificationController extends Controller
             ? $typeInput
             : null;
 
-        $baseQuery = $this->notificationsFor($user);
-
-        $notifications = (clone $baseQuery)
-            ->with(['announcement:id,title,status,published_at'])
-            ->when($status === 'unread', fn (Builder $query): Builder => $query->unread())
-            ->when($status === 'read', fn (Builder $query): Builder => $query->read())
-            ->when($type !== null, fn (Builder $query): Builder => $query->type($type))
-            ->when($search !== '', function (Builder $query) use ($search): Builder {
-                $like = '%'.$search.'%';
-
-                return $query->where(function (Builder $query) use ($like): void {
-                    $query->where('title', 'like', $like)
-                        ->orWhere('content', 'like', $like);
-                });
-            })
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->paginate(self::PER_PAGE)
-            ->withQueryString();
-
-        $total = (clone $baseQuery)->count();
-        $unread = (clone $baseQuery)->unread()->count();
-        $read = (clone $baseQuery)->read()->count();
-
-        $typeCounts = (clone $baseQuery)
-            ->select('type')
-            ->selectRaw('COUNT(*) as total')
-            ->groupBy('type')
-            ->pluck('total', 'type');
+        $notifications = $this->notifications->paginateFor($user, $status, $type, $search);
+        $summary = $this->notifications->summaryFor($user);
+        $typeCounts = $summary['type_counts'];
 
         $stats = [
             [
                 'label' => 'Total Notifikasi',
-                'value' => $total,
+                'value' => $summary['total'],
                 'icon' => 'bi-bell',
                 'tone' => 'primary',
                 'hint' => 'Seluruh notifikasi Anda',
             ],
             [
                 'label' => 'Belum Dibaca',
-                'value' => $unread,
+                'value' => $summary['unread'],
                 'icon' => 'bi-envelope',
                 'tone' => 'danger',
                 'hint' => 'Menunggu untuk dibaca',
             ],
             [
                 'label' => 'Sudah Dibaca',
-                'value' => $read,
+                'value' => $summary['read'],
                 'icon' => 'bi-envelope-open',
                 'tone' => 'success',
                 'hint' => 'Telah dibaca',
@@ -132,7 +102,7 @@ class NotificationController extends Controller
             'type' => $type,
             'canMarkRead' => $user->hasPermission('notification.mark-read'),
             'canMarkAllRead' => $user->hasPermission('notification.mark-all-read'),
-            'unreadNotifications' => $unread,
+            'unreadNotifications' => $summary['unread'],
         ]);
     }
 
@@ -141,10 +111,7 @@ class NotificationController extends Controller
      */
     public function markAsRead(Request $request, Notification $notification): RedirectResponse
     {
-        $notification = $this->notificationsFor($request->user())
-            ->findOrFail($notification->getKey());
-
-        $marked = $notification->markAsRead();
+        $marked = $this->notifications->markAsRead($request->user(), $notification);
 
         return redirect()
             ->route('notifications.index')
@@ -158,9 +125,7 @@ class NotificationController extends Controller
      */
     public function markAllAsRead(Request $request): RedirectResponse
     {
-        $updated = $this->notificationsFor($request->user())
-            ->unread()
-            ->update(['read_at' => now()]);
+        $updated = $this->notifications->markAllAsRead($request->user());
 
         return redirect()
             ->route('notifications.index')
@@ -175,15 +140,7 @@ class NotificationController extends Controller
     public function unreadCount(Request $request): JsonResponse
     {
         return response()->json([
-            'count' => $this->notificationsFor($request->user())->unread()->count(),
+            'count' => $this->notifications->unreadCount($request->user()),
         ]);
-    }
-
-    /**
-     * Build a notification query scoped to the given user.
-     */
-    private function notificationsFor(User $user): Builder
-    {
-        return Notification::query()->forUser($user);
     }
 }

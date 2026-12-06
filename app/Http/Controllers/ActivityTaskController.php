@@ -11,9 +11,7 @@ use Illuminate\Http\RedirectResponse;
 
 class ActivityTaskController extends Controller
 {
-    public function __construct(private ActivityService $activities)
-    {
-    }
+    public function __construct(private ActivityService $activities) {}
 
     /**
      * Store a newly created task for the given activity.

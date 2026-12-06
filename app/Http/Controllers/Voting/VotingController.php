@@ -5,14 +5,13 @@ namespace App\Http\Controllers\Voting;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Voting\StoreVotingRequest;
 use App\Models\Discussion;
-use App\Models\User;
 use App\Models\Vote;
 use App\Models\Voting;
+use App\Services\NotificationService;
 use App\Services\VotingService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class VotingController extends Controller
@@ -43,9 +42,10 @@ class VotingController extends Controller
      */
     private const PARTICIPATION_FILTERS = ['voted', 'not_voted'];
 
-    public function __construct(private readonly VotingService $votingService)
-    {
-    }
+    public function __construct(
+        private readonly VotingService $votingService,
+        private readonly NotificationService $notifications
+    ) {}
 
     /**
      * Display active votings or the voting history.
@@ -120,8 +120,8 @@ class VotingController extends Controller
             'participationPercentage' => $participationPercentage,
             'canVote' => $canVote,
             'canSeeResults' => $canSeeResults,
-            'canCreateVoting' => $this->canCreateVoting($user),
-            'unreadNotifications' => $user->notifications()->unread()->count(),
+            'canCreateVoting' => $this->votingService->canCreateVoting($user),
+            'unreadNotifications' => $this->notifications->unreadCount($user),
         ]);
     }
 
@@ -132,7 +132,7 @@ class VotingController extends Controller
     {
         $user = $request->user();
 
-        abort_unless($this->canCreateVoting($user), 403);
+        abort_unless($this->votingService->canCreateVoting($user), 403);
 
         $discussions = Discussion::query()
             ->doesntHave('voting')
@@ -141,7 +141,7 @@ class VotingController extends Controller
 
         return view('voting.create', [
             'discussions' => $discussions,
-            'unreadNotifications' => $user->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($user),
         ]);
     }
 
@@ -150,26 +150,7 @@ class VotingController extends Controller
      */
     public function store(StoreVotingRequest $request): RedirectResponse
     {
-        $validated = $request->validated();
-
-        DB::transaction(function () use ($request, $validated): void {
-            $voting = Voting::create([
-                'user_id' => $request->user()->getKey(),
-                'discussion_id' => $validated['discussion_id'] ?? null,
-                'title' => $validated['title'],
-                'question' => $validated['question'],
-                'starts_at' => $validated['starts_at'],
-                'ends_at' => $validated['ends_at'],
-                'status' => 'active',
-            ]);
-
-            $voting->options()->createMany(
-                array_map(fn (array $option): array => [
-                    'name' => $option['name'],
-                    'description' => $option['description'] ?? null,
-                ], $validated['options'])
-            );
-        });
+        $this->votingService->createVoting($request->user(), $request->validated());
 
         return redirect()
             ->route('voting.index')
@@ -186,16 +167,6 @@ class VotingController extends Controller
         return redirect()
             ->route('voting.show', $voting)
             ->with('status', 'Voting berhasil ditutup.');
-    }
-
-    /**
-     * Determine whether the user may create votings.
-     */
-    private function canCreateVoting(User $user): bool
-    {
-        return $user->isActive()
-            && $user->hasPermission('voting.create')
-            && $user->isKetuaOrWakilKetua();
     }
 
     /**

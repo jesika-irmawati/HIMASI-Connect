@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Forum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Forum\StoreDiscussionRequest;
 use App\Models\Discussion;
+use App\Services\NotificationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
@@ -35,6 +36,8 @@ class DiscussionController extends Controller
      * @var array<int, string>
      */
     private const STATUSES = ['open', 'closed'];
+
+    public function __construct(private readonly NotificationService $notifications) {}
 
     /**
      * Display the forum discussion index.
@@ -89,7 +92,7 @@ class DiscussionController extends Controller
             'search' => $search,
             'category' => $category,
             'status' => $status,
-            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($request->user()),
         ]);
     }
 
@@ -106,7 +109,7 @@ class DiscussionController extends Controller
 
         return view('forum.create', [
             'categories' => $categories,
-            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($request->user()),
         ]);
     }
 
@@ -137,7 +140,7 @@ class DiscussionController extends Controller
 
         return view('forum.show', [
             'discussion' => $discussion,
-            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($request->user()),
         ]);
     }
 

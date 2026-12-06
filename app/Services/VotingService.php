@@ -28,6 +28,51 @@ class VotingService
     }
 
     /**
+     * Determine whether the user may create a voting.
+     */
+    public function canCreateVoting(User $user): bool
+    {
+        return $user->isActive()
+            && $user->hasPermission('voting.create')
+            && $user->isKetuaOrWakilKetua();
+    }
+
+    /**
+     * Create a voting with its options.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws \Illuminate\Auth\Access\AuthorizationException
+     */
+    public function createVoting(User $user, array $data): Voting
+    {
+        if (! $this->canCreateVoting($user)) {
+            throw new AuthorizationException('Anda tidak berwenang membuat voting.');
+        }
+
+        return DB::transaction(function () use ($user, $data): Voting {
+            $voting = Voting::create([
+                'user_id' => $user->getKey(),
+                'discussion_id' => $data['discussion_id'] ?? null,
+                'title' => $data['title'],
+                'question' => $data['question'],
+                'starts_at' => $data['starts_at'],
+                'ends_at' => $data['ends_at'],
+                'status' => 'active',
+            ]);
+
+            $voting->options()->createMany(
+                array_map(fn (array $option): array => [
+                    'name' => $option['name'],
+                    'description' => $option['description'] ?? null,
+                ], $data['options'])
+            );
+
+            return $voting;
+        }, 3);
+    }
+
+    /**
      * Cast a vote for the given option.
      *
      * The unique constraint on (user_id, voting_id) is the final guard against

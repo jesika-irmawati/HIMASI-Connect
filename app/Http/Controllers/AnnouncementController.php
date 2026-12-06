@@ -6,6 +6,7 @@ use App\Http\Requests\Announcement\StoreAnnouncementRequest;
 use App\Http\Requests\Announcement\UpdateAnnouncementRequest;
 use App\Models\Activity;
 use App\Models\Announcement;
+use App\Services\NotificationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,6 +33,8 @@ class AnnouncementController extends Controller
     private const IMAGE_DISK = 'public';
 
     private const IMAGE_DIRECTORY = 'announcements';
+
+    public function __construct(private readonly NotificationService $notifications) {}
 
     /**
      * Display the announcement list with search and filters.
@@ -111,7 +114,7 @@ class AnnouncementController extends Controller
             'canDelete' => $user->hasPermission('announcement.delete'),
             'canPublish' => $user->hasPermission('announcement.publish'),
             'canArchive' => $user->hasPermission('announcement.archive'),
-            'unreadNotifications' => $user->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($user),
         ]);
     }
 
@@ -124,7 +127,7 @@ class AnnouncementController extends Controller
             'announcement' => null,
             'activities' => $this->availableActivities(),
             'categories' => $this->categoryOptions(),
-            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($request->user()),
         ]);
     }
 
@@ -176,7 +179,7 @@ class AnnouncementController extends Controller
             'canDelete' => $user->can('delete', $announcement),
             'canPublish' => $user->can('publish', $announcement),
             'canArchive' => $user->can('archive', $announcement),
-            'unreadNotifications' => $user->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($user),
         ]);
     }
 
@@ -191,7 +194,7 @@ class AnnouncementController extends Controller
             'announcement' => $announcement,
             'activities' => $this->availableActivities(),
             'categories' => $this->categoryOptions($announcement->category),
-            'unreadNotifications' => $request->user()->notifications()->unread()->count(),
+            'unreadNotifications' => $this->notifications->unreadCount($request->user()),
         ]);
     }
 
