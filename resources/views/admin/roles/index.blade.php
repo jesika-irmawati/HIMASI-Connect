@@ -1,0 +1,349 @@
+@extends('layouts.app')
+
+@section('title', 'Peran & Hak Akses — HIMASI Connect')
+
+@section('content')
+    @php
+        $hasFilter = $search !== '' || $type !== null;
+    @endphp
+
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Beranda</a></li>
+
+            @can('viewAny', App\Models\User::class)
+                <li class="breadcrumb-item">
+                    <a href="{{ route('admin.users.index') }}">Manajemen Pengguna dan Hak Akses</a>
+                </li>
+            @endcan
+
+            <li class="breadcrumb-item active" aria-current="page">Peran &amp; Hak Akses</li>
+        </ol>
+    </nav>
+
+    @if (session('status'))
+        <div class="alert alert-success" role="status">
+            <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+            {{ session('status') }}
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="alert alert-danger" role="alert">
+            <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+            {{ session('error') }}
+        </div>
+    @endif
+
+    <section class="card dashboard-hero mb-4">
+        <div class="card-body p-4 p-lg-5">
+            <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-start">
+                <div>
+                    <span class="badge rounded-pill text-bg-light border mb-3">Pengguna &amp; Hak Akses</span>
+                    <h1 class="h2 fw-bold mb-2">Peran &amp; Hak Akses</h1>
+                    <p class="text-secondary mb-0">
+                        Kelola peran, deskripsi, dan pemetaan hak akses yang digunakan pengguna HIMASI Connect.
+                    </p>
+                </div>
+
+                <div class="text-lg-end">
+                    <span class="badge text-bg-light border">
+                        <i class="bi bi-shield-check me-1" aria-hidden="true"></i>
+                        {{ $roles->total() }} peran
+                    </span>
+
+                    <div class="d-flex flex-wrap gap-2 justify-content-lg-end mt-3">
+                        @can('viewAny', App\Models\User::class)
+                            <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-people me-1" aria-hidden="true"></i>
+                                Kelola Pengguna
+                            </a>
+                        @endcan
+
+                        @can('create', App\Models\Role::class)
+                            <a href="{{ route('admin.roles.create') }}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+                                Tambah Peran
+                            </a>
+                        @endcan
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-3 mb-4" aria-label="Statistik peran">
+        @foreach ($stats as $stat)
+            <div class="col-12 col-sm-6 col-xl-3">
+                <article class="card dashboard-stat-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <div class="small text-secondary mb-1">{{ $stat['label'] }}</div>
+                                <div class="display-6 fw-bold lh-1 mb-2">{{ $stat['value'] }}</div>
+                                <div class="small text-secondary">{{ $stat['hint'] }}</div>
+                            </div>
+
+                            <span class="stat-icon text-bg-{{ $stat['tone'] }}">
+                                <i class="bi {{ $stat['icon'] }}" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        @endforeach
+    </section>
+
+    <section class="card dashboard-card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ route('admin.roles.index') }}" class="row g-3 align-items-end" role="search">
+                <div class="col-12 col-lg-7">
+                    <label for="search" class="form-label small fw-semibold">Cari peran</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                        </span>
+                        <input
+                            type="search"
+                            class="form-control"
+                            id="search"
+                            name="search"
+                            value="{{ $search }}"
+                            placeholder="Cari nama atau deskripsi peran..."
+                        >
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <label for="type" class="form-label small fw-semibold">Tipe peran</label>
+                    <select class="form-select" id="type" name="type">
+                        <option value="">Semua tipe</option>
+                        @foreach ($types as $typeValue => $typeLabel)
+                            <option value="{{ $typeValue }}" @if ($type === $typeValue) selected @endif>
+                                {{ $typeLabel }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="col-6 col-lg-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">
+                        <i class="bi bi-funnel me-1" aria-hidden="true"></i>
+                        Terapkan
+                    </button>
+
+                    @if ($hasFilter)
+                        <a href="{{ route('admin.roles.index') }}" class="btn btn-outline-secondary">
+                            Reset
+                        </a>
+                    @endif
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="card dashboard-card">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h2 class="h5 mb-1">Daftar Peran</h2>
+                        <p class="small text-secondary mb-0">
+                            @if ($hasFilter)
+                                Menampilkan hasil pencarian dan filter yang dipilih.
+                            @else
+                                Seluruh peran yang terdaftar di HIMASI Connect.
+                            @endif
+                        </p>
+                    </div>
+
+                    @if ($roles->count() > 0)
+                        <span class="badge rounded-pill text-bg-light border">
+                            {{ $roles->firstItem() }}–{{ $roles->lastItem() }}
+                            dari {{ $roles->total() }}
+                        </span>
+                    @endif
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Peran</th>
+                                <th scope="col">Tipe</th>
+                                <th scope="col">Pengguna</th>
+                                <th scope="col">Hak Akses</th>
+                                <th scope="col" class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($roles as $role)
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-start gap-3">
+                                            <span class="avatar-initial" aria-hidden="true">
+                                                <i class="bi {{ $role->isSystem() ? 'bi-lock' : 'bi-shield' }}"></i>
+                                            </span>
+                                            <div class="min-w-0">
+                                                <div class="fw-semibold">{{ $role->name }}</div>
+                                                <div class="small text-secondary text-break">
+                                                    {{ $role->description ?: 'Tanpa deskripsi' }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        @if ($role->isSystem())
+                                            <span class="badge text-bg-info">
+                                                <i class="bi bi-lock me-1" aria-hidden="true"></i>
+                                                Sistem
+                                            </span>
+                                        @else
+                                            <span class="badge text-bg-light border">Kustom</span>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        <span class="badge text-bg-light border">
+                                            <i class="bi bi-people me-1" aria-hidden="true"></i>
+                                            {{ $role->users_count }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="badge text-bg-light border">
+                                            <i class="bi bi-key me-1" aria-hidden="true"></i>
+                                            {{ $role->permissions_count }}
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <div class="d-flex flex-wrap justify-content-end gap-2">
+                                            <a
+                                                href="{{ route('admin.roles.show', $role) }}"
+                                                class="btn btn-sm btn-outline-primary"
+                                            >
+                                                <i class="bi bi-eye me-1" aria-hidden="true"></i>
+                                                Detail
+                                            </a>
+
+                                            @can('update', $role)
+                                                <a
+                                                    href="{{ route('admin.roles.edit', $role) }}"
+                                                    class="btn btn-sm btn-outline-secondary"
+                                                >
+                                                    <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
+                                                    Edit
+                                                </a>
+                                            @endcan
+
+                                            @can('assignPermission', $role)
+                                                <a
+                                                    href="{{ route('admin.roles.permissions.edit', $role) }}"
+                                                    class="btn btn-sm btn-outline-primary"
+                                                >
+                                                    <i class="bi bi-shield-check me-1" aria-hidden="true"></i>
+                                                    Hak Akses
+                                                </a>
+                                            @endcan
+
+                                            @can('delete', $role)
+                                                <form
+                                                    method="POST"
+                                                    action="{{ route('admin.roles.destroy', $role) }}"
+                                                    onsubmit="return confirm('Hapus peran {{ $role->name }}? Tindakan ini tidak dapat dibatalkan.')"
+                                                >
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="bi bi-trash me-1" aria-hidden="true"></i>
+                                                        Hapus
+                                                    </button>
+                                                </form>
+                                            @endcan
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5">
+                                        <div class="text-center py-5">
+                                            <i class="bi bi-shield-x display-5 text-secondary" aria-hidden="true"></i>
+                                            <h2 class="h5 mt-3">Belum ada peran</h2>
+                                            <p class="text-secondary mb-3">
+                                                {{ $hasFilter ? 'Tidak ada peran yang cocok dengan pencarian atau filter.' : 'Belum ada peran yang tersimpan.' }}
+                                            </p>
+
+                                            @if ($hasFilter)
+                                                <a href="{{ route('admin.roles.index') }}" class="btn btn-outline-secondary">
+                                                    Tampilkan semua peran
+                                                </a>
+                                            @else
+                                                @can('create', App\Models\Role::class)
+                                                    <a href="{{ route('admin.roles.create') }}" class="btn btn-primary">
+                                                        <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+                                                        Tambah Peran
+                                                    </a>
+                                                @endcan
+                                            @endif
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                @if ($roles->hasPages())
+                    <div class="card-body border-top">
+                        {{ $roles->links() }}
+                    </div>
+                @endif
+            </section>
+        </div>
+
+        <aside class="col-lg-4">
+            <section class="card dashboard-card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <h2 class="h5 mb-1">Ringkasan Hak Akses</h2>
+                        <p class="small text-secondary mb-0">Izin akses yang tersedia per kelompok.</p>
+                    </div>
+                    <span class="badge rounded-pill text-bg-light border">{{ $totalPermissions }}</span>
+                </div>
+
+                <div class="card-body">
+                    @forelse ($permissionGroups as $groupName => $permissions)
+                        <div class="d-flex justify-content-between align-items-center gap-2 {{ $loop->last ? '' : 'pb-3 mb-3 border-bottom' }}">
+                            <span class="small fw-semibold">{{ $groupName ?: 'Umum' }}</span>
+                            <span class="badge text-bg-light border">{{ $permissions->count() }}</span>
+                        </div>
+                    @empty
+                        <div class="text-center py-4">
+                            <i class="bi bi-key display-6 text-secondary" aria-hidden="true"></i>
+                            <p class="text-secondary mb-0 mt-2">Belum ada hak akses.</p>
+                        </div>
+                    @endforelse
+                </div>
+            </section>
+
+            <section class="card dashboard-card">
+                <div class="card-header">
+                    <h2 class="h5 mb-1">Panduan Pengelolaan</h2>
+                </div>
+
+                <div class="card-body">
+                    <ul class="small text-secondary mb-0 ps-3">
+                        <li class="mb-2">Peran sistem tidak dapat dihapus dan namanya tidak dapat diubah.</li>
+                        <li class="mb-2">Hak akses peran Super User dikunci agar akses administrasi tetap tersedia.</li>
+                        <li class="mb-2">Peran yang masih digunakan pengguna tidak dapat dihapus.</li>
+                        <li class="mb-2">Hak akses menentukan menu dan tindakan yang dapat dilakukan pengguna.</li>
+                        <li>Perubahan hak akses berlaku pada request berikutnya.</li>
+                    </ul>
+                </div>
+            </section>
+        </aside>
+    </div>
+@endsection

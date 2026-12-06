@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\ActivityTaskController;
+use App\Http\Controllers\Admin\RoleController as AdminRoleController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -306,6 +307,48 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->whereNumber('managedUser')
         ->middleware('permission:user.reset-password')
         ->name('admin.users.reset-password');
+
+    Route::get('/admin/roles', [AdminRoleController::class, 'index'])
+        ->middleware('permission:role.view')
+        ->name('admin.roles.index');
+
+    Route::get('/admin/roles/create', [AdminRoleController::class, 'create'])
+        ->middleware('permission:role.create')
+        ->name('admin.roles.create');
+
+    Route::post('/admin/roles', [AdminRoleController::class, 'store'])
+        ->middleware('permission:role.create')
+        ->name('admin.roles.store');
+
+    Route::get('/admin/roles/{role}/permissions', [AdminRoleController::class, 'editPermissions'])
+        ->whereNumber('role')
+        ->middleware('permission:role.assign-permission')
+        ->name('admin.roles.permissions.edit');
+
+    Route::put('/admin/roles/{role}/permissions', [AdminRoleController::class, 'updatePermissions'])
+        ->whereNumber('role')
+        ->middleware('permission:role.assign-permission')
+        ->name('admin.roles.permissions.update');
+
+    Route::get('/admin/roles/{role}', [AdminRoleController::class, 'show'])
+        ->whereNumber('role')
+        ->middleware('permission:role.view')
+        ->name('admin.roles.show');
+
+    Route::get('/admin/roles/{role}/edit', [AdminRoleController::class, 'edit'])
+        ->whereNumber('role')
+        ->middleware('permission:role.update')
+        ->name('admin.roles.edit');
+
+    Route::put('/admin/roles/{role}', [AdminRoleController::class, 'update'])
+        ->whereNumber('role')
+        ->middleware('permission:role.update')
+        ->name('admin.roles.update');
+
+    Route::delete('/admin/roles/{role}', [AdminRoleController::class, 'destroy'])
+        ->whereNumber('role')
+        ->middleware('permission:role.delete')
+        ->name('admin.roles.destroy');
 });
 
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])

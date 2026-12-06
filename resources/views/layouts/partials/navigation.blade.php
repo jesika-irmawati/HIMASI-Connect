@@ -59,6 +59,15 @@
             'permissions' => ['user.view'],
             'super_user_only' => true,
         ],
+        [
+            'label' => 'Peran & Hak Akses',
+            'icon' => 'bi-shield-lock',
+            'route' => 'admin.roles.index',
+            'active' => request()->routeIs('admin.roles.*'),
+            'available' => true,
+            'permissions' => ['role.view'],
+            'super_user_only' => true,
+        ],
     ];
 
     $visibleNavigationItems = array_filter($navigationItems, function (array $item) use ($navUser): bool {
