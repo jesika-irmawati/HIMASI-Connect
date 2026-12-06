@@ -17,6 +17,11 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Voting\VoteController;
 use App\Http\Controllers\Voting\VotingController;
+use App\Models\Announcement;
+use App\Models\Document;
+use App\Models\Role;
+use App\Models\Task;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -110,11 +115,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/forum/{discussion}/messages', [MessageController::class, 'store'])
         ->whereNumber('discussion')
         ->middleware('permission:forum.reply')
+        ->can('reply', 'discussion')
         ->name('forum.messages.store');
 
     Route::patch('/forum/{discussion}/close', [DiscussionController::class, 'close'])
         ->whereNumber('discussion')
         ->middleware('permission:forum.close')
+        ->can('close', 'discussion')
         ->name('forum.close');
 
     Route::get('/voting', [VotingController::class, 'index'])
@@ -179,98 +186,118 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/activities/{activity}/tasks', [ActivityTaskController::class, 'store'])
         ->whereNumber('activity')
         ->middleware('permission:activity.task.manage')
+        ->can('create', Task::class)
         ->scopeBindings()
         ->name('activities.tasks.store');
 
     Route::put('/activities/{activity}/tasks/{task}', [ActivityTaskController::class, 'update'])
         ->whereNumber(['activity', 'task'])
         ->middleware('permission:activity.task.manage')
+        ->can('update', 'task')
         ->scopeBindings()
         ->name('activities.tasks.update');
 
     Route::delete('/activities/{activity}/tasks/{task}', [ActivityTaskController::class, 'destroy'])
         ->whereNumber(['activity', 'task'])
         ->middleware('permission:activity.task.manage')
+        ->can('delete', 'task')
         ->scopeBindings()
         ->name('activities.tasks.destroy');
 
     Route::get('/announcements', [AnnouncementController::class, 'index'])
         ->middleware('permission:announcement.view')
+        ->can('viewAny', Announcement::class)
         ->name('announcements.index');
 
     Route::get('/announcements/create', [AnnouncementController::class, 'create'])
         ->middleware('permission:announcement.create')
+        ->can('create', Announcement::class)
         ->name('announcements.create');
 
     Route::post('/announcements', [AnnouncementController::class, 'store'])
         ->middleware('permission:announcement.create')
+        ->can('create', Announcement::class)
         ->name('announcements.store');
 
     Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])
         ->whereNumber('announcement')
         ->middleware('permission:announcement.view')
+        ->can('view', 'announcement')
         ->name('announcements.show');
 
     Route::get('/announcements/{announcement}/edit', [AnnouncementController::class, 'edit'])
         ->whereNumber('announcement')
         ->middleware('permission:announcement.update')
+        ->can('update', 'announcement')
         ->name('announcements.edit');
 
     Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])
         ->whereNumber('announcement')
         ->middleware('permission:announcement.update')
+        ->can('update', 'announcement')
         ->name('announcements.update');
 
     Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])
         ->whereNumber('announcement')
         ->middleware('permission:announcement.delete')
+        ->can('delete', 'announcement')
         ->name('announcements.destroy');
 
     Route::patch('/announcements/{announcement}/publish', [AnnouncementController::class, 'publish'])
         ->whereNumber('announcement')
         ->middleware('permission:announcement.publish')
+        ->can('publish', 'announcement')
         ->name('announcements.publish');
 
     Route::patch('/announcements/{announcement}/archive', [AnnouncementController::class, 'archive'])
         ->whereNumber('announcement')
         ->middleware('permission:announcement.archive')
+        ->can('archive', 'announcement')
         ->name('announcements.archive');
 
     Route::get('/documents', [DocumentController::class, 'index'])
         ->middleware('permission:document.view')
+        ->can('viewAny', Document::class)
         ->name('documents.index');
 
     Route::get('/documents/create', [DocumentController::class, 'create'])
         ->middleware('permission:document.create')
+        ->can('create', Document::class)
         ->name('documents.create');
 
     Route::post('/documents', [DocumentController::class, 'store'])
         ->middleware('permission:document.create')
+        ->can('create', Document::class)
         ->name('documents.store');
 
     Route::get('/documents/{document}/download', DocumentDownloadController::class)
         ->whereNumber('document')
         ->middleware('permission:document.download')
+        ->can('download', 'document')
         ->name('documents.download');
 
     Route::get('/documents/{document}', [DocumentController::class, 'show'])
         ->whereNumber('document')
         ->middleware('permission:document.view')
+        ->can('view', 'document')
         ->name('documents.show');
 
     Route::get('/documents/{document}/edit', [DocumentController::class, 'edit'])
         ->whereNumber('document')
         ->middleware('permission:document.update')
+        ->can('update', 'document')
         ->name('documents.edit');
 
     Route::put('/documents/{document}', [DocumentController::class, 'update'])
         ->whereNumber('document')
         ->middleware('permission:document.update')
+        ->can('update', 'document')
         ->name('documents.update');
 
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])
         ->whereNumber('document')
         ->middleware('permission:document.delete')
+        ->can('delete', 'document')
         ->name('documents.destroy');
 
     Route::get('/notifications', [NotificationController::class, 'index'])
@@ -304,81 +331,98 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::get('/admin/users', [AdminUserController::class, 'index'])
         ->middleware('permission:user.view')
+        ->can('viewAny', User::class)
         ->name('admin.users.index');
 
     Route::get('/admin/users/create', [AdminUserController::class, 'create'])
         ->middleware('permission:user.create')
+        ->can('create', User::class)
         ->name('admin.users.create');
 
     Route::post('/admin/users', [AdminUserController::class, 'store'])
         ->middleware('permission:user.create')
+        ->can('create', User::class)
         ->name('admin.users.store');
 
     Route::get('/admin/users/{managedUser}', [AdminUserController::class, 'show'])
         ->whereNumber('managedUser')
         ->middleware('permission:user.view')
+        ->can('view', 'managedUser')
         ->name('admin.users.show');
 
     Route::get('/admin/users/{managedUser}/edit', [AdminUserController::class, 'edit'])
         ->whereNumber('managedUser')
         ->middleware('permission:user.update')
+        ->can('update', 'managedUser')
         ->name('admin.users.edit');
 
     Route::put('/admin/users/{managedUser}', [AdminUserController::class, 'update'])
         ->whereNumber('managedUser')
         ->middleware('permission:user.update')
+        ->can('update', 'managedUser')
         ->name('admin.users.update');
 
     Route::patch('/admin/users/{managedUser}/toggle-active', [AdminUserController::class, 'toggleActive'])
         ->whereNumber('managedUser')
         ->middleware('permission:user.toggle-active')
+        ->can('toggleActive', 'managedUser')
         ->name('admin.users.toggle-active');
 
     Route::post('/admin/users/{managedUser}/reset-password', [AdminUserController::class, 'resetPassword'])
         ->whereNumber('managedUser')
         ->middleware('permission:user.reset-password')
+        ->can('resetPassword', 'managedUser')
         ->name('admin.users.reset-password');
 
     Route::get('/admin/roles', [AdminRoleController::class, 'index'])
         ->middleware('permission:role.view')
+        ->can('viewAny', Role::class)
         ->name('admin.roles.index');
 
     Route::get('/admin/roles/create', [AdminRoleController::class, 'create'])
         ->middleware('permission:role.create')
+        ->can('create', Role::class)
         ->name('admin.roles.create');
 
     Route::post('/admin/roles', [AdminRoleController::class, 'store'])
         ->middleware('permission:role.create')
+        ->can('create', Role::class)
         ->name('admin.roles.store');
 
     Route::get('/admin/roles/{role}/permissions', [AdminRoleController::class, 'editPermissions'])
         ->whereNumber('role')
         ->middleware('permission:role.assign-permission')
+        ->can('assignPermission', 'role')
         ->name('admin.roles.permissions.edit');
 
     Route::put('/admin/roles/{role}/permissions', [AdminRoleController::class, 'updatePermissions'])
         ->whereNumber('role')
         ->middleware('permission:role.assign-permission')
+        ->can('assignPermission', 'role')
         ->name('admin.roles.permissions.update');
 
     Route::get('/admin/roles/{role}', [AdminRoleController::class, 'show'])
         ->whereNumber('role')
         ->middleware('permission:role.view')
+        ->can('view', 'role')
         ->name('admin.roles.show');
 
     Route::get('/admin/roles/{role}/edit', [AdminRoleController::class, 'edit'])
         ->whereNumber('role')
         ->middleware('permission:role.update')
+        ->can('update', 'role')
         ->name('admin.roles.edit');
 
     Route::put('/admin/roles/{role}', [AdminRoleController::class, 'update'])
         ->whereNumber('role')
         ->middleware('permission:role.update')
+        ->can('update', 'role')
         ->name('admin.roles.update');
 
     Route::delete('/admin/roles/{role}', [AdminRoleController::class, 'destroy'])
         ->whereNumber('role')
         ->middleware('permission:role.delete')
+        ->can('delete', 'role')
         ->name('admin.roles.destroy');
 });
 

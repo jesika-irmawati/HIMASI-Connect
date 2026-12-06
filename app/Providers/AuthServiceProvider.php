@@ -4,11 +4,13 @@ namespace App\Providers;
 
 // use Illuminate\Support\Facades\Gate;
 use App\Models\Announcement;
+use App\Models\Discussion;
 use App\Models\Document;
 use App\Models\Role;
 use App\Models\Task;
 use App\Models\User;
 use App\Policies\AnnouncementPolicy;
+use App\Policies\DiscussionPolicy;
 use App\Policies\DocumentPolicy;
 use App\Policies\RolePolicy;
 use App\Policies\TaskPolicy;
@@ -24,6 +26,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected $policies = [
         Announcement::class => AnnouncementPolicy::class,
+        Discussion::class => DiscussionPolicy::class,
         Document::class => DocumentPolicy::class,
         Role::class => RolePolicy::class,
         Task::class => TaskPolicy::class,
