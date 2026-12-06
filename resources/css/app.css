@@ -205,6 +205,12 @@ body {
     right: -2px;
 }
 
+a.notification-indicator:hover,
+a.notification-indicator:focus-visible {
+    background: var(--himasi-blue-light);
+    color: var(--himasi-blue-dark);
+}
+
 .dashboard-hero {
     border: 0;
     border-radius: 1rem;

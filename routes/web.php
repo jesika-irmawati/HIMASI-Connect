@@ -13,6 +13,7 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentDownloadController;
 use App\Http\Controllers\Forum\DiscussionController;
 use App\Http\Controllers\Forum\MessageController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Voting\VoteController;
 use App\Http\Controllers\Voting\VotingController;
 use Illuminate\Support\Facades\Route;
@@ -270,6 +271,23 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->whereNumber('document')
         ->middleware('permission:document.delete')
         ->name('documents.destroy');
+
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->middleware('permission:notification.view')
+        ->name('notifications.index');
+
+    Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount'])
+        ->middleware('permission:notification.view')
+        ->name('notifications.unread-count');
+
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
+        ->middleware('permission:notification.mark-all-read')
+        ->name('notifications.mark-all-read');
+
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])
+        ->whereNumber('notification')
+        ->middleware('permission:notification.mark-read')
+        ->name('notifications.mark-read');
 
     Route::get('/admin/users', [AdminUserController::class, 'index'])
         ->middleware('permission:user.view')

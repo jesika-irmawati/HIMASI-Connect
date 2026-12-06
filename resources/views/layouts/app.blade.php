@@ -14,6 +14,7 @@
         $navUser = auth()->user();
         $navRoleLabel = $roleLabel ?? $navUser?->role?->name ?? 'Tanpa Peran';
         $navUnread = $unreadNotifications ?? 0;
+        $navCanViewNotifications = $navUser?->hasPermission('notification.view') ?? false;
     @endphp
 
     <header class="app-header sticky-top">
@@ -36,16 +37,34 @@
                 </a>
 
                 <div class="d-flex align-items-center gap-2">
-                    <span
-                        class="notification-indicator"
-                        title="{{ $navUnread }} notifikasi belum dibaca"
-                        aria-label="{{ $navUnread }} notifikasi belum dibaca"
-                    >
-                        <i class="bi bi-bell" aria-hidden="true"></i>
-                        @if ($navUnread > 0)
-                            <span class="badge rounded-pill text-bg-danger">{{ $navUnread }}</span>
-                        @endif
-                    </span>
+                    @if ($navCanViewNotifications)
+                        <a
+                            href="{{ route('notifications.index') }}"
+                            id="notificationIndicator"
+                            class="notification-indicator text-decoration-none"
+                            title="{{ $navUnread }} notifikasi belum dibaca"
+                            aria-label="{{ $navUnread }} notifikasi belum dibaca"
+                            data-unread-count-url="{{ route('notifications.unread-count') }}"
+                        >
+                            <i class="bi bi-bell" aria-hidden="true"></i>
+                            <span
+                                id="notificationUnreadBadge"
+                                class="badge rounded-pill text-bg-danger {{ $navUnread > 0 ? '' : 'd-none' }}"
+                            >{{ $navUnread }}</span>
+                        </a>
+                    @else
+                        <span
+                            class="notification-indicator"
+                            title="{{ $navUnread }} notifikasi belum dibaca"
+                            aria-label="{{ $navUnread }} notifikasi belum dibaca"
+                        >
+                            <i class="bi bi-bell" aria-hidden="true"></i>
+                            <span
+                                id="notificationUnreadBadge"
+                                class="badge rounded-pill text-bg-danger {{ $navUnread > 0 ? '' : 'd-none' }}"
+                            >{{ $navUnread }}</span>
+                        </span>
+                    @endif
 
                     <div class="dropdown">
                         <button

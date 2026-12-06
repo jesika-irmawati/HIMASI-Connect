@@ -51,6 +51,14 @@
             'permissions' => ['document.view'],
         ],
         [
+            'label' => 'Notifikasi',
+            'icon' => 'bi-bell',
+            'route' => 'notifications.index',
+            'active' => request()->routeIs('notifications.*'),
+            'available' => true,
+            'permissions' => ['notification.view'],
+        ],
+        [
             'label' => 'Manajemen Pengguna dan Hak Akses',
             'icon' => 'bi-people',
             'route' => 'admin.users.index',
