@@ -16,6 +16,8 @@ use App\Policies\RolePolicy;
 use App\Policies\TaskPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Gate;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -40,6 +42,28 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        //
+        // Permission checks use the role-based permissions on the User model.
+        // Super User is not granted an automatic bypass.
+        Gate::define('permission', function (User $user, string|array ...$permissions): bool {
+            $permissions = array_values(array_filter(
+                array_map(
+                    static fn (mixed $permission): string => trim((string) $permission),
+                    Arr::flatten($permissions)
+                ),
+                static fn (string $permission): bool => $permission !== ''
+            ));
+
+            if ($permissions === [] || ! $user->isActive()) {
+                return false;
+            }
+
+            foreach ($permissions as $permission) {
+                if (! $user->hasPermission($permission)) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
     }
 }
