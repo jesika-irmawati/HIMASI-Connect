@@ -53,14 +53,19 @@
         [
             'label' => 'Manajemen Pengguna dan Hak Akses',
             'icon' => 'bi-people',
-            'route' => null,
-            'active' => false,
-            'available' => false,
+            'route' => 'admin.users.index',
+            'active' => request()->routeIs('admin.users.*'),
+            'available' => true,
             'permissions' => ['user.view'],
+            'super_user_only' => true,
         ],
     ];
 
     $visibleNavigationItems = array_filter($navigationItems, function (array $item) use ($navUser): bool {
+        if (($item['super_user_only'] ?? false) && ($navUser === null || ! $navUser->isSuperUser())) {
+            return false;
+        }
+
         if ($item['permissions'] === []) {
             return true;
         }

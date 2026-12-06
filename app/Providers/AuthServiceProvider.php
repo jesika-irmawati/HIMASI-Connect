@@ -6,9 +6,11 @@ namespace App\Providers;
 use App\Models\Announcement;
 use App\Models\Document;
 use App\Models\Task;
+use App\Models\User;
 use App\Policies\AnnouncementPolicy;
 use App\Policies\DocumentPolicy;
 use App\Policies\TaskPolicy;
+use App\Policies\UserPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 
 class AuthServiceProvider extends ServiceProvider
@@ -22,6 +24,7 @@ class AuthServiceProvider extends ServiceProvider
         Announcement::class => AnnouncementPolicy::class,
         Document::class => DocumentPolicy::class,
         Task::class => TaskPolicy::class,
+        User::class => UserPolicy::class,
     ];
 
     /**

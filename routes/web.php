@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\ActivityTaskController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
@@ -268,6 +269,43 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->whereNumber('document')
         ->middleware('permission:document.delete')
         ->name('documents.destroy');
+
+    Route::get('/admin/users', [AdminUserController::class, 'index'])
+        ->middleware('permission:user.view')
+        ->name('admin.users.index');
+
+    Route::get('/admin/users/create', [AdminUserController::class, 'create'])
+        ->middleware('permission:user.create')
+        ->name('admin.users.create');
+
+    Route::post('/admin/users', [AdminUserController::class, 'store'])
+        ->middleware('permission:user.create')
+        ->name('admin.users.store');
+
+    Route::get('/admin/users/{managedUser}', [AdminUserController::class, 'show'])
+        ->whereNumber('managedUser')
+        ->middleware('permission:user.view')
+        ->name('admin.users.show');
+
+    Route::get('/admin/users/{managedUser}/edit', [AdminUserController::class, 'edit'])
+        ->whereNumber('managedUser')
+        ->middleware('permission:user.update')
+        ->name('admin.users.edit');
+
+    Route::put('/admin/users/{managedUser}', [AdminUserController::class, 'update'])
+        ->whereNumber('managedUser')
+        ->middleware('permission:user.update')
+        ->name('admin.users.update');
+
+    Route::patch('/admin/users/{managedUser}/toggle-active', [AdminUserController::class, 'toggleActive'])
+        ->whereNumber('managedUser')
+        ->middleware('permission:user.toggle-active')
+        ->name('admin.users.toggle-active');
+
+    Route::post('/admin/users/{managedUser}/reset-password', [AdminUserController::class, 'resetPassword'])
+        ->whereNumber('managedUser')
+        ->middleware('permission:user.reset-password')
+        ->name('admin.users.reset-password');
 });
 
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
