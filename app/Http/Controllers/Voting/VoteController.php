@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Voting;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Voting\StoreVoteRequest;
 use App\Models\Voting;
 use App\Services\NotificationService;
 use App\Services\VotingService;
@@ -50,19 +51,12 @@ class VoteController extends Controller
     /**
      * Store the authenticated user's vote for the given voting.
      */
-    public function store(Request $request, Voting $voting): RedirectResponse
+    public function store(StoreVoteRequest $request, Voting $voting): RedirectResponse
     {
-        $validated = $request->validate([
-            'voting_option_id' => ['required', 'integer'],
-        ], [
-            'voting_option_id.required' => 'Pilih salah satu jawaban sebelum mengirim suara.',
-            'voting_option_id.integer' => 'Pilihan jawaban tidak valid.',
-        ]);
-
         $this->votingService->castVote(
             $voting,
             $request->user(),
-            (int) $validated['voting_option_id']
+            (int) $request->validated('voting_option_id')
         );
 
         return redirect()
