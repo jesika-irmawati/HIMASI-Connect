@@ -105,6 +105,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::post('/forum', [DiscussionController::class, 'store'])
         ->middleware('permission:forum.create')
+        ->middleware('throttle:writes')
         ->name('forum.store');
 
     Route::get('/forum/{discussion}', [DiscussionController::class, 'show'])
@@ -116,12 +117,14 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->whereNumber('discussion')
         ->middleware('permission:forum.reply')
         ->can('reply', 'discussion')
+        ->middleware('throttle:writes')
         ->name('forum.messages.store');
 
     Route::patch('/forum/{discussion}/close', [DiscussionController::class, 'close'])
         ->whereNumber('discussion')
         ->middleware('permission:forum.close')
         ->can('close', 'discussion')
+        ->middleware('throttle:writes')
         ->name('forum.close');
 
     Route::get('/voting', [VotingController::class, 'index'])
@@ -134,6 +137,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::post('/voting', [VotingController::class, 'store'])
         ->middleware('permission:voting.create')
+        ->middleware('throttle:writes')
         ->name('voting.store');
 
     Route::get('/voting/{voting}', [VoteController::class, 'show'])
@@ -144,11 +148,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/voting/{voting}/vote', [VoteController::class, 'store'])
         ->whereNumber('voting')
         ->middleware('permission:voting.vote')
+        ->middleware('throttle:writes')
         ->name('voting.vote');
 
     Route::patch('/voting/{voting}/close', [VotingController::class, 'close'])
         ->whereNumber('voting')
         ->middleware('permission:voting.close')
+        ->middleware('throttle:writes')
         ->name('voting.close');
 
     Route::get('/activities', [ActivityController::class, 'index'])
@@ -161,6 +167,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::post('/activities', [ActivityController::class, 'store'])
         ->middleware('permission:activity.create')
+        ->middleware('throttle:writes')
         ->name('activities.store');
 
     Route::get('/activities/{activity}', [ActivityController::class, 'show'])
@@ -176,11 +183,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::put('/activities/{activity}', [ActivityController::class, 'update'])
         ->whereNumber('activity')
         ->middleware('permission:activity.update')
+        ->middleware('throttle:writes')
         ->name('activities.update');
 
     Route::delete('/activities/{activity}', [ActivityController::class, 'destroy'])
         ->whereNumber('activity')
         ->middleware('permission:activity.delete')
+        ->middleware('throttle:writes')
         ->name('activities.destroy');
 
     Route::post('/activities/{activity}/tasks', [ActivityTaskController::class, 'store'])
@@ -188,6 +197,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('permission:activity.task.manage')
         ->can('create', Task::class)
         ->scopeBindings()
+        ->middleware('throttle:writes')
         ->name('activities.tasks.store');
 
     Route::put('/activities/{activity}/tasks/{task}', [ActivityTaskController::class, 'update'])
@@ -195,6 +205,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('permission:activity.task.manage')
         ->can('update', 'task')
         ->scopeBindings()
+        ->middleware('throttle:writes')
         ->name('activities.tasks.update');
 
     Route::delete('/activities/{activity}/tasks/{task}', [ActivityTaskController::class, 'destroy'])
@@ -202,6 +213,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('permission:activity.task.manage')
         ->can('delete', 'task')
         ->scopeBindings()
+        ->middleware('throttle:writes')
         ->name('activities.tasks.destroy');
 
     Route::get('/announcements', [AnnouncementController::class, 'index'])
@@ -217,6 +229,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/announcements', [AnnouncementController::class, 'store'])
         ->middleware('permission:announcement.create')
         ->can('create', Announcement::class)
+        ->middleware('throttle:writes')
         ->name('announcements.store');
 
     Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])
@@ -235,24 +248,28 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->whereNumber('announcement')
         ->middleware('permission:announcement.update')
         ->can('update', 'announcement')
+        ->middleware('throttle:writes')
         ->name('announcements.update');
 
     Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])
         ->whereNumber('announcement')
         ->middleware('permission:announcement.delete')
         ->can('delete', 'announcement')
+        ->middleware('throttle:writes')
         ->name('announcements.destroy');
 
     Route::patch('/announcements/{announcement}/publish', [AnnouncementController::class, 'publish'])
         ->whereNumber('announcement')
         ->middleware('permission:announcement.publish')
         ->can('publish', 'announcement')
+        ->middleware('throttle:writes')
         ->name('announcements.publish');
 
     Route::patch('/announcements/{announcement}/archive', [AnnouncementController::class, 'archive'])
         ->whereNumber('announcement')
         ->middleware('permission:announcement.archive')
         ->can('archive', 'announcement')
+        ->middleware('throttle:writes')
         ->name('announcements.archive');
 
     Route::get('/documents', [DocumentController::class, 'index'])
@@ -268,6 +285,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/documents', [DocumentController::class, 'store'])
         ->middleware('permission:document.create')
         ->can('create', Document::class)
+        ->middleware('throttle:writes')
         ->name('documents.store');
 
     Route::get('/documents/{document}/download', DocumentDownloadController::class)
@@ -292,12 +310,14 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->whereNumber('document')
         ->middleware('permission:document.update')
         ->can('update', 'document')
+        ->middleware('throttle:writes')
         ->name('documents.update');
 
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])
         ->whereNumber('document')
         ->middleware('permission:document.delete')
         ->can('delete', 'document')
+        ->middleware('throttle:writes')
         ->name('documents.destroy');
 
     Route::get('/notifications', [NotificationController::class, 'index'])
@@ -310,11 +330,13 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
         ->middleware('permission:notification.mark-all-read')
+        ->middleware('throttle:writes')
         ->name('notifications.mark-all-read');
 
     Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])
         ->whereNumber('notification')
         ->middleware('permission:notification.mark-read')
+        ->middleware('throttle:writes')
         ->name('notifications.mark-read');
 
     Route::get('/profile', [ProfileController::class, 'edit'])
@@ -323,10 +345,12 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::patch('/profile', [ProfileController::class, 'update'])
         ->middleware('permission:profile.update')
+        ->middleware('throttle:writes')
         ->name('profile.update');
 
     Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])
         ->middleware('permission:profile.change-password')
+        ->middleware('throttle:sensitive-writes')
         ->name('profile.password.update');
 
     Route::get('/admin/users', [AdminUserController::class, 'index'])
@@ -342,6 +366,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/admin/users', [AdminUserController::class, 'store'])
         ->middleware('permission:user.create')
         ->can('create', User::class)
+        ->middleware('throttle:admin-writes')
         ->name('admin.users.store');
 
     Route::get('/admin/users/{managedUser}', [AdminUserController::class, 'show'])
@@ -360,18 +385,21 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->whereNumber('managedUser')
         ->middleware('permission:user.update')
         ->can('update', 'managedUser')
+        ->middleware('throttle:admin-writes')
         ->name('admin.users.update');
 
     Route::patch('/admin/users/{managedUser}/toggle-active', [AdminUserController::class, 'toggleActive'])
         ->whereNumber('managedUser')
         ->middleware('permission:user.toggle-active')
         ->can('toggleActive', 'managedUser')
+        ->middleware('throttle:admin-writes')
         ->name('admin.users.toggle-active');
 
     Route::post('/admin/users/{managedUser}/reset-password', [AdminUserController::class, 'resetPassword'])
         ->whereNumber('managedUser')
         ->middleware('permission:user.reset-password')
         ->can('resetPassword', 'managedUser')
+        ->middleware('throttle:sensitive-writes')
         ->name('admin.users.reset-password');
 
     Route::get('/admin/roles', [AdminRoleController::class, 'index'])
@@ -387,6 +415,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/admin/roles', [AdminRoleController::class, 'store'])
         ->middleware('permission:role.create')
         ->can('create', Role::class)
+        ->middleware('throttle:admin-writes')
         ->name('admin.roles.store');
 
     Route::get('/admin/roles/{role}/permissions', [AdminRoleController::class, 'editPermissions'])
@@ -399,6 +428,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->whereNumber('role')
         ->middleware('permission:role.assign-permission')
         ->can('assignPermission', 'role')
+        ->middleware('throttle:admin-writes')
         ->name('admin.roles.permissions.update');
 
     Route::get('/admin/roles/{role}', [AdminRoleController::class, 'show'])
@@ -417,12 +447,14 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->whereNumber('role')
         ->middleware('permission:role.update')
         ->can('update', 'role')
+        ->middleware('throttle:admin-writes')
         ->name('admin.roles.update');
 
     Route::delete('/admin/roles/{role}', [AdminRoleController::class, 'destroy'])
         ->whereNumber('role')
         ->middleware('permission:role.delete')
         ->can('delete', 'role')
+        ->middleware('throttle:admin-writes')
         ->name('admin.roles.destroy');
 });
 

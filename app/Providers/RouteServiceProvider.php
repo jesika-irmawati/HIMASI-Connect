@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Closure;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Http\Request;
@@ -44,5 +45,46 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
+
+        RateLimiter::for('writes', function (Request $request) {
+            return Limit::perMinute(30)
+                ->by($this->throttleKey($request))
+                ->response($this->throttleResponse());
+        });
+
+        RateLimiter::for('admin-writes', function (Request $request) {
+            return Limit::perMinute(20)
+                ->by($this->throttleKey($request))
+                ->response($this->throttleResponse());
+        });
+
+        RateLimiter::for('sensitive-writes', function (Request $request) {
+            return Limit::perMinute(5)
+                ->by($this->throttleKey($request))
+                ->response($this->throttleResponse());
+        });
+    }
+
+    /**
+     * Build the rate limiting key for a write action.
+     */
+    protected function throttleKey(Request $request): string
+    {
+        return (string) ($request->user()?->getAuthIdentifier() ?: $request->ip());
+    }
+
+    /**
+     * Build the localized response for a throttled write action.
+     */
+    protected function throttleResponse(): Closure
+    {
+        return function (Request $request, array $headers) {
+            $seconds = (int) ($headers['Retry-After'] ?? 60);
+            $message = __('auth.throttle_write', ['seconds' => $seconds]);
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $message], 429, $headers)
+                : response()->view('errors.429', ['message' => $message], 429, $headers);
+        };
     }
 }
