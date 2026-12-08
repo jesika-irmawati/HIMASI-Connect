@@ -7,6 +7,43 @@ use Illuminate\Foundation\Http\FormRequest;
 class StoreDocumentRequest extends FormRequest
 {
     /**
+     * Allowed document extensions.
+     *
+     * @var array<int, string>
+     */
+    public const FILE_EXTENSIONS = [
+        'pdf',
+        'doc',
+        'docx',
+        'xls',
+        'xlsx',
+        'ppt',
+        'pptx',
+        'txt',
+        'jpg',
+        'jpeg',
+        'png',
+    ];
+
+    /**
+     * Allowed document MIME types.
+     *
+     * @var array<int, string>
+     */
+    public const FILE_MIMETYPES = [
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.ms-powerpoint',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'text/plain',
+        'image/jpeg',
+        'image/png',
+    ];
+
+    /**
      * Determine if the user is authorized to upload a document.
      */
     public function authorize(): bool
@@ -49,12 +86,24 @@ class StoreDocumentRequest extends FormRequest
             'type' => ['required', 'string', 'max:50'],
             'description' => ['nullable', 'string', 'max:5000'],
             'activity_id' => ['nullable', 'integer', 'exists:activities,id'],
-            'file' => [
-                'required',
-                'file',
-                'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png',
-                'max:10240',
-            ],
+            'file' => $this->fileRules(),
+        ];
+    }
+
+    /**
+     * Get the upload validation rules shared by create and update.
+     *
+     * @return array<int, string>
+     */
+    protected function fileRules(bool $required = true): array
+    {
+        return [
+            $required ? 'required' : 'nullable',
+            'file',
+            'mimetypes:'.implode(',', self::FILE_MIMETYPES),
+            'extensions:'.implode(',', self::FILE_EXTENSIONS),
+            'mimes:'.implode(',', self::FILE_EXTENSIONS),
+            'max:10240',
         ];
     }
 
@@ -80,6 +129,8 @@ class StoreDocumentRequest extends FormRequest
             'file.file' => 'Dokumentasi harus berupa berkas yang valid.',
             'file.uploaded' => 'File dokumentasi gagal diunggah.',
             'file.mimes' => 'File dokumentasi harus berformat PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, JPG, JPEG, atau PNG.',
+            'file.mimetypes' => 'Tipe MIME file dokumentasi tidak diizinkan.',
+            'file.extensions' => 'Ekstensi file dokumentasi tidak diizinkan.',
             'file.max' => 'Ukuran file dokumentasi tidak boleh lebih dari :max kilobyte.',
         ];
     }

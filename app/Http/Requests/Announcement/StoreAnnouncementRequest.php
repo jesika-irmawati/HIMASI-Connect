@@ -7,6 +7,29 @@ use Illuminate\Foundation\Http\FormRequest;
 class StoreAnnouncementRequest extends FormRequest
 {
     /**
+     * Allowed announcement image extensions.
+     *
+     * @var array<int, string>
+     */
+    public const IMAGE_EXTENSIONS = [
+        'jpg',
+        'jpeg',
+        'png',
+        'webp',
+    ];
+
+    /**
+     * Allowed announcement image MIME types.
+     *
+     * @var array<int, string>
+     */
+    public const IMAGE_MIMETYPES = [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+    ];
+
+    /**
      * Determine if the user is authorized to create an announcement.
      */
     public function authorize(): bool
@@ -49,7 +72,25 @@ class StoreAnnouncementRequest extends FormRequest
             'category' => ['required', 'string', 'max:50'],
             'activity_id' => ['nullable', 'integer', 'exists:activities,id'],
             'is_important' => ['sometimes', 'boolean'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image' => $this->imageRules(),
+        ];
+    }
+
+    /**
+     * Get the upload validation rules shared by create and update.
+     *
+     * @return array<int, string>
+     */
+    protected function imageRules(): array
+    {
+        return [
+            'nullable',
+            'image',
+            'mimetypes:'.implode(',', self::IMAGE_MIMETYPES),
+            'extensions:'.implode(',', self::IMAGE_EXTENSIONS),
+            'mimes:'.implode(',', self::IMAGE_EXTENSIONS),
+            'max:2048',
+            'dimensions:max_width=3000,max_height=3000',
         ];
     }
 
@@ -75,7 +116,10 @@ class StoreAnnouncementRequest extends FormRequest
             'is_important.boolean' => 'Pilihan pengumuman penting tidak valid.',
             'image.image' => 'Gambar pengumuman harus berupa gambar.',
             'image.mimes' => 'Gambar pengumuman harus berformat JPG, JPEG, PNG, atau WEBP.',
+            'image.mimetypes' => 'Tipe MIME gambar pengumuman tidak diizinkan.',
+            'image.extensions' => 'Ekstensi gambar pengumuman tidak diizinkan.',
             'image.max' => 'Ukuran gambar pengumuman tidak boleh lebih dari :max kilobyte.',
+            'image.dimensions' => 'Dimensi gambar pengumuman tidak boleh lebih dari 3000 x 3000 piksel.',
         ];
     }
 }

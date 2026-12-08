@@ -106,7 +106,7 @@ class ProfileController extends Controller
             return null;
         }
 
-        $path = $file->store(self::PHOTO_DIRECTORY, self::PHOTO_DISK);
+        $path = $file->storeAs(self::PHOTO_DIRECTORY, $file->hashName(), self::PHOTO_DISK);
 
         if (! is_string($path)) {
             throw new RuntimeException('Foto profil gagal disimpan.');

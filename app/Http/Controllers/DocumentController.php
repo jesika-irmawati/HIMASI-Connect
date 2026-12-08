@@ -7,6 +7,7 @@ use App\Http\Requests\Document\UpdateDocumentRequest;
 use App\Models\Activity;
 use App\Models\Document;
 use App\Services\NotificationService;
+use App\Support\TextSanitizer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -136,7 +137,7 @@ class DocumentController extends Controller
             throw new RuntimeException('File dokumentasi tidak ditemukan pada permintaan.');
         }
 
-        $path = $file->store(self::FILE_DIRECTORY, self::FILE_DISK);
+        $path = $file->storeAs(self::FILE_DIRECTORY, $file->hashName(), self::FILE_DISK);
 
         if (! is_string($path)) {
             throw new RuntimeException('File dokumentasi gagal disimpan.');
@@ -208,7 +209,7 @@ class DocumentController extends Controller
         $file = $request->file('file');
 
         if ($file instanceof UploadedFile) {
-            $newPath = $file->store(self::FILE_DIRECTORY, self::FILE_DISK);
+            $newPath = $file->storeAs(self::FILE_DIRECTORY, $file->hashName(), self::FILE_DISK);
 
             if (! is_string($newPath)) {
                 throw new RuntimeException('File dokumentasi gagal disimpan.');
@@ -271,13 +272,7 @@ class DocumentController extends Controller
      */
     private function safeFileName(UploadedFile $file): string
     {
-        $name = basename($file->getClientOriginalName());
-
-        if ($name === '') {
-            $name = 'dokumen';
-        }
-
-        return mb_substr($name, 0, 255);
+        return TextSanitizer::fileName($file->getClientOriginalName());
     }
 
     /**

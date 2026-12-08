@@ -10,9 +10,11 @@ use App\Services\NotificationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use RuntimeException;
 use Throwable;
 
 class AnnouncementController extends Controller
@@ -290,13 +292,17 @@ class AnnouncementController extends Controller
     {
         $file = $request->file('image');
 
-        if ($file === null) {
+        if (! $file instanceof UploadedFile) {
             return null;
         }
 
-        $path = $file->store(self::IMAGE_DIRECTORY, self::IMAGE_DISK);
+        $path = $file->storeAs(self::IMAGE_DIRECTORY, $file->hashName(), self::IMAGE_DISK);
 
-        return is_string($path) ? $path : null;
+        if (! is_string($path)) {
+            throw new RuntimeException('Gambar pengumuman gagal disimpan.');
+        }
+
+        return $path;
     }
 
     /**
@@ -304,7 +310,13 @@ class AnnouncementController extends Controller
      */
     private function deleteImage(?string $path): void
     {
-        if ($path === null || $path === '') {
+        if (
+            $path === null
+            || $path === ''
+            || str_contains($path, '..')
+            || str_contains($path, '\\')
+            || ! str_starts_with($path, self::IMAGE_DIRECTORY.'/')
+        ) {
             return;
         }
 

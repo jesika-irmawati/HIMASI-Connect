@@ -12,6 +12,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 use Throwable;
 
 class ActivityService
@@ -224,9 +225,13 @@ class ActivityService
             return null;
         }
 
-        $path = $image->store(self::IMAGE_DIRECTORY, self::IMAGE_DISK);
+        $path = $image->storeAs(self::IMAGE_DIRECTORY, $image->hashName(), self::IMAGE_DISK);
 
-        return is_string($path) ? $path : null;
+        if (! is_string($path)) {
+            throw new RuntimeException('Gambar kegiatan gagal disimpan.');
+        }
+
+        return $path;
     }
 
     /**
@@ -234,7 +239,13 @@ class ActivityService
      */
     private function deleteImage(?string $path): void
     {
-        if ($path === null || $path === '') {
+        if (
+            $path === null
+            || $path === ''
+            || str_contains($path, '..')
+            || str_contains($path, '\\')
+            || ! str_starts_with($path, self::IMAGE_DIRECTORY.'/')
+        ) {
             return;
         }
 

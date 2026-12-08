@@ -27,7 +27,7 @@ class UpdateActivityRequest extends StoreActivityRequest
     {
         $rules = parent::rules();
 
-        $rules['image'] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'];
+        $rules['image'] = $this->imageRules();
         $rules['remove_image'] = ['sometimes', 'boolean'];
         $rules['voting_id'] = [
             'nullable',

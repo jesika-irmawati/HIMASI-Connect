@@ -9,6 +9,29 @@ use Illuminate\Validation\Rule;
 class StoreActivityRequest extends FormRequest
 {
     /**
+     * Allowed activity image extensions.
+     *
+     * @var array<int, string>
+     */
+    public const IMAGE_EXTENSIONS = [
+        'jpg',
+        'jpeg',
+        'png',
+        'webp',
+    ];
+
+    /**
+     * Allowed activity image MIME types.
+     *
+     * @var array<int, string>
+     */
+    public const IMAGE_MIMETYPES = [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+    ];
+
+    /**
      * Determine if the user is authorized to create an activity.
      */
     public function authorize(): bool
@@ -51,13 +74,31 @@ class StoreActivityRequest extends FormRequest
             'starts_at' => ['required', 'date'],
             'location' => ['nullable', 'string', 'max:255'],
             'status' => ['required', Rule::in(Activity::STATUSES)],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image' => $this->imageRules(),
             'voting_id' => [
                 'nullable',
                 'integer',
                 'exists:votings,id',
                 Rule::unique('activities', 'voting_id'),
             ],
+        ];
+    }
+
+    /**
+     * Get the upload validation rules shared by create and update.
+     *
+     * @return array<int, string>
+     */
+    protected function imageRules(): array
+    {
+        return [
+            'nullable',
+            'image',
+            'mimetypes:'.implode(',', self::IMAGE_MIMETYPES),
+            'extensions:'.implode(',', self::IMAGE_EXTENSIONS),
+            'mimes:'.implode(',', self::IMAGE_EXTENSIONS),
+            'max:2048',
+            'dimensions:max_width=3000,max_height=3000',
         ];
     }
 
@@ -85,7 +126,10 @@ class StoreActivityRequest extends FormRequest
             'status.in' => 'Status kegiatan tidak valid.',
             'image.image' => 'Gambar kegiatan harus berupa gambar.',
             'image.mimes' => 'Gambar kegiatan harus berformat JPG, JPEG, PNG, atau WEBP.',
+            'image.mimetypes' => 'Tipe MIME gambar kegiatan tidak diizinkan.',
+            'image.extensions' => 'Ekstensi gambar kegiatan tidak diizinkan.',
             'image.max' => 'Ukuran gambar kegiatan tidak boleh lebih dari :max kilobyte.',
+            'image.dimensions' => 'Dimensi gambar kegiatan tidak boleh lebih dari 3000 x 3000 piksel.',
             'voting_id.integer' => 'Voting terkait tidak valid.',
             'voting_id.exists' => 'Voting terkait tidak ditemukan.',
             'voting_id.unique' => 'Voting tersebut sudah terhubung dengan kegiatan lain.',

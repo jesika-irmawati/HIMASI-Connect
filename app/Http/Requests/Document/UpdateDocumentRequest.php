@@ -25,12 +25,7 @@ class UpdateDocumentRequest extends StoreDocumentRequest
     {
         $rules = parent::rules();
 
-        $rules['file'] = [
-            'nullable',
-            'file',
-            'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png',
-            'max:10240',
-        ];
+        $rules['file'] = $this->fileRules(false);
 
         return $rules;
     }
