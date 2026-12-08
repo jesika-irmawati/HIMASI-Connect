@@ -20,5 +20,6 @@ return [
     'logged_out' => 'Anda telah keluar dari HIMASI Connect.',
     'forbidden' => 'Anda tidak memiliki hak akses untuk mengakses halaman ini.',
     'unauthenticated' => 'Anda harus masuk terlebih dahulu.',
+    'last_super_user' => 'Sistem harus memiliki minimal satu Super User aktif.',
 
 ];

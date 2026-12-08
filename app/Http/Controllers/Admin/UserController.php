@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\AccountProtectionService;
 use App\Services\NotificationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -14,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -33,7 +35,10 @@ class UserController extends Controller
         'inactive' => 'Nonaktif',
     ];
 
-    public function __construct(private readonly NotificationService $notifications) {}
+    public function __construct(
+        private readonly NotificationService $notifications,
+        private readonly AccountProtectionService $accounts
+    ) {}
 
     /**
      * Display the user list with search and filters.
@@ -183,14 +188,11 @@ class UserController extends Controller
     {
         $this->authorize('update', $managedUser);
 
-        $data = $request->validated();
-        $data['role_id'] = (int) $data['role_id'];
-
-        if ($request->user()->is($managedUser)) {
-            unset($data['role_id']);
-        }
-
-        $managedUser->update($data);
+        $this->accounts->updateAccount(
+            $request->user(),
+            $managedUser,
+            $request->validated()
+        );
 
         return redirect()
             ->route('admin.users.show', $managedUser)
@@ -200,13 +202,18 @@ class UserController extends Controller
     /**
      * Toggle the given account's active status.
      */
-    public function toggleActive(User $managedUser): RedirectResponse
+    public function toggleActive(Request $request, User $managedUser): RedirectResponse
     {
         $this->authorize('toggleActive', $managedUser);
 
-        $managedUser->update([
-            'is_active' => ! $managedUser->is_active,
-        ]);
+        try {
+            $managedUser = $this->accounts->toggleActive($request->user(), $managedUser);
+        } catch (ValidationException $exception) {
+            return back()->with(
+                'error',
+                $exception->validator->errors()->first('is_active')
+            );
+        }
 
         $message = $managedUser->is_active
             ? 'Akun pengguna berhasil diaktifkan.'
