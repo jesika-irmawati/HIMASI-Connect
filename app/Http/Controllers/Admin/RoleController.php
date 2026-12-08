@@ -9,10 +9,10 @@ use App\Http\Requests\Admin\UpdateRoleRequest;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Services\NotificationService;
+use App\Services\RoleProtectionService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class RoleController extends Controller
@@ -37,7 +37,10 @@ class RoleController extends Controller
         'custom' => 'Kustom',
     ];
 
-    public function __construct(private readonly NotificationService $notifications) {}
+    public function __construct(
+        private readonly NotificationService $notifications,
+        private readonly RoleProtectionService $roleProtection
+    ) {}
 
     /**
      * Display the role list with search and type filters.
@@ -182,20 +185,11 @@ class RoleController extends Controller
     /**
      * Delete the given custom role when it is not assigned to any user.
      */
-    public function destroy(Role $role): RedirectResponse
+    public function destroy(Request $request, Role $role): RedirectResponse
     {
         $this->authorize('delete', $role);
 
-        DB::transaction(function () use ($role): void {
-            $role->refresh();
-
-            if ($role->isSystem() || $role->name === 'Super User' || $role->users()->exists()) {
-                abort(403, __('auth.forbidden'));
-            }
-
-            $role->permissions()->detach();
-            $role->delete();
-        });
+        $this->roleProtection->delete($request->user(), $role);
 
         return redirect()
             ->route('admin.roles.index')
@@ -230,9 +224,11 @@ class RoleController extends Controller
         $data = $request->validated();
         $permissionIds = array_map('intval', $data['permissions'] ?? []);
 
-        DB::transaction(function () use ($role, $permissionIds): void {
-            $role->permissions()->sync($permissionIds);
-        });
+        $this->roleProtection->syncPermissions(
+            $request->user(),
+            $role,
+            $permissionIds
+        );
 
         return redirect()
             ->route('admin.roles.show', $role)
