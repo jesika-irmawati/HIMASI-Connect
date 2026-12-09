@@ -25,8 +25,8 @@
 
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Beranda</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('documents.index') }}">Manajemen Dokumentasi</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('documents.index') }}">{{ __('Manajemen Dokumentasi') }}</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ \Illuminate\Support\Str::limit($document->title, 50) }}</li>
         </ol>
     </nav>
@@ -57,48 +57,47 @@
                     <h1 class="h2 fw-bold mb-2">{{ $document->title }}</h1>
                     <p class="text-secondary mb-0">
                         <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
-                        Diunggah {{ $document->created_at->locale('id')->translatedFormat('l, d F Y, H:i') }} WIB
+                        {{ __('Diunggah :date WIB', ['date' => $document->created_at->locale(app()->getLocale())->translatedFormat('l, d F Y, H:i')]) }}
 
                         <span class="mx-1">·</span>
                         <i class="bi bi-person me-1" aria-hidden="true"></i>
-                        {{ $document->user?->name ?? 'Pengguna tidak tersedia' }}
+                        {{ $document->user?->name ?? __('Pengguna tidak tersedia') }}
                     </p>
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
                     <a href="{{ route('documents.index') }}" class="btn btn-outline-secondary">
                         <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-                        Kembali
+                        {{ __('Kembali') }}
                     </a>
 
                     @if ($canDownload)
                         <a href="{{ route('documents.download', $document) }}" class="btn btn-success">
                             <i class="bi bi-download me-1" aria-hidden="true"></i>
-                            Unduh File
+                            {{ __('Unduh File') }}
                         </a>
                     @endif
 
                     @if ($canUpdate)
                         <a href="{{ route('documents.edit', $document) }}" class="btn btn-primary">
                             <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
-                            Edit
+                            {{ __('Edit') }}
                         </a>
                     @endif
 
                     @if ($canDelete)
-                        <form
-                            method="POST"
+                        <x-confirm-modal
+                            id="delete-document-{{ $document->id }}"
                             action="{{ route('documents.destroy', $document) }}"
-                            onsubmit="return confirm('Hapus dokumentasi ini? File yang tersimpan juga akan dihapus dan tindakan ini tidak dapat dibatalkan.')"
-                        >
-                            @csrf
-                            @method('DELETE')
-
-                            <button type="submit" class="btn btn-outline-danger">
-                                <i class="bi bi-trash me-1" aria-hidden="true"></i>
-                                Hapus
-                            </button>
-                        </form>
+                            method="DELETE"
+                            title="{{ __('Hapus dokumentasi') }}"
+                            message="{{ __('Hapus dokumentasi ini? File yang tersimpan juga akan dihapus dan tindakan ini tidak dapat dibatalkan.') }}"
+                            confirm-label="{{ __('Hapus') }}"
+                            confirm-icon="bi-trash"
+                            trigger-label="{{ __('Hapus') }}"
+                            trigger-icon="bi-trash"
+                            trigger-class="btn btn-outline-danger"
+                        />
                     @endif
                 </div>
             </div>
@@ -109,8 +108,8 @@
         <div class="col-lg-8">
             <section class="card dashboard-card mb-4">
                 <div class="card-header">
-                    <h2 class="h5 mb-1">Deskripsi Dokumentasi</h2>
-                    <p class="small text-secondary mb-0">Konteks dan ringkasan isi dokumentasi.</p>
+                    <h2 class="h5 mb-1">{{ __('Deskripsi Dokumentasi') }}</h2>
+                    <p class="small text-secondary mb-0">{{ __('Konteks dan ringkasan isi dokumentasi.') }}</p>
                 </div>
 
                 <div class="card-body">
@@ -119,15 +118,15 @@
                             {!! nl2br(e($document->description)) !!}
                         </div>
                     @else
-                        <p class="text-secondary mb-0">Tidak ada deskripsi untuk dokumentasi ini.</p>
+                        <p class="text-secondary mb-0">{{ __('Tidak ada deskripsi untuk dokumentasi ini.') }}</p>
                     @endif
                 </div>
             </section>
 
             <section class="card dashboard-card">
                 <div class="card-header">
-                    <h2 class="h5 mb-1">Informasi File</h2>
-                    <p class="small text-secondary mb-0">File disimpan secara privat dan tidak dapat diakses langsung.</p>
+                    <h2 class="h5 mb-1">{{ __('Informasi File') }}</h2>
+                    <p class="small text-secondary mb-0">{{ __('File disimpan secara privat dan tidak dapat diakses langsung.') }}</p>
                 </div>
 
                 <div class="card-body">
@@ -144,14 +143,14 @@
                             <div class="small text-secondary">
                                 {{ $document->fileSizeLabel() }}
                                 <span class="mx-1">·</span>
-                                {{ $document->file_mime ?: 'Tipe file tidak diketahui' }}
+                                {{ $document->file_mime ?: __('Tipe file tidak diketahui') }}
                             </div>
                         </div>
 
                         @if ($canDownload)
                             <a href="{{ route('documents.download', $document) }}" class="btn btn-outline-success">
                                 <i class="bi bi-download me-1" aria-hidden="true"></i>
-                                Unduh
+                                {{ __('Unduh') }}
                             </a>
                         @endif
                     </div>
@@ -162,26 +161,26 @@
         <aside class="col-lg-4">
             <section class="card dashboard-card">
                 <div class="card-header">
-                    <h2 class="h5 mb-1">Informasi Dokumentasi</h2>
+                    <h2 class="h5 mb-1">{{ __('Informasi Dokumentasi') }}</h2>
                 </div>
 
                 <div class="card-body">
                     <dl class="row small mb-0">
-                        <dt class="col-5 text-secondary fw-normal">Jenis</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Jenis') }}</dt>
                         <dd class="col-7 text-end fw-semibold">{{ $document->type }}</dd>
 
-                        <dt class="col-5 text-secondary fw-normal">Pengunggah</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Pengunggah') }}</dt>
                         <dd class="col-7 text-end fw-semibold">{{ $document->user?->name ?? '—' }}</dd>
 
-                        <dt class="col-5 text-secondary fw-normal">Tanggal unggah</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Tanggal unggah') }}</dt>
                         <dd class="col-7 text-end fw-semibold">
-                            {{ $document->created_at->locale('id')->translatedFormat('d M Y, H:i') }} WIB
+                            {{ $document->created_at->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }} WIB
                         </dd>
 
-                        <dt class="col-5 text-secondary fw-normal">Ukuran file</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Ukuran file') }}</dt>
                         <dd class="col-7 text-end fw-semibold">{{ $document->fileSizeLabel() }}</dd>
 
-                        <dt class="col-5 text-secondary fw-normal">Kegiatan</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Kegiatan') }}</dt>
                         <dd class="col-7 text-end fw-semibold">
                             @if ($document->activity)
                                 @if (auth()->user()?->hasPermission('activity.view'))

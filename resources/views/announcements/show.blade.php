@@ -5,9 +5,9 @@
 @section('content')
     @php
         $statusBadges = [
-            'draft' => ['label' => 'Draf', 'class' => 'text-bg-secondary', 'icon' => 'bi-pencil'],
-            'published' => ['label' => 'Terbit', 'class' => 'text-bg-success', 'icon' => 'bi-megaphone'],
-            'archived' => ['label' => 'Arsip', 'class' => 'text-bg-dark', 'icon' => 'bi-archive'],
+            'draft' => ['label' => __('Draf'), 'class' => 'text-bg-secondary', 'icon' => 'bi-pencil'],
+            'published' => ['label' => __('Terbit'), 'class' => 'text-bg-success', 'icon' => 'bi-megaphone'],
+            'archived' => ['label' => __('Arsip'), 'class' => 'text-bg-dark', 'icon' => 'bi-archive'],
         ];
 
         $badge = $statusBadges[$announcement->status] ?? [
@@ -19,8 +19,8 @@
 
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Beranda</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('announcements.index') }}">Pengumuman Kegiatan</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('announcements.index') }}">{{ __('Pengumuman Kegiatan') }}</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ \Illuminate\Support\Str::limit($announcement->title, 50) }}</li>
         </ol>
     </nav>
@@ -42,7 +42,7 @@
                         @if ($announcement->isImportant())
                             <span class="badge text-bg-danger">
                                 <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>
-                                Penting
+                                {{ __('Penting') }}
                             </span>
                         @endif
 
@@ -56,76 +56,75 @@
                     <p class="text-secondary mb-0">
                         <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
                         @if ($announcement->published_at)
-                            Diterbitkan {{ $announcement->published_at->locale('id')->translatedFormat('l, d F Y, H:i') }} WIB
+                            {{ __('Diterbitkan') }} {{ $announcement->published_at->locale(app()->getLocale())->translatedFormat('l, d F Y, H:i') }} WIB
                         @else
-                            Belum diterbitkan
+                            {{ __('Belum diterbitkan') }}
                         @endif
 
                         <span class="mx-1">·</span>
                         <i class="bi bi-person me-1" aria-hidden="true"></i>
-                        {{ $announcement->user?->name ?? 'Pengguna tidak tersedia' }}
+                        {{ $announcement->user?->name ?? __('Pengguna tidak tersedia') }}
                     </p>
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
                     <a href="{{ route('announcements.index') }}" class="btn btn-outline-secondary">
                         <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-                        Kembali
+                        {{ __('Kembali') }}
                     </a>
 
                     @if ($canUpdate)
                         <a href="{{ route('announcements.edit', $announcement) }}" class="btn btn-primary">
                             <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
-                            Edit
+                            {{ __('Edit') }}
                         </a>
                     @endif
 
                     @if ($canPublish)
-                        <form
-                            method="POST"
+                        <x-confirm-modal
+                            id="publish-announcement-{{ $announcement->id }}"
                             action="{{ route('announcements.publish', $announcement) }}"
-                            onsubmit="return confirm('Terbitkan pengumuman ini sekarang?')"
-                        >
-                            @csrf
-                            @method('PATCH')
-
-                            <button type="submit" class="btn btn-success">
-                                <i class="bi bi-send me-1" aria-hidden="true"></i>
-                                Terbitkan
-                            </button>
-                        </form>
+                            method="PATCH"
+                            title="{{ __('Terbitkan pengumuman') }}"
+                            message="{{ __('Terbitkan pengumuman ini sekarang?') }}"
+                            confirm-label="{{ __('Terbitkan') }}"
+                            confirm-icon="bi-send"
+                            confirm-variant="success"
+                            trigger-label="{{ __('Terbitkan') }}"
+                            trigger-icon="bi-send"
+                            trigger-class="btn btn-success"
+                        />
                     @endif
 
                     @if ($canArchive)
-                        <form
-                            method="POST"
+                        <x-confirm-modal
+                            id="archive-announcement-{{ $announcement->id }}"
                             action="{{ route('announcements.archive', $announcement) }}"
-                            onsubmit="return confirm('Arsipkan pengumuman ini?')"
-                        >
-                            @csrf
-                            @method('PATCH')
-
-                            <button type="submit" class="btn btn-outline-dark">
-                                <i class="bi bi-archive me-1" aria-hidden="true"></i>
-                                Arsipkan
-                            </button>
-                        </form>
+                            method="PATCH"
+                            title="{{ __('Arsipkan pengumuman') }}"
+                            message="{{ __('Arsipkan pengumuman ini?') }}"
+                            confirm-label="{{ __('Arsipkan') }}"
+                            confirm-icon="bi-archive"
+                            confirm-variant="dark"
+                            trigger-label="{{ __('Arsipkan') }}"
+                            trigger-icon="bi-archive"
+                            trigger-class="btn btn-outline-dark"
+                        />
                     @endif
 
                     @if ($canDelete)
-                        <form
-                            method="POST"
+                        <x-confirm-modal
+                            id="delete-announcement-{{ $announcement->id }}"
                             action="{{ route('announcements.destroy', $announcement) }}"
-                            onsubmit="return confirm('Hapus pengumuman ini? Tindakan ini tidak dapat dibatalkan.')"
-                        >
-                            @csrf
-                            @method('DELETE')
-
-                            <button type="submit" class="btn btn-outline-danger">
-                                <i class="bi bi-trash me-1" aria-hidden="true"></i>
-                                Hapus
-                            </button>
-                        </form>
+                            method="DELETE"
+                            title="{{ __('Hapus pengumuman') }}"
+                            message="{{ __('Hapus pengumuman ini? Tindakan ini tidak dapat dibatalkan.') }}"
+                            confirm-label="{{ __('Hapus') }}"
+                            confirm-icon="bi-trash"
+                            trigger-label="{{ __('Hapus') }}"
+                            trigger-icon="bi-trash"
+                            trigger-class="btn btn-outline-danger"
+                        />
                     @endif
                 </div>
             </div>
@@ -139,7 +138,7 @@
                     <div class="ratio ratio-16x9 bg-light rounded overflow-hidden">
                         <img
                             src="{{ asset('storage/'.$announcement->image) }}"
-                            alt="Gambar {{ $announcement->title }}"
+                            alt="{{ __('Gambar :title', ['title' => $announcement->title]) }}"
                             style="object-fit: cover;"
                         >
                     </div>
@@ -148,8 +147,8 @@
 
             <section class="card dashboard-card">
                 <div class="card-header">
-                    <h2 class="h5 mb-1">Isi Pengumuman</h2>
-                    <p class="small text-secondary mb-0">Informasi resmi dari HIMASI.</p>
+                    <h2 class="h5 mb-1">{{ __('Isi Pengumuman') }}</h2>
+                    <p class="small text-secondary mb-0">{{ __('Informasi resmi dari HIMASI.') }}</p>
                 </div>
 
                 <div class="card-body">
@@ -163,35 +162,35 @@
         <aside class="col-lg-4">
             <section class="card dashboard-card">
                 <div class="card-header">
-                    <h2 class="h5 mb-1">Informasi Pengumuman</h2>
+                    <h2 class="h5 mb-1">{{ __('Informasi Pengumuman') }}</h2>
                 </div>
 
                 <div class="card-body">
                     <dl class="row small mb-0">
-                        <dt class="col-5 text-secondary fw-normal">Status</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Status') }}</dt>
                         <dd class="col-7 text-end">
                             <span class="badge {{ $badge['class'] }}">{{ $badge['label'] }}</span>
                         </dd>
 
-                        <dt class="col-5 text-secondary fw-normal">Kategori</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Kategori') }}</dt>
                         <dd class="col-7 text-end fw-semibold">{{ $announcement->category }}</dd>
 
-                        <dt class="col-5 text-secondary fw-normal">Penting</dt>
-                        <dd class="col-7 text-end fw-semibold">{{ $announcement->isImportant() ? 'Ya' : 'Tidak' }}</dd>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Penting') }}</dt>
+                        <dd class="col-7 text-end fw-semibold">{{ $announcement->isImportant() ? __('Ya') : __('Tidak') }}</dd>
 
-                        <dt class="col-5 text-secondary fw-normal">Penulis</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Penulis') }}</dt>
                         <dd class="col-7 text-end fw-semibold">{{ $announcement->user?->name ?? '—' }}</dd>
 
-                        <dt class="col-5 text-secondary fw-normal">Tanggal terbit</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Tanggal terbit') }}</dt>
                         <dd class="col-7 text-end fw-semibold">
                             @if ($announcement->published_at)
-                                {{ $announcement->published_at->locale('id')->translatedFormat('d M Y, H:i') }} WIB
+                                {{ $announcement->published_at->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }} WIB
                             @else
                                 —
                             @endif
                         </dd>
 
-                        <dt class="col-5 text-secondary fw-normal">Kegiatan</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Kegiatan') }}</dt>
                         <dd class="col-7 text-end fw-semibold">
                             @if ($announcement->activity)
                                 @if (auth()->user()?->hasPermission('activity.view'))

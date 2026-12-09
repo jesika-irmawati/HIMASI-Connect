@@ -3,7 +3,7 @@
 
     $navigationItems = [
         [
-            'label' => 'Beranda',
+            'label' => __('Beranda'),
             'icon' => 'bi-house-door',
             'route' => 'dashboard',
             'active' => request()->routeIs('dashboard'),
@@ -11,7 +11,7 @@
             'permissions' => [],
         ],
         [
-            'label' => 'Forum Diskusi',
+            'label' => __('Forum Diskusi'),
             'icon' => 'bi-chat-dots',
             'route' => 'forum.index',
             'active' => request()->routeIs('forum.*'),
@@ -19,7 +19,7 @@
             'permissions' => ['forum.view'],
         ],
         [
-            'label' => 'Voting',
+            'label' => __('Voting'),
             'icon' => 'bi-check2-square',
             'route' => 'voting.index',
             'active' => request()->routeIs('voting.*'),
@@ -27,7 +27,7 @@
             'permissions' => ['voting.view'],
         ],
         [
-            'label' => 'Manajemen Kegiatan',
+            'label' => __('Manajemen Kegiatan'),
             'icon' => 'bi-calendar-event',
             'route' => 'activities.index',
             'active' => request()->routeIs('activities.*'),
@@ -35,7 +35,7 @@
             'permissions' => ['activity.view'],
         ],
         [
-            'label' => 'Pengumuman Kegiatan',
+            'label' => __('Pengumuman Kegiatan'),
             'icon' => 'bi-megaphone',
             'route' => 'announcements.index',
             'active' => request()->routeIs('announcements.*'),
@@ -43,7 +43,7 @@
             'permissions' => ['announcement.view'],
         ],
         [
-            'label' => 'Manajemen Dokumentasi',
+            'label' => __('Manajemen Dokumentasi'),
             'icon' => 'bi-folder2-open',
             'route' => 'documents.index',
             'active' => request()->routeIs('documents.*'),
@@ -51,15 +51,7 @@
             'permissions' => ['document.view'],
         ],
         [
-            'label' => 'Notifikasi',
-            'icon' => 'bi-bell',
-            'route' => 'notifications.index',
-            'active' => request()->routeIs('notifications.*'),
-            'available' => true,
-            'permissions' => ['notification.view'],
-        ],
-        [
-            'label' => 'Manajemen Pengguna dan Hak Akses',
+            'label' => __('Manajemen Pengguna dan Hak Akses'),
             'icon' => 'bi-people',
             'route' => 'admin.users.index',
             'active' => request()->routeIs('admin.users.*'),
@@ -68,7 +60,7 @@
             'super_user_only' => true,
         ],
         [
-            'label' => 'Peran & Hak Akses',
+            'label' => __('Peran & Hak Akses'),
             'icon' => 'bi-shield-lock',
             'route' => 'admin.roles.index',
             'active' => request()->routeIs('admin.roles.*'),
@@ -101,7 +93,7 @@
     });
 @endphp
 
-<p class="sidebar-section-label px-2 mb-2">Menu Utama</p>
+<p class="sidebar-section-label px-2 mb-2">{{ __('Menu Utama') }}</p>
 
 <ul class="nav flex-column gap-1">
     @foreach ($visibleNavigationItems as $item)
@@ -119,7 +111,7 @@
                 <span class="nav-link disabled d-flex align-items-center gap-2" aria-disabled="true">
                     <i class="bi {{ $item['icon'] }}" aria-hidden="true"></i>
                     <span>{{ $item['label'] }}</span>
-                    <span class="badge rounded-pill text-bg-light border ms-auto">Segera</span>
+                    <span class="badge rounded-pill text-bg-light border ms-auto">{{ __('Segera') }}</span>
                 </span>
             @endif
         </li>
@@ -129,6 +121,6 @@
 <div class="sidebar-note mt-auto pt-4">
     <div class="alert alert-light border small mb-0" role="note">
         <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-        Menu fitur lain akan aktif secara bertahap sesuai pengembangan.
+        {{ __('Menu disesuaikan dengan hak akses akun Anda. Buka notifikasi melalui ikon lonceng di header.') }}
     </div>
 </div>

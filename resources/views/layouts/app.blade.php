@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-app="himasi-connect" data-bs-theme="light" data-theme-slot data-locale-slot>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,12 +7,14 @@
 
     <title>@yield('title', 'HIMASI Connect')</title>
 
+    {{-- Hook integrasi Task 6.17 (bahasa) pada atribut <html> di atas. --}}
+    @include('partials.theme-init')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="app-page">
     @php
         $navUser = auth()->user();
-        $navRoleLabel = $roleLabel ?? $navUser?->role?->name ?? 'Tanpa Peran';
+        $navRoleLabel = $roleLabel ?? $navUser?->role?->name ?? __('Tanpa Peran');
         $navUnread = $unreadNotifications ?? 0;
         $navCanViewNotifications = $navUser?->hasPermission('notification.view') ?? false;
         $navCanViewProfile = $navUser?->hasPermission('profile.view') ?? false;
@@ -28,7 +30,7 @@
                     data-bs-toggle="offcanvas"
                     data-bs-target="#sidebarMenu"
                     aria-controls="sidebarMenu"
-                    aria-label="Buka navigasi"
+                    aria-label="{{ __('Buka navigasi') }}"
                 >
                     <i class="bi bi-list" aria-hidden="true"></i>
                 </button>
@@ -44,29 +46,44 @@
                             href="{{ route('notifications.index') }}"
                             id="notificationIndicator"
                             class="notification-indicator text-decoration-none"
-                            title="{{ $navUnread }} notifikasi belum dibaca"
-                            aria-label="{{ $navUnread }} notifikasi belum dibaca"
+                            title="{{ __(':count notifikasi belum dibaca', ['count' => $navUnread]) }}"
+                            aria-label="{{ __(':count notifikasi belum dibaca', ['count' => $navUnread]) }}"
                             data-unread-count-url="{{ route('notifications.unread-count') }}"
                         >
                             <i class="bi bi-bell" aria-hidden="true"></i>
-                            <span
+                            <x-badge
                                 id="notificationUnreadBadge"
-                                class="badge rounded-pill text-bg-danger {{ $navUnread > 0 ? '' : 'd-none' }}"
-                            >{{ $navUnread }}</span>
+                                tone="danger"
+                                pill
+                                class="{{ $navUnread > 0 ? '' : 'd-none' }}"
+                            >{{ $navUnread }}</x-badge>
                         </a>
                     @else
                         <span
                             class="notification-indicator"
-                            title="{{ $navUnread }} notifikasi belum dibaca"
-                            aria-label="{{ $navUnread }} notifikasi belum dibaca"
+                            title="{{ __(':count notifikasi belum dibaca', ['count' => $navUnread]) }}"
+                            aria-label="{{ __(':count notifikasi belum dibaca', ['count' => $navUnread]) }}"
                         >
                             <i class="bi bi-bell" aria-hidden="true"></i>
-                            <span
+                            <x-badge
                                 id="notificationUnreadBadge"
-                                class="badge rounded-pill text-bg-danger {{ $navUnread > 0 ? '' : 'd-none' }}"
-                            >{{ $navUnread }}</span>
+                                tone="danger"
+                                pill
+                                class="{{ $navUnread > 0 ? '' : 'd-none' }}"
+                            >{{ $navUnread }}</x-badge>
                         </span>
                     @endif
+
+                    <button
+                        id="themeToggle"
+                        type="button"
+                        class="btn btn-light border theme-toggle"
+                        title="{{ __('Aktifkan Dark Mode') }}"
+                        aria-label="{{ __('Aktifkan Dark Mode') }}"
+                    >
+                        <i class="bi bi-moon" aria-hidden="true"></i>
+                        <span class="d-none d-md-inline" data-theme-label>{{ __('Gelap') }}</span>
+                    </button>
 
                     <div class="dropdown">
                         <button
@@ -74,11 +91,12 @@
                             type="button"
                             data-bs-toggle="dropdown"
                             aria-expanded="false"
+                            aria-label="{{ __('Menu akun :name', ['name' => $navUser?->name]) }}"
                         >
                             @if ($navPhotoUrl)
                                 <img
                                     src="{{ $navPhotoUrl }}"
-                                    alt="Foto profil {{ $navUser?->name }}"
+                                    alt="{{ __('Foto profil :name', ['name' => $navUser?->name]) }}"
                                     class="avatar-photo"
                                     width="36"
                                     height="36"
@@ -95,21 +113,50 @@
                         </button>
 
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                            <li class="px-3 py-2">
-                                <div class="fw-semibold">{{ $navUser?->name }}</div>
-                                <div class="small text-secondary">{{ $navRoleLabel }}</div>
-                                <div class="small text-secondary">{{ $navUser?->email }}</div>
+                            <li class="px-3 py-2 d-flex align-items-center gap-2 app-dropdown-identity">
+                                @if ($navPhotoUrl)
+                                    <img
+                                        src="{{ $navPhotoUrl }}"
+                                        alt="{{ __('Foto profil :name', ['name' => $navUser?->name]) }}"
+                                        class="avatar-photo flex-shrink-0"
+                                        width="36"
+                                        height="36"
+                                    >
+                                @else
+                                    <span class="avatar-initial flex-shrink-0" aria-hidden="true">
+                                        {{ mb_substr($navUser?->name ?? 'H', 0, 1) }}
+                                    </span>
+                                @endif
+                                <div>
+                                    <div class="fw-semibold text-truncate">{{ $navUser?->name }}</div>
+                                    <div class="small text-secondary">{{ $navRoleLabel }}</div>
+                                    <div class="small text-secondary text-truncate">{{ $navUser?->email }}</div>
+                                </div>
+                            </li>
+
+                            <li class="px-3 pb-2 small text-secondary">{{ __('Bahasa') }}</li>
+                            <li>
+                                <a
+                                    href="{{ route('locale.update', 'id') }}"
+                                    class="dropdown-item {{ app()->getLocale() === 'id' ? 'active' : '' }}"
+                                >Indonesia</a>
+                            </li>
+                            <li>
+                                <a
+                                    href="{{ route('locale.update', 'en') }}"
+                                    class="dropdown-item {{ app()->getLocale() === 'en' ? 'active' : '' }}"
+                                >English</a>
                             </li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 @if ($navCanViewProfile)
                                     <a href="{{ route('profile.edit') }}" class="dropdown-item">
-                                        <i class="bi bi-person-gear me-1" aria-hidden="true"></i> Profil Saya
+                                        <i class="bi bi-person-gear me-1" aria-hidden="true"></i> {{ __('Profil Saya') }}
                                     </a>
                                 @else
                                     <span class="dropdown-item-text small text-secondary d-flex justify-content-between align-items-center">
-                                        Profil Saya
-                                        <span class="badge text-bg-light border">Tidak tersedia</span>
+                                        {{ __('Profil Saya') }}
+                                        <span class="badge text-bg-light border">{{ __('Tidak tersedia') }}</span>
                                     </span>
                                 @endif
                             </li>
@@ -117,7 +164,7 @@
                                 <form method="POST" action="{{ route('auth.logout') }}">
                                     @csrf
                                     <button type="submit" class="dropdown-item text-danger">
-                                        <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i> Keluar
+                                        <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i> {{ __('Keluar') }}
                                     </button>
                                 </form>
                             </li>
@@ -135,8 +182,8 @@
 
         <div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
             <div class="offcanvas-header border-bottom">
-                <h2 class="offcanvas-title h5" id="sidebarMenuLabel">Navigasi HIMASI Connect</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
+                <h2 class="offcanvas-title h5" id="sidebarMenuLabel">{{ __('Navigasi HIMASI Connect') }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ __('Tutup') }}"></button>
             </div>
             <div class="offcanvas-body d-flex flex-column p-3">
                 @include('layouts.partials.navigation')

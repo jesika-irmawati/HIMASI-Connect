@@ -13,6 +13,7 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentDownloadController;
 use App\Http\Controllers\Forum\DiscussionController;
 use App\Http\Controllers\Forum\MessageController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Voting\VoteController;
@@ -29,9 +30,7 @@ use Illuminate\Support\Facades\Route;
 | Web Routes — HIMASI Connect
 |--------------------------------------------------------------------------
 |
-| Struktur route disusun per modul agar penambahan route pada task fitur
-| tetap konsisten. Route nyata untuk setiap modul didaftarkan pada Task
-| 4.19; konvensi nama route yang disepakati:
+| Struktur route disusun per modul dengan konvensi nama route berikut:
 |
 | auth.*          Login, logout, dan reset password
 | dashboard       Beranda setelah login
@@ -46,10 +45,9 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-// Halaman awal sementara. Akan diarahkan ke login/dashboard pada Task 4.1/4.3.
 Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+    return redirect()->route('dashboard');
+})->middleware(['auth', 'active'])->name('home');
 
 /*
 |--------------------------------------------------------------------------
@@ -79,6 +77,9 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [NewPasswordController::class, 'store'])
         ->name('auth.password.store');
 });
+
+Route::match(['GET', 'POST'], '/locale/{locale}', [LocaleController::class, 'update'])
+    ->name('locale.update');
 
 /*
 |--------------------------------------------------------------------------

@@ -1,65 +1,47 @@
 @extends('layouts.app')
 
-@section('title', 'Pengumuman Kegiatan — HIMASI Connect')
+@section('title', __('Pengumuman Kegiatan — HIMASI Connect'))
 
 @section('content')
     @php
         $statusBadges = [
-            'draft' => ['label' => 'Draf', 'class' => 'text-bg-secondary', 'icon' => 'bi-pencil'],
-            'published' => ['label' => 'Terbit', 'class' => 'text-bg-success', 'icon' => 'bi-megaphone'],
-            'archived' => ['label' => 'Arsip', 'class' => 'text-bg-dark', 'icon' => 'bi-archive'],
+            'draft' => ['label' => __('Draf'), 'class' => 'text-bg-secondary', 'icon' => 'bi-pencil'],
+            'published' => ['label' => __('Terbit'), 'class' => 'text-bg-success', 'icon' => 'bi-megaphone'],
+            'archived' => ['label' => __('Arsip'), 'class' => 'text-bg-dark', 'icon' => 'bi-archive'],
         ];
 
         $hasFilter = $search !== '' || $category !== null || $status !== null || $important;
     @endphp
 
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Beranda</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Pengumuman Kegiatan</li>
-        </ol>
-    </nav>
+    <x-page-header
+        title="{{ __('Pengumuman Kegiatan') }}"
+        badge="{{ __('Pengumuman') }}"
+        description="{{ __('Informasi resmi, kabar terbaru, dan pengumuman penting dari organisasi HIMASI.') }}"
+    >
+        <x-slot:alerts>
+            @if (session('status'))
+                <x-alert type="success" icon="bi-check-circle" role="status">{{ session('status') }}</x-alert>
+            @endif
+        </x-slot:alerts>
 
-    @if (session('status'))
-        <div class="alert alert-success" role="status">
-            <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
-            {{ session('status') }}
-        </div>
-    @endif
+        <span class="badge text-bg-light border">
+            <i class="bi bi-megaphone me-1" aria-hidden="true"></i>
+            {{ __(':count pengumuman', ['count' => $announcements->total()]) }}
+        </span>
 
-    <section class="card dashboard-hero mb-4">
-        <div class="card-body p-4 p-lg-5">
-            <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-start">
-                <div>
-                    <span class="badge rounded-pill text-bg-light border mb-3">Pengumuman</span>
-                    <h1 class="h2 fw-bold mb-2">Pengumuman Kegiatan</h1>
-                    <p class="text-secondary mb-0">
-                        Informasi resmi, kabar terbaru, dan pengumuman penting dari organisasi HIMASI.
-                    </p>
-                </div>
-
-                <div class="text-lg-end">
-                    <span class="badge text-bg-light border">
-                        <i class="bi bi-megaphone me-1" aria-hidden="true"></i>
-                        {{ $announcements->total() }} pengumuman
-                    </span>
-
-                    @if ($canCreate)
-                        <a href="{{ route('announcements.create') }}" class="btn btn-primary mt-3">
-                            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-                            Buat Pengumuman
-                        </a>
-                    @endif
-                </div>
-            </div>
-        </div>
-    </section>
+        @if ($canCreate)
+            <a href="{{ route('announcements.create') }}" class="btn btn-primary mt-3">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                {{ __('Buat Pengumuman') }}
+            </a>
+        @endif
+    </x-page-header>
 
     <section class="card dashboard-card mb-4">
         <div class="card-body">
             <form method="GET" action="{{ route('announcements.index') }}" class="row g-3 align-items-end" role="search">
                 <div class="col-12 col-lg-4">
-                    <label for="search" class="form-label small fw-semibold">Cari pengumuman</label>
+                    <label for="search" class="form-label small fw-semibold">{{ __('Cari pengumuman') }}</label>
                     <div class="input-group">
                         <span class="input-group-text bg-white">
                             <i class="bi bi-search" aria-hidden="true"></i>
@@ -70,15 +52,15 @@
                             id="search"
                             name="search"
                             value="{{ $search }}"
-                            placeholder="Cari judul atau isi pengumuman..."
+                            placeholder="{{ __('Cari judul atau isi pengumuman...') }}"
                         >
                     </div>
                 </div>
 
                 <div class="col-6 col-lg-2">
-                    <label for="category" class="form-label small fw-semibold">Kategori</label>
+                    <label for="category" class="form-label small fw-semibold">{{ __('Kategori') }}</label>
                     <select class="form-select" id="category" name="category">
-                        <option value="">Semua</option>
+                        <option value="">{{ __('Semua') }}</option>
                         @foreach ($categories as $categoryOption)
                             <option value="{{ $categoryOption }}" @if ($category === $categoryOption) selected @endif>
                                 {{ $categoryOption }}
@@ -89,9 +71,9 @@
 
                 @if ($canManage)
                     <div class="col-6 col-lg-2">
-                        <label for="status" class="form-label small fw-semibold">Status</label>
+                        <label for="status" class="form-label small fw-semibold">{{ __('Status') }}</label>
                         <select class="form-select" id="status" name="status">
-                            <option value="">Semua</option>
+                            <option value="">{{ __('Semua') }}</option>
                             @foreach ($statuses as $statusValue => $statusLabel)
                                 <option value="{{ $statusValue }}" @if ($status === $statusValue) selected @endif>
                                     {{ $statusLabel }}
@@ -111,19 +93,19 @@
                             value="1"
                             @checked($important)
                         >
-                        <label class="form-check-label" for="important">Penting</label>
+                        <label class="form-check-label" for="important">{{ __('Penting') }}</label>
                     </div>
                 </div>
 
                 <div class="col-12 col-lg-2 d-flex gap-2">
                     <button type="submit" class="btn btn-primary flex-grow-1">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i>
-                        Terapkan
+                        {{ __('Terapkan') }}
                     </button>
 
                     @if ($hasFilter)
                         <a href="{{ route('announcements.index') }}" class="btn btn-outline-secondary">
-                            Reset
+                            {{ __('Reset') }}
                         </a>
                     @endif
                 </div>
@@ -135,12 +117,12 @@
         <div class="col-lg-8">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
-                    <h2 class="h5 mb-1">Daftar Pengumuman</h2>
+                    <h2 class="h5 mb-1">{{ __('Daftar Pengumuman') }}</h2>
                     <p class="small text-secondary mb-0">
                         @if ($hasFilter)
-                            Menampilkan hasil pencarian dan filter yang dipilih.
+                            {{ __('Menampilkan hasil pencarian dan filter yang dipilih.') }}
                         @else
-                            Informasi terbaru yang dapat diakses sesuai hak akses Anda.
+                            {{ __('Informasi terbaru yang dapat diakses sesuai hak akses Anda.') }}
                         @endif
                     </p>
                 </div>
@@ -148,7 +130,7 @@
                 @if ($announcements->count() > 0)
                     <span class="badge rounded-pill text-bg-light border">
                         {{ $announcements->firstItem() }}–{{ $announcements->lastItem() }}
-                        dari {{ $announcements->total() }}
+                        {{ __('dari') }} {{ $announcements->total() }}
                     </span>
                 @endif
             </div>
@@ -168,7 +150,7 @@
                             @if ($announcement->image)
                                 <img
                                     src="{{ asset('storage/'.$announcement->image) }}"
-                                    alt="Gambar {{ $announcement->title }}"
+                                    alt="{{ __('Gambar :title', ['title' => $announcement->title]) }}"
                                     class="img-fluid h-100 w-100 rounded-start"
                                     style="min-height: 200px; object-fit: cover;"
                                 >
@@ -190,7 +172,7 @@
                                     @if ($announcement->isImportant())
                                         <span class="badge text-bg-danger">
                                             <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>
-                                            Penting
+                                            {{ __('Penting') }}
                                         </span>
                                     @endif
 
@@ -215,9 +197,9 @@
                                     <span>
                                         <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
                                         @if ($announcement->published_at)
-                                            Diterbitkan {{ $announcement->published_at->locale('id')->translatedFormat('l, d F Y') }}
+                                            {{ __('Diterbitkan') }} {{ $announcement->published_at->locale(app()->getLocale())->translatedFormat('l, d F Y') }}
                                         @else
-                                            Belum diterbitkan
+                                            {{ __('Belum diterbitkan') }}
                                         @endif
                                     </span>
 
@@ -246,7 +228,7 @@
                                         class="btn btn-sm btn-outline-primary"
                                     >
                                         <i class="bi bi-eye me-1" aria-hidden="true"></i>
-                                        Detail
+                                        {{ __('Detail') }}
                                     </a>
 
                                     @if ($canUpdate)
@@ -255,56 +237,55 @@
                                             class="btn btn-sm btn-outline-secondary"
                                         >
                                             <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
-                                            Edit
+                                            {{ __('Edit') }}
                                         </a>
                                     @endif
 
                                     @if ($canPublish && $announcement->status !== 'published')
-                                        <form
-                                            method="POST"
+                                        <x-confirm-modal
+                                            id="publish-announcement-{{ $announcement->id }}"
                                             action="{{ route('announcements.publish', $announcement) }}"
-                                            onsubmit="return confirm('Terbitkan pengumuman ini sekarang?')"
-                                        >
-                                            @csrf
-                                            @method('PATCH')
-
-                                            <button type="submit" class="btn btn-sm btn-outline-success">
-                                                <i class="bi bi-send me-1" aria-hidden="true"></i>
-                                                Terbitkan
-                                            </button>
-                                        </form>
+                                            method="PATCH"
+                                            title="{{ __('Terbitkan pengumuman') }}"
+                                            message="{{ __('Terbitkan pengumuman ini sekarang?') }}"
+                                            confirm-label="{{ __('Terbitkan') }}"
+                                            confirm-icon="bi-send"
+                                            confirm-variant="success"
+                                            trigger-label="{{ __('Terbitkan') }}"
+                                            trigger-icon="bi-send"
+                                            trigger-class="btn btn-sm btn-outline-success"
+                                        />
                                     @endif
 
                                     @if ($canArchive && $announcement->status !== 'archived')
-                                        <form
-                                            method="POST"
+                                        <x-confirm-modal
+                                            id="archive-announcement-{{ $announcement->id }}"
                                             action="{{ route('announcements.archive', $announcement) }}"
-                                            onsubmit="return confirm('Arsipkan pengumuman ini?')"
-                                        >
-                                            @csrf
-                                            @method('PATCH')
-
-                                            <button type="submit" class="btn btn-sm btn-outline-dark">
-                                                <i class="bi bi-archive me-1" aria-hidden="true"></i>
-                                                Arsipkan
-                                            </button>
-                                        </form>
+                                            method="PATCH"
+                                            title="{{ __('Arsipkan pengumuman') }}"
+                                            message="{{ __('Arsipkan pengumuman ini?') }}"
+                                            confirm-label="{{ __('Arsipkan') }}"
+                                            confirm-icon="bi-archive"
+                                            confirm-variant="dark"
+                                            trigger-label="{{ __('Arsipkan') }}"
+                                            trigger-icon="bi-archive"
+                                            trigger-class="btn btn-sm btn-outline-dark"
+                                        />
                                     @endif
 
                                     @if ($canDelete)
-                                        <form
-                                            method="POST"
+                                        <x-confirm-modal
+                                            id="delete-announcement-{{ $announcement->id }}"
                                             action="{{ route('announcements.destroy', $announcement) }}"
-                                            onsubmit="return confirm('Hapus pengumuman ini? Tindakan ini tidak dapat dibatalkan.')"
-                                        >
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                <i class="bi bi-trash me-1" aria-hidden="true"></i>
-                                                Hapus
-                                            </button>
-                                        </form>
+                                            method="DELETE"
+                                            title="{{ __('Hapus pengumuman') }}"
+                                            message="{{ __('Hapus pengumuman ini? Tindakan ini tidak dapat dibatalkan.') }}"
+                                            confirm-label="{{ __('Hapus') }}"
+                                            confirm-icon="bi-trash"
+                                            trigger-label="{{ __('Hapus') }}"
+                                            trigger-icon="bi-trash"
+                                            trigger-class="btn btn-sm btn-outline-danger"
+                                        />
                                     @endif
                                 </div>
                             </div>
@@ -315,19 +296,19 @@
                 <div class="card dashboard-card">
                     <div class="card-body text-center py-5">
                         <i class="bi bi-megaphone display-5 text-secondary" aria-hidden="true"></i>
-                        <h2 class="h5 mt-3">Belum ada pengumuman</h2>
+                        <h2 class="h5 mt-3">{{ __('Belum ada pengumuman') }}</h2>
                         <p class="text-secondary mb-3">
-                            {{ $hasFilter ? 'Tidak ada pengumuman yang cocok dengan pencarian atau filter.' : 'Belum ada pengumuman yang tersedia untuk ditampilkan.' }}
+                            {{ $hasFilter ? __('Tidak ada pengumuman yang cocok dengan pencarian atau filter.') : __('Belum ada pengumuman yang tersedia untuk ditampilkan.') }}
                         </p>
 
                         @if ($hasFilter)
                             <a href="{{ route('announcements.index') }}" class="btn btn-outline-secondary">
-                                Tampilkan semua pengumuman
+                                {{ __('Tampilkan semua pengumuman') }}
                             </a>
                         @elseif ($canCreate)
                             <a href="{{ route('announcements.create') }}" class="btn btn-primary">
                                 <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-                                Buat Pengumuman
+                                {{ __('Buat Pengumuman') }}
                             </a>
                         @endif
                     </div>
@@ -344,8 +325,8 @@
         <aside class="col-lg-4">
             <section class="card dashboard-card mb-4">
                 <div class="card-header">
-                    <h2 class="h5 mb-1">Pengumuman Penting</h2>
-                    <p class="small text-secondary mb-0">Informasi yang memerlukan perhatian khusus.</p>
+                    <h2 class="h5 mb-1">{{ __('Pengumuman Penting') }}</h2>
+                    <p class="small text-secondary mb-0">{{ __('Informasi yang memerlukan perhatian khusus.') }}</p>
                 </div>
 
                 <div class="card-body">
@@ -357,13 +338,13 @@
                             <div class="fw-semibold">{{ $importantAnnouncement->title }}</div>
                             <div class="small text-secondary">
                                 <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
-                                {{ $importantAnnouncement->published_at?->locale('id')->translatedFormat('d M Y') }}
+                                {{ $importantAnnouncement->published_at?->locale(app()->getLocale())->translatedFormat('d M Y') }}
                             </div>
                         </a>
                     @empty
                         <div class="text-center py-4">
                             <i class="bi bi-info-circle display-6 text-secondary" aria-hidden="true"></i>
-                            <p class="text-secondary mb-0 mt-2">Belum ada pengumuman penting.</p>
+                            <p class="text-secondary mb-0 mt-2">{{ __('Belum ada pengumuman penting.') }}</p>
                         </div>
                     @endforelse
                 </div>
@@ -373,8 +354,8 @@
                 <section class="card dashboard-card mb-4">
                     <div class="card-header d-flex justify-content-between align-items-start gap-3">
                         <div>
-                            <h2 class="h5 mb-1">Arsip Pengumuman</h2>
-                            <p class="small text-secondary mb-0">Pengumuman yang telah diarsipkan.</p>
+                            <h2 class="h5 mb-1">{{ __('Arsip Pengumuman') }}</h2>
+                            <p class="small text-secondary mb-0">{{ __('Pengumuman yang telah diarsipkan.') }}</p>
                         </div>
                         <span class="badge rounded-pill text-bg-light border">{{ $archiveCount }}</span>
                     </div>
@@ -388,13 +369,13 @@
                                 <div class="fw-semibold">{{ $archivedAnnouncement->title }}</div>
                                 <div class="small text-secondary">
                                     <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
-                                    {{ $archivedAnnouncement->published_at?->locale('id')->translatedFormat('d M Y') ?? 'Tanpa tanggal terbit' }}
+                                    {{ $archivedAnnouncement->published_at?->locale(app()->getLocale())->translatedFormat('d M Y') ?? __('Tanpa tanggal terbit') }}
                                 </div>
                             </a>
                         @empty
                             <div class="text-center py-4">
                                 <i class="bi bi-archive display-6 text-secondary" aria-hidden="true"></i>
-                                <p class="text-secondary mb-0 mt-2">Belum ada pengumuman yang diarsipkan.</p>
+                                <p class="text-secondary mb-0 mt-2">{{ __('Belum ada pengumuman yang diarsipkan.') }}</p>
                             </div>
                         @endforelse
 
@@ -403,7 +384,7 @@
                                 href="{{ route('announcements.index', ['status' => 'archived']) }}"
                                 class="btn btn-sm btn-outline-secondary mt-3"
                             >
-                                Lihat semua arsip
+                                {{ __('Lihat semua arsip') }}
                             </a>
                         @endif
                     </div>
@@ -412,15 +393,15 @@
 
             <section class="card dashboard-card">
                 <div class="card-header">
-                    <h2 class="h5 mb-1">Panduan Pengumuman</h2>
+                    <h2 class="h5 mb-1">{{ __('Panduan Pengumuman') }}</h2>
                 </div>
 
                 <div class="card-body">
                     <ul class="small text-secondary mb-0 ps-3">
-                        <li class="mb-2">Gunakan pencarian dan filter untuk menemukan informasi tertentu.</li>
-                        <li class="mb-2">Pengumuman penting ditampilkan pada panel khusus.</li>
-                        <li class="mb-2">Pengumuman yang telah diarsipkan tidak ditampilkan kepada pengguna biasa.</li>
-                        <li>Pengelolaan pengumuman mengikuti hak akses pengguna.</li>
+                        <li class="mb-2">{{ __('Gunakan pencarian dan filter untuk menemukan informasi tertentu.') }}</li>
+                        <li class="mb-2">{{ __('Pengumuman penting ditampilkan pada panel khusus.') }}</li>
+                        <li class="mb-2">{{ __('Pengumuman yang telah diarsipkan tidak ditampilkan kepada pengguna biasa.') }}</li>
+                        <li>{{ __('Pengelolaan pengumuman mengikuti hak akses pengguna.') }}</li>
                     </ul>
                 </div>
             </section>

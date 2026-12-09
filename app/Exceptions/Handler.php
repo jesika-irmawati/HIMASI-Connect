@@ -3,6 +3,8 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Support\Facades\App;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -44,5 +46,23 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
+    }
+
+    /**
+     * Apply the stored locale before rendering error pages.
+     */
+    public function render($request, Throwable $e): Response
+    {
+        $locale = $request->cookie('himasi_locale');
+
+        if (! $locale && $request->hasSession()) {
+            $locale = $request->session()->get('locale');
+        }
+
+        if (in_array($locale, ['id', 'en'], true)) {
+            App::setLocale($locale);
+        }
+
+        return parent::render($request, $e);
     }
 }

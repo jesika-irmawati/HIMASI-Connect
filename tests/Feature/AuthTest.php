@@ -194,7 +194,7 @@ class AuthTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user);
-        $this->get('/')->assertOk();
+        $this->get('/_test/protected')->assertOk();
 
         $sessionIdBeforeLogout = session()->getId();
         $tokenBeforeLogout = session()->token();

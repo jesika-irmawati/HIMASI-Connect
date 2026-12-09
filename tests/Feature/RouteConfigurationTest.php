@@ -7,11 +7,11 @@ use Tests\TestCase;
 
 class RouteConfigurationTest extends TestCase
 {
-    public function test_home_route_is_registered_and_named(): void
+    public function test_home_route_is_registered_and_redirects_guests_to_login(): void
     {
         $this->assertTrue(Route::has('home'));
 
-        $this->get('/')->assertOk();
+        $this->get('/')->assertRedirect(route('auth.login'));
     }
 
     public function test_standard_middleware_aliases_are_registered(): void

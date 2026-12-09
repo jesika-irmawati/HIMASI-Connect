@@ -5,15 +5,15 @@
 @section('content')
     @php
         if ($voting->isOpen()) {
-            $statusLabel = 'Aktif';
+            $statusLabel = __('Aktif');
             $statusClass = 'text-bg-success';
             $statusIcon = 'bi-broadcast';
         } elseif ($voting->isUpcoming()) {
-            $statusLabel = 'Akan datang';
+            $statusLabel = __('Akan datang');
             $statusClass = 'text-bg-primary';
             $statusIcon = 'bi-hourglass-split';
         } else {
-            $statusLabel = 'Selesai';
+            $statusLabel = __('Selesai');
             $statusClass = 'text-bg-secondary';
             $statusIcon = 'bi-flag';
         }
@@ -28,8 +28,8 @@
 
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Beranda</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('voting.index') }}">Voting</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('voting.index') }}">{{ __('Voting') }}</a></li>
             <li class="breadcrumb-item active" aria-current="page">
                 {{ \Illuminate\Support\Str::limit($voting->title, 60) }}
             </li>
@@ -47,10 +47,7 @@
                         </span>
 
                         @if ($voting->discussion)
-                            <span class="badge text-bg-light border">
-                                <i class="bi bi-chat-dots me-1" aria-hidden="true"></i>
-                                Diskusi terkait
-                            </span>
+                            <x-badge tone="light" icon="bi-chat-dots" class="border">{{ __('Diskusi terkait') }}</x-badge>
                         @endif
                     </div>
 
@@ -59,13 +56,13 @@
                     <div class="small text-secondary d-flex flex-wrap gap-3">
                         <span>
                             <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
-                            {{ $voting->starts_at->locale('id')->translatedFormat('d M Y, H:i') }}
+                            {{ $voting->starts_at->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }}
                             –
-                            {{ $voting->ends_at->locale('id')->translatedFormat('d M Y, H:i') }} WIB
+                            {{ $voting->ends_at->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }} WIB
                         </span>
                         <span>
                             <i class="bi bi-list-check me-1" aria-hidden="true"></i>
-                            {{ $voting->options->count() }} pilihan jawaban
+                            {{ __(':count pilihan jawaban', ['count' => $voting->options->count()]) }}
                         </span>
                     </div>
                 </div>
@@ -73,29 +70,28 @@
                 <div class="d-flex flex-wrap gap-2">
                     <a href="{{ route('voting.index') }}" class="btn btn-outline-secondary">
                         <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-                        Kembali ke Voting
+                        {{ __('Kembali ke Voting') }}
                     </a>
 
                     @if ($canClose)
-                        <form method="POST" action="{{ route('voting.close', $voting) }}">
-                            @csrf
-                            @method('PATCH')
-
-                            <button
-                                type="submit"
-                                class="btn btn-outline-danger"
-                                onclick="return confirm('Tutup voting ini sekarang? Hasil akhir akan tersedia sesuai izin pengguna.')"
-                            >
-                                <i class="bi bi-lock me-1" aria-hidden="true"></i>
-                                Tutup Voting
-                            </button>
-                        </form>
+                        <x-confirm-modal
+                            id="close-voting-{{ $voting->id }}"
+                            action="{{ route('voting.close', $voting) }}"
+                            method="PATCH"
+                            title="{{ __('Tutup Voting') }}"
+                            message="{{ __('Tutup voting ini sekarang? Hasil akhir akan tersedia sesuai izin pengguna.') }}"
+                            confirm-label="{{ __('Tutup Voting') }}"
+                            confirm-icon="bi-lock"
+                            trigger-label="{{ __('Tutup Voting') }}"
+                            trigger-icon="bi-lock"
+                            trigger-class="btn btn-outline-danger"
+                        />
                     @endif
 
                     @if (auth()->user()?->hasPermission('voting.create') && auth()->user()?->isKetuaOrWakilKetua())
                         <a href="{{ route('voting.create') }}" class="btn btn-primary">
                             <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-                            Buat Voting Baru
+                            {{ __('Buat Voting Baru') }}
                         </a>
                     @endif
                 </div>
@@ -104,29 +100,26 @@
     </section>
 
     @if (session('status'))
-        <div class="alert alert-success" role="status">
-            <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
-            {{ session('status') }}
-        </div>
+        <x-alert type="success" icon="bi-check-circle" role="status">{{ session('status') }}</x-alert>
     @endif
 
     @if ($errors->any())
-        <div class="alert alert-danger" role="alert">
-            <div class="fw-semibold mb-1">Periksa kembali pilihan Anda.</div>
+        <x-alert type="danger" role="alert">
+            <div class="fw-semibold mb-1">{{ __('Periksa kembali pilihan Anda.') }}</div>
             <ul class="mb-0 ps-3">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
-        </div>
+        </x-alert>
     @endif
 
     <div class="row g-4">
         <div class="col-lg-8">
             <section class="card dashboard-card mb-4">
                 <div class="card-header">
-                    <h2 class="h5 mb-1">Pertanyaan Voting</h2>
-                    <p class="small text-secondary mb-0">Baca pertanyaan dengan saksama sebelum memberikan suara.</p>
+                    <h2 class="h5 mb-1">{{ __('Pertanyaan Voting') }}</h2>
+                    <p class="small text-secondary mb-0">{{ __('Baca pertanyaan dengan saksama sebelum memberikan suara.') }}</p>
                 </div>
 
                 <div class="card-body">
@@ -140,7 +133,7 @@
                             class="btn btn-sm btn-outline-primary mt-3"
                         >
                             <i class="bi bi-chat-dots me-1" aria-hidden="true"></i>
-                            Lihat Diskusi Terkait
+                            {{ __('Lihat Diskusi Terkait') }}
                         </a>
                     @endif
                 </div>
@@ -149,16 +142,16 @@
             <section class="card dashboard-card mb-4">
                 <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
                     <div>
-                        <h2 class="h5 mb-1">Pilihan Jawaban</h2>
+                        <h2 class="h5 mb-1">{{ __('Pilihan Jawaban') }}</h2>
                         <p class="small text-secondary mb-0">
-                            Setiap pengguna hanya dapat memberikan satu suara pada voting ini.
+                            {{ __('Setiap pengguna hanya dapat memberikan satu suara pada voting ini.') }}
                         </p>
                     </div>
 
                     @if ($hasVoted)
                         <span class="badge text-bg-success">
                             <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>
-                            Sudah memilih
+                            {{ __('Sudah memilih') }}
                         </span>
                     @endif
                 </div>
@@ -170,7 +163,7 @@
 
                             <fieldset>
                                 <legend class="form-label fw-semibold fs-6">
-                                    Pilih salah satu jawaban <span class="text-danger">*</span>
+                                    {{ __('Pilih salah satu jawaban') }} <span class="text-danger">*</span>
                                 </legend>
 
                                 <div class="d-grid gap-2 mb-3">
@@ -208,33 +201,32 @@
 
                             <button type="submit" class="btn btn-primary">
                                 <i class="bi bi-send-check me-1" aria-hidden="true"></i>
-                                Kirim Suara
+                                {{ __('Kirim Suara') }}
                             </button>
                         </form>
                     @else
                         @if ($hasVoted)
                             <div class="alert alert-success" role="status">
                                 <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
-                                Anda sudah memberikan suara pada voting ini.
+                                {{ __('Anda sudah memberikan suara pada voting ini.') }}
                                 @if ($userVoteOption)
-                                    Pilihan Anda: <strong>{{ $userVoteOption->name }}</strong>.
+                                    {{ __('Pilihan Anda:') }} <strong>{{ $userVoteOption->name }}</strong>.
                                 @endif
                             </div>
                         @elseif ($voting->isUpcoming())
                             <div class="alert alert-info" role="note">
                                 <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>
-                                Voting belum dimulai. Pilihan suara dapat dikirim setelah
-                                {{ $voting->starts_at->locale('id')->translatedFormat('d M Y, H:i') }} WIB.
+                                {{ __('Voting belum dimulai. Pilihan suara dapat dikirim setelah :date WIB.', ['date' => $voting->starts_at->locale(app()->getLocale())->translatedFormat('d M Y, H:i')]) }}
                             </div>
                         @elseif ($voting->isClosed())
                             <div class="alert alert-secondary" role="note">
                                 <i class="bi bi-lock me-1" aria-hidden="true"></i>
-                                Voting telah berakhir. Suara baru tidak dapat dikirim.
+                                {{ __('Voting telah berakhir. Suara baru tidak dapat dikirim.') }}
                             </div>
                         @else
                             <div class="alert alert-warning" role="note">
                                 <i class="bi bi-shield-exclamation me-1" aria-hidden="true"></i>
-                                Anda tidak memiliki hak suara pada voting ini.
+                                {{ __('Anda tidak memiliki hak suara pada voting ini.') }}
                             </div>
                         @endif
 
@@ -262,20 +254,20 @@
                 <section class="card dashboard-card">
                     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
                         <div>
-                            <h2 class="h5 mb-1">Hasil Voting</h2>
+                            <h2 class="h5 mb-1">{{ __('Hasil Voting') }}</h2>
                             <p class="small text-secondary mb-0">
-                                {{ $voting->isClosed() ? 'Rekap suara akhir setelah voting berakhir.' : 'Rekap suara sementara selama voting berlangsung.' }}
+                                {{ $voting->isClosed() ? __('Rekap suara akhir setelah voting berakhir.') : __('Rekap suara sementara selama voting berlangsung.') }}
                             </p>
                         </div>
 
                         <span class="badge {{ $voting->isClosed() ? 'text-bg-secondary' : 'text-bg-warning' }}">
-                            {{ $voting->isClosed() ? 'Hasil akhir' : 'Hasil sementara' }}
+                            {{ $voting->isClosed() ? __('Hasil akhir') : __('Hasil sementara') }}
                         </span>
                     </div>
 
                     <div class="card-body">
                         <p class="small text-secondary">
-                            Total suara masuk: <strong>{{ $totalVotes }}</strong>
+                            {{ __('Total suara masuk:') }} <strong>{{ $totalVotes }}</strong>
                         </p>
 
                         @forelse ($resultOptions as $option)
@@ -290,14 +282,14 @@
                                 <div class="d-flex flex-wrap justify-content-between gap-2 small mb-1">
                                     <span class="fw-semibold">{{ $option->name }}</span>
                                     <span class="text-secondary">
-                                        {{ $optionVotes }} suara · {{ $percentage }}%
+                                        {{ __(':count suara · :percentage%', ['count' => $optionVotes, 'percentage' => $percentage]) }}
                                     </span>
                                 </div>
 
                                 <div
                                     class="progress"
                                     role="progressbar"
-                                    aria-label="Hasil {{ $option->name }}"
+                                    aria-label="{{ __('Hasil :option', ['option' => $option->name]) }}"
                                     aria-valuenow="{{ $percentage }}"
                                     aria-valuemin="0"
                                     aria-valuemax="100"
@@ -306,14 +298,13 @@
                                 </div>
                             </div>
                         @empty
-                            <p class="small text-secondary mb-0">Belum ada pilihan jawaban pada voting ini.</p>
+                            <p class="small text-secondary mb-0">{{ __('Belum ada pilihan jawaban pada voting ini.') }}</p>
                         @endforelse
 
                         @if (! $voting->isClosed())
                             <p class="small text-secondary mb-0 mt-3">
                                 <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-                                Hasil sementara hanya dapat dilihat oleh pembuat voting (Ketua atau Wakil Ketua). Hasil akhir akan
-                                tersedia setelah voting berakhir atau ditutup.
+                                {{ __('Hasil sementara hanya dapat dilihat oleh pembuat voting (Ketua atau Wakil Ketua). Hasil akhir akan tersedia setelah voting berakhir atau ditutup.') }}
                             </p>
                         @endif
                     </div>
@@ -321,22 +312,22 @@
             @else
                 <section class="card dashboard-card">
                     <div class="card-body">
-                        <h2 class="h5 mb-2">Hasil Voting</h2>
+                        <h2 class="h5 mb-2">{{ __('Hasil Voting') }}</h2>
 
                         @if ($voting->isClosed())
                             <p class="small text-secondary mb-0">
                                 <i class="bi bi-lock me-1" aria-hidden="true"></i>
-                                Hasil akhir hanya dapat dilihat oleh pengguna dengan izin melihat hasil voting.
+                                {{ __('Hasil akhir hanya dapat dilihat oleh pengguna dengan izin melihat hasil voting.') }}
                             </p>
                         @elseif ($voting->isUpcoming())
                             <p class="small text-secondary mb-0">
                                 <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>
-                                Hasil voting akan tersedia setelah voting dimulai.
+                                {{ __('Hasil voting akan tersedia setelah voting dimulai.') }}
                             </p>
                         @else
                             <p class="small text-secondary mb-0">
                                 <i class="bi bi-lock me-1" aria-hidden="true"></i>
-                                Hasil sementara hanya dapat dilihat oleh pembuat voting (Ketua atau Wakil Ketua).
+                                {{ __('Hasil sementara hanya dapat dilihat oleh pembuat voting (Ketua atau Wakil Ketua).') }}
                             </p>
                         @endif
                     </div>
@@ -347,43 +338,43 @@
         <aside class="col-lg-4">
             <section class="card dashboard-card mb-4">
                 <div class="card-header">
-                    <h2 class="h5 mb-1">Informasi Voting</h2>
-                    <p class="small text-secondary mb-0">Ringkasan pelaksanaan voting.</p>
+                    <h2 class="h5 mb-1">{{ __('Informasi Voting') }}</h2>
+                    <p class="small text-secondary mb-0">{{ __('Ringkasan pelaksanaan voting.') }}</p>
                 </div>
 
                 <div class="card-body">
                     <dl class="row small mb-0">
-                        <dt class="col-5 text-secondary fw-normal">Status</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Status') }}</dt>
                         <dd class="col-7 text-end">
                             <span class="badge {{ $statusClass }}">{{ $statusLabel }}</span>
                         </dd>
 
-                        <dt class="col-5 text-secondary fw-normal">Dibuat oleh</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Dibuat oleh') }}</dt>
                         <dd class="col-7 text-end">
-                            {{ $voting->user?->name ?? 'Tidak tercatat' }}
+                            {{ $voting->user?->name ?? __('Tidak tercatat') }}
                         </dd>
 
-                        <dt class="col-5 text-secondary fw-normal">Mulai</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Mulai') }}</dt>
                         <dd class="col-7 text-end">
-                            {{ $voting->starts_at->locale('id')->translatedFormat('d M Y, H:i') }} WIB
+                            {{ $voting->starts_at->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }} WIB
                         </dd>
 
-                        <dt class="col-5 text-secondary fw-normal">Selesai</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Selesai') }}</dt>
                         <dd class="col-7 text-end">
-                            {{ $voting->ends_at->locale('id')->translatedFormat('d M Y, H:i') }} WIB
+                            {{ $voting->ends_at->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }} WIB
                         </dd>
 
-                        <dt class="col-5 text-secondary fw-normal">Pilihan</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Pilihan') }}</dt>
                         <dd class="col-7 text-end fw-semibold">{{ $voting->options->count() }}</dd>
 
-                        <dt class="col-5 text-secondary fw-normal">Hasil</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Hasil') }}</dt>
                         <dd class="col-7 text-end">
                             @if ($canViewResults)
                                 <span class="badge {{ $voting->isClosed() ? 'text-bg-secondary' : 'text-bg-warning' }}">
-                                    {{ $voting->isClosed() ? 'Hasil akhir' : 'Hasil sementara' }}
+                                    {{ $voting->isClosed() ? __('Hasil akhir') : __('Hasil sementara') }}
                                 </span>
                             @else
-                                <span class="badge text-bg-light border">Belum ditampilkan</span>
+                                <span class="badge text-bg-light border">{{ __('Belum ditampilkan') }}</span>
                             @endif
                         </dd>
                     </dl>
@@ -392,37 +383,37 @@
 
             <section class="card dashboard-card mb-4">
                 <div class="card-body">
-                    <h2 class="h6 fw-semibold mb-3">Partisipasi Anda</h2>
+                    <h2 class="h6 fw-semibold mb-3">{{ __('Partisipasi Anda') }}</h2>
 
                     @if ($hasVoted)
                         <span class="badge text-bg-success mb-2">
                             <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>
-                            Sudah memilih
+                            {{ __('Sudah memilih') }}
                         </span>
                         <p class="small text-secondary mb-0">
                             @if ($userVoteOption)
-                                Pilihan Anda: <strong>{{ $userVoteOption->name }}</strong>.
+                                {{ __('Pilihan Anda:') }} <strong>{{ $userVoteOption->name }}</strong>.
                             @else
-                                Suara Anda sudah tersimpan.
+                                {{ __('Suara Anda sudah tersimpan.') }}
                             @endif
                         </p>
                     @elseif ($canVote)
                         <span class="badge text-bg-warning mb-2">
                             <i class="bi bi-circle me-1" aria-hidden="true"></i>
-                            Belum memilih
+                            {{ __('Belum memilih') }}
                         </span>
                         <p class="small text-secondary mb-0">
-                            Anda dapat memberikan satu suara selama periode voting berlangsung.
+                            {{ __('Anda dapat memberikan satu suara selama periode voting berlangsung.') }}
                         </p>
                     @elseif ($voting->isOpen())
-                        <span class="badge text-bg-secondary mb-2">Tidak memiliki hak suara</span>
+                        <span class="badge text-bg-secondary mb-2">{{ __('Tidak memiliki hak suara') }}</span>
                         <p class="small text-secondary mb-0">
-                            Akun Anda dapat melihat informasi voting tanpa memberikan suara.
+                            {{ __('Akun Anda dapat melihat informasi voting tanpa memberikan suara.') }}
                         </p>
                     @else
-                        <span class="badge text-bg-light border mb-2">Voting tidak berlangsung</span>
+                        <span class="badge text-bg-light border mb-2">{{ __('Voting tidak berlangsung') }}</span>
                         <p class="small text-secondary mb-0">
-                            Partisipasi hanya dapat dilakukan selama periode voting berlangsung.
+                            {{ __('Partisipasi hanya dapat dilakukan selama periode voting berlangsung.') }}
                         </p>
                     @endif
                 </div>
@@ -430,16 +421,16 @@
 
             <section class="card dashboard-card">
                 <div class="card-header">
-                    <h2 class="h5 mb-1">Panduan Voting</h2>
+                    <h2 class="h5 mb-1">{{ __('Panduan Voting') }}</h2>
                 </div>
 
                 <div class="card-body">
                     <ul class="small text-secondary ps-3 mb-0">
-                        <li class="mb-2">Baca pertanyaan dan deskripsi pilihan sebelum memilih.</li>
-                        <li class="mb-2">Setiap pengguna hanya dapat memberikan satu suara.</li>
-                        <li class="mb-2">Suara yang sudah dikirim tidak dapat diubah atau dihapus.</li>
-                        <li class="mb-2">Hasil sementara hanya untuk pembuat voting (Ketua/Wakil Ketua).</li>
-                        <li>Hasil akhir ditampilkan setelah voting berakhir sesuai izin pengguna.</li>
+                        <li class="mb-2">{{ __('Baca pertanyaan dan deskripsi pilihan sebelum memilih.') }}</li>
+                        <li class="mb-2">{{ __('Setiap pengguna hanya dapat memberikan satu suara.') }}</li>
+                        <li class="mb-2">{{ __('Suara yang sudah dikirim tidak dapat diubah atau dihapus.') }}</li>
+                        <li class="mb-2">{{ __('Hasil sementara hanya untuk pembuat voting (Ketua/Wakil Ketua).') }}</li>
+                        <li>{{ __('Hasil akhir ditampilkan setelah voting berakhir sesuai izin pengguna.') }}</li>
                     </ul>
                 </div>
             </section>

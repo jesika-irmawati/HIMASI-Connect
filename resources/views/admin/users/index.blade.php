@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Manajemen Pengguna dan Hak Akses — HIMASI Connect')
+@section('title', __('Manajemen Pengguna dan Hak Akses — HIMASI Connect'))
 
 @section('content')
     @php
@@ -12,8 +12,8 @@
 
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Beranda</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Manajemen Pengguna dan Hak Akses</li>
+            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ __('Manajemen Pengguna dan Hak Akses') }}</li>
         </ol>
     </nav>
 
@@ -35,23 +35,23 @@
         <div class="card-body p-4 p-lg-5">
             <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-start">
                 <div>
-                    <span class="badge rounded-pill text-bg-light border mb-3">Pengguna &amp; Hak Akses</span>
-                    <h1 class="h2 fw-bold mb-2">Manajemen Pengguna dan Hak Akses</h1>
+                    <span class="badge rounded-pill text-bg-light border mb-3">{{ __('Pengguna & Hak Akses') }}</span>
+                    <h1 class="h2 fw-bold mb-2">{{ __('Manajemen Pengguna dan Hak Akses') }}</h1>
                     <p class="text-secondary mb-0">
-                        Kelola akun, peran, jabatan, dan status akses pengguna HIMASI Connect.
+                        {{ __('Kelola akun, peran, jabatan, dan status akses pengguna HIMASI Connect.') }}
                     </p>
                 </div>
 
                 <div class="text-lg-end">
                     <span class="badge text-bg-light border">
                         <i class="bi bi-people me-1" aria-hidden="true"></i>
-                        {{ $users->total() }} pengguna
+                        {{ __(':count pengguna', ['count' => $users->total()]) }}
                     </span>
 
                     @can('create', App\Models\User::class)
                         <a href="{{ route('admin.users.create') }}" class="btn btn-primary mt-3">
                             <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
-                            Tambah Pengguna
+                            {{ __('Tambah Pengguna') }}
                         </a>
                     @endcan
                 </div>
@@ -59,24 +59,16 @@
         </div>
     </section>
 
-    <section class="row g-3 mb-4" aria-label="Statistik pengguna">
+    <section class="row g-3 mb-4" aria-label="{{ __('Statistik pengguna') }}">
         @foreach ($stats as $stat)
             <div class="col-12 col-sm-6 col-xl-3">
-                <article class="card dashboard-stat-card h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start gap-3">
-                            <div>
-                                <div class="small text-secondary mb-1">{{ $stat['label'] }}</div>
-                                <div class="display-6 fw-bold lh-1 mb-2">{{ $stat['value'] }}</div>
-                                <div class="small text-secondary">{{ $stat['hint'] }}</div>
-                            </div>
-
-                            <span class="stat-icon text-bg-{{ $stat['tone'] }}">
-                                <i class="bi {{ $stat['icon'] }}" aria-hidden="true"></i>
-                            </span>
-                        </div>
-                    </div>
-                </article>
+                <x-stat-card
+                    :label="$stat['label']"
+                    :value="$stat['value']"
+                    :hint="$stat['hint']"
+                    :icon="$stat['icon']"
+                    :tone="$stat['tone']"
+                />
             </div>
         @endforeach
     </section>
@@ -85,7 +77,7 @@
         <div class="card-body">
             <form method="GET" action="{{ route('admin.users.index') }}" class="row g-3 align-items-end" role="search">
                 <div class="col-12 col-lg-4">
-                    <label for="search" class="form-label small fw-semibold">Cari pengguna</label>
+                    <label for="search" class="form-label small fw-semibold">{{ __('Cari pengguna') }}</label>
                     <div class="input-group">
                         <span class="input-group-text bg-white">
                             <i class="bi bi-search" aria-hidden="true"></i>
@@ -96,15 +88,15 @@
                             id="search"
                             name="search"
                             value="{{ $search }}"
-                            placeholder="Cari nama, email, NIM, no. HP, atau prodi..."
+                            placeholder="{{ __('Cari nama, email, NIM, no. HP, atau prodi...') }}"
                         >
                     </div>
                 </div>
 
                 <div class="col-6 col-lg-2">
-                    <label for="role" class="form-label small fw-semibold">Peran</label>
+                    <label for="role" class="form-label small fw-semibold">{{ __('Peran') }}</label>
                     <select class="form-select" id="role" name="role">
-                        <option value="">Semua peran</option>
+                        <option value="">{{ __('Semua peran') }}</option>
                         @foreach ($roles as $roleOption)
                             <option
                                 value="{{ $roleOption->id }}"
@@ -117,9 +109,9 @@
                 </div>
 
                 <div class="col-6 col-lg-2">
-                    <label for="position" class="form-label small fw-semibold">Jabatan</label>
+                    <label for="position" class="form-label small fw-semibold">{{ __('Jabatan') }}</label>
                     <select class="form-select" id="position" name="position">
-                        <option value="">Semua jabatan</option>
+                        <option value="">{{ __('Semua jabatan') }}</option>
                         @foreach ($positions as $positionOption)
                             <option value="{{ $positionOption }}" @if ($position === $positionOption) selected @endif>
                                 {{ $positionOption }}
@@ -129,9 +121,9 @@
                 </div>
 
                 <div class="col-6 col-lg-2">
-                    <label for="status" class="form-label small fw-semibold">Status</label>
+                    <label for="status" class="form-label small fw-semibold">{{ __('Status') }}</label>
                     <select class="form-select" id="status" name="status">
-                        <option value="">Semua status</option>
+                        <option value="">{{ __('Semua status') }}</option>
                         @foreach ($statuses as $statusValue => $statusLabel)
                             <option value="{{ $statusValue }}" @if ($status === $statusValue) selected @endif>
                                 {{ $statusLabel }}
@@ -143,12 +135,12 @@
                 <div class="col-6 col-lg-2 d-flex gap-2">
                     <button type="submit" class="btn btn-primary flex-grow-1">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i>
-                        Terapkan
+                        {{ __('Terapkan') }}
                     </button>
 
                     @if ($hasFilter)
                         <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">
-                            Reset
+                            {{ __('Reset') }}
                         </a>
                     @endif
                 </div>
@@ -161,20 +153,19 @@
             <section class="card dashboard-card">
                 <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <div>
-                        <h2 class="h5 mb-1">Daftar Pengguna</h2>
+                        <h2 class="h5 mb-1">{{ __('Daftar Pengguna') }}</h2>
                         <p class="small text-secondary mb-0">
                             @if ($hasFilter)
-                                Menampilkan hasil pencarian dan filter yang dipilih.
+                                {{ __('Menampilkan hasil pencarian dan filter yang dipilih.') }}
                             @else
-                                Seluruh akun yang terdaftar di HIMASI Connect.
+                                {{ __('Seluruh akun yang terdaftar di HIMASI Connect.') }}
                             @endif
                         </p>
                     </div>
 
                     @if ($users->count() > 0)
                         <span class="badge rounded-pill text-bg-light border">
-                            {{ $users->firstItem() }}–{{ $users->lastItem() }}
-                            dari {{ $users->total() }}
+                            {{ __(':from–:to dari :total', ['from' => $users->firstItem(), 'to' => $users->lastItem(), 'total' => $users->total()]) }}
                         </span>
                     @endif
                 </div>
@@ -183,11 +174,11 @@
                     <table class="table align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th scope="col">Pengguna</th>
-                                <th scope="col">Peran &amp; Jabatan</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Terakhir Masuk</th>
-                                <th scope="col" class="text-end">Aksi</th>
+                                <th scope="col">{{ __('Pengguna') }}</th>
+                                <th scope="col">{{ __('Peran & Jabatan') }}</th>
+                                <th scope="col">{{ __('Status') }}</th>
+                                <th scope="col">{{ __('Terakhir Masuk') }}</th>
+                                <th scope="col" class="text-end">{{ __('Aksi') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -210,13 +201,13 @@
 
                                     <td>
                                         <span class="badge text-bg-light border">
-                                            {{ $managedUser->role?->name ?? 'Tanpa Peran' }}
+                                            {{ $managedUser->role?->name ?? __('Tanpa Peran') }}
                                         </span>
 
                                         @if ($managedUser->position)
                                             <div class="small text-secondary mt-1">{{ $managedUser->position }}</div>
                                         @else
-                                            <div class="small text-secondary mt-1">Tanpa jabatan</div>
+                                            <div class="small text-secondary mt-1">{{ __('Tanpa jabatan') }}</div>
                                         @endif
                                     </td>
 
@@ -224,18 +215,18 @@
                                         @if ($managedUser->is_active)
                                             <span class="badge text-bg-success">
                                                 <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
-                                                Aktif
+                                                {{ __('Aktif') }}
                                             </span>
                                         @else
                                             <span class="badge text-bg-secondary">
                                                 <i class="bi bi-slash-circle me-1" aria-hidden="true"></i>
-                                                Nonaktif
+                                                {{ __('Nonaktif') }}
                                             </span>
                                         @endif
                                     </td>
 
                                     <td class="small text-secondary">
-                                        {{ $managedUser->last_login_at?->locale('id')->translatedFormat('d M Y, H:i') ?? 'Belum pernah' }}
+                                        {{ $managedUser->last_login_at?->locale(app()->getLocale())->translatedFormat('d M Y, H:i') ?? __('Belum pernah') }}
                                     </td>
 
                                     <td class="text-end">
@@ -245,7 +236,7 @@
                                                 class="btn btn-sm btn-outline-primary"
                                             >
                                                 <i class="bi bi-eye me-1" aria-hidden="true"></i>
-                                                Detail
+                                                {{ __('Detail') }}
                                             </a>
 
                                             @can('update', $managedUser)
@@ -254,42 +245,39 @@
                                                     class="btn btn-sm btn-outline-secondary"
                                                 >
                                                     <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
-                                                    Edit
+                                                    {{ __('Edit') }}
                                                 </a>
                                             @endcan
 
                                             @can('toggleActive', $managedUser)
-                                                <form
-                                                    method="POST"
+                                                <x-confirm-modal
+                                                    id="toggle-user-{{ $managedUser->id }}"
                                                     action="{{ route('admin.users.toggle-active', $managedUser) }}"
-                                                    onsubmit="return confirm('{{ $managedUser->is_active ? 'Nonaktifkan akun ini? Pengguna tidak akan dapat masuk sampai akun diaktifkan kembali.' : 'Aktifkan akun ini kembali?' }}')"
-                                                >
-                                                    @csrf
-                                                    @method('PATCH')
-
-                                                    <button
-                                                        type="submit"
-                                                        class="btn btn-sm {{ $managedUser->is_active ? 'btn-outline-danger' : 'btn-outline-success' }}"
-                                                    >
-                                                        <i class="bi {{ $managedUser->is_active ? 'bi-person-dash' : 'bi-person-check' }} me-1" aria-hidden="true"></i>
-                                                        {{ $managedUser->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
-                                                    </button>
-                                                </form>
+                                                    method="PATCH"
+                                                    title="{{ __('Ubah status akun') }}"
+                                                    message="{{ $managedUser->is_active ? __('Nonaktifkan akun ini? Pengguna tidak akan dapat masuk sampai akun diaktifkan kembali.') : __('Aktifkan akun ini kembali?') }}"
+                                                    confirm-label="{{ $managedUser->is_active ? __('Nonaktifkan') : __('Aktifkan') }}"
+                                                    confirm-icon="{{ $managedUser->is_active ? 'bi-person-dash' : 'bi-person-check' }}"
+                                                    confirm-variant="{{ $managedUser->is_active ? 'danger' : 'success' }}"
+                                                    trigger-label="{{ $managedUser->is_active ? __('Nonaktifkan') : __('Aktifkan') }}"
+                                                    trigger-icon="{{ $managedUser->is_active ? 'bi-person-dash' : 'bi-person-check' }}"
+                                                    trigger-class="btn btn-sm {{ $managedUser->is_active ? 'btn-outline-danger' : 'btn-outline-success' }}"
+                                                />
                                             @endcan
 
                                             @can('resetPassword', $managedUser)
-                                                <form
-                                                    method="POST"
+                                                <x-confirm-modal
+                                                    id="reset-password-user-{{ $managedUser->id }}"
                                                     action="{{ route('admin.users.reset-password', $managedUser) }}"
-                                                    onsubmit="return confirm('Kirim tautan reset password ke {{ $managedUser->email }}?')"
-                                                >
-                                                    @csrf
-
-                                                    <button type="submit" class="btn btn-sm btn-outline-secondary">
-                                                        <i class="bi bi-key me-1" aria-hidden="true"></i>
-                                                        Reset Password
-                                                    </button>
-                                                </form>
+                                                    title="{{ __('Kirim tautan reset password') }}"
+                                                    message="{{ __('Kirim tautan reset password ke :email?', ['email' => $managedUser->email]) }}"
+                                                    confirm-label="{{ __('Kirim') }}"
+                                                    confirm-icon="bi-key"
+                                                    confirm-variant="secondary"
+                                                    trigger-label="{{ __('Reset Password') }}"
+                                                    trigger-icon="bi-key"
+                                                    trigger-class="btn btn-sm btn-outline-secondary"
+                                                />
                                             @endcan
                                         </div>
                                     </td>
@@ -299,20 +287,20 @@
                                     <td colspan="5">
                                         <div class="text-center py-5">
                                             <i class="bi bi-people display-5 text-secondary" aria-hidden="true"></i>
-                                            <h2 class="h5 mt-3">Belum ada pengguna</h2>
+                                            <h2 class="h5 mt-3">{{ __('Belum ada pengguna') }}</h2>
                                             <p class="text-secondary mb-3">
-                                                {{ $hasFilter ? 'Tidak ada pengguna yang cocok dengan pencarian atau filter.' : 'Belum ada akun pengguna yang tersimpan.' }}
+                                                {{ $hasFilter ? __('Tidak ada pengguna yang cocok dengan pencarian atau filter.') : __('Belum ada akun pengguna yang tersimpan.') }}
                                             </p>
 
                                             @if ($hasFilter)
                                                 <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">
-                                                    Tampilkan semua pengguna
+                                                    {{ __('Tampilkan semua pengguna') }}
                                                 </a>
                                             @else
                                                 @can('create', App\Models\User::class)
                                                     <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
                                                         <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
-                                                        Tambah Pengguna
+                                                        {{ __('Tambah Pengguna') }}
                                                     </a>
                                                 @endcan
                                             @endif
@@ -336,8 +324,8 @@
             <section class="card dashboard-card mb-4">
                 <div class="card-header d-flex justify-content-between align-items-start gap-3">
                     <div>
-                        <h2 class="h5 mb-1">Ringkasan Peran</h2>
-                        <p class="small text-secondary mb-0">Jumlah pengguna dan izin per peran.</p>
+                        <h2 class="h5 mb-1">{{ __('Ringkasan Peran') }}</h2>
+                        <p class="small text-secondary mb-0">{{ __('Jumlah pengguna dan izin per peran.') }}</p>
                     </div>
                     <span class="badge rounded-pill text-bg-light border">{{ $roleSummary->count() }}</span>
                 </div>
@@ -353,24 +341,24 @@
                                     <i class="bi bi-shield-check me-1 text-secondary" aria-hidden="true"></i>
                                     {{ $role->name }}
                                 </span>
-                                <span class="badge text-bg-light border">{{ $role->users_count }} pengguna</span>
+                                <span class="badge text-bg-light border">{{ __(':count pengguna', ['count' => $role->users_count]) }}</span>
                             </div>
                             <div class="small text-secondary mt-1">
-                                {{ $role->permissions_count }} izin akses
+                                {{ __(':count izin akses', ['count' => $role->permissions_count]) }}
                             </div>
                         </a>
                     @empty
                         <div class="text-center py-4">
                             <i class="bi bi-shield-x display-6 text-secondary" aria-hidden="true"></i>
-                            <p class="text-secondary mb-0 mt-2">Belum ada peran.</p>
+                            <p class="text-secondary mb-0 mt-2">{{ __('Belum ada peran.') }}</p>
                         </div>
                     @endforelse
 
                     @if ($usersWithoutRole > 0)
                         <div class="border-top pt-3 mt-3">
                             <div class="d-flex justify-content-between align-items-center gap-2 small">
-                                <span class="text-secondary">Tanpa peran</span>
-                                <span class="badge text-bg-light border">{{ $usersWithoutRole }} pengguna</span>
+                                <span class="text-secondary">{{ __('Tanpa peran') }}</span>
+                                <span class="badge text-bg-light border">{{ __(':count pengguna', ['count' => $usersWithoutRole]) }}</span>
                             </div>
                         </div>
                     @endif
@@ -379,16 +367,16 @@
 
             <section class="card dashboard-card">
                 <div class="card-header">
-                    <h2 class="h5 mb-1">Panduan Pengelolaan</h2>
+                    <h2 class="h5 mb-1">{{ __('Panduan Pengelolaan') }}</h2>
                 </div>
 
                 <div class="card-body">
                     <ul class="small text-secondary mb-0 ps-3">
-                        <li class="mb-2">Gunakan pencarian dan filter untuk menemukan akun tertentu.</li>
-                        <li class="mb-2">Peran menentukan hak akses pengguna di seluruh fitur.</li>
-                        <li class="mb-2">Jabatan diisi untuk pengguna yang memiliki posisi organisasi, terutama Pengurus.</li>
-                        <li class="mb-2">Akun nonaktif tidak dapat masuk sampai diaktifkan kembali.</li>
-                        <li>Reset password mengirim tautan ke email pengguna, bukan menetapkan password baru secara langsung.</li>
+                        <li class="mb-2">{{ __('Gunakan pencarian dan filter untuk menemukan akun tertentu.') }}</li>
+                        <li class="mb-2">{{ __('Peran menentukan hak akses pengguna di seluruh fitur.') }}</li>
+                        <li class="mb-2">{{ __('Jabatan diisi untuk pengguna yang memiliki posisi organisasi, terutama Pengurus.') }}</li>
+                        <li class="mb-2">{{ __('Akun nonaktif tidak dapat masuk sampai diaktifkan kembali.') }}</li>
+                        <li>{{ __('Reset password mengirim tautan ke email pengguna, bukan menetapkan password baru secara langsung.') }}</li>
                     </ul>
                 </div>
             </section>

@@ -427,20 +427,21 @@ class NotificationManagementTest extends TestCase
         $this->getJson(route('notifications.unread-count'))->assertUnauthorized();
     }
 
-    public function test_navigation_and_header_only_show_notifications_with_permission(): void
+    public function test_header_is_the_only_notification_entry_and_requires_permission(): void
     {
         $user = $this->userWithPermissions(['notification.view'], 'Pemantau Navigasi Notifikasi');
 
         $this->notificationFor($user);
 
-        $this->actingAs($user)
+        $response = $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Notifikasi')
             ->assertSee('id="notificationIndicator"', false)
             ->assertSee(route('notifications.index'), false)
             ->assertSee(route('notifications.unread-count'), false)
             ->assertSee('1 notifikasi belum dibaca');
+
+        $this->assertSame(1, substr_count($response->getContent(), 'href="'.route('notifications.index').'"'));
 
         $userWithoutPermission = User::factory()->create();
 

@@ -5,7 +5,7 @@
 
 @if ($errors->any())
     <div class="alert alert-danger" role="alert">
-        <div class="fw-semibold mb-1">Periksa kembali data pengumuman.</div>
+        <div class="fw-semibold mb-1">{{ __('Periksa kembali data pengumuman.') }}</div>
         <ul class="mb-0 ps-3">
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
@@ -27,7 +27,7 @@
 
     <div class="mb-3">
         <label for="title" class="form-label fw-semibold">
-            Judul Pengumuman <span class="text-danger">*</span>
+            {{ __('Judul Pengumuman') }} <span class="text-danger">*</span>
         </label>
         <input
             type="text"
@@ -36,20 +36,20 @@
             name="title"
             value="{{ old('title', $announcement?->title) }}"
             maxlength="255"
-            placeholder="Contoh: Rapat Anggota Bulan Desember"
+            placeholder="{{ __('Contoh: Rapat Anggota Bulan Desember') }}"
             required
             autofocus
         >
         @error('title')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
-        <div class="form-text">Maksimal 255 karakter.</div>
+        <div class="form-text">{{ __('Maksimal 255 karakter.') }}</div>
     </div>
 
     <div class="row g-3 mb-3">
         <div class="col-md-6">
             <label for="category" class="form-label fw-semibold">
-                Kategori <span class="text-danger">*</span>
+                {{ __('Kategori') }} <span class="text-danger">*</span>
             </label>
             <select
                 class="form-select @error('category') is-invalid @enderror"
@@ -73,14 +73,14 @@
 
         <div class="col-md-6">
             <label for="activity_id" class="form-label fw-semibold">
-                Kegiatan Terkait <span class="text-secondary fw-normal">(opsional)</span>
+                {{ __('Kegiatan Terkait') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
             </label>
             <select
                 class="form-select @error('activity_id') is-invalid @enderror"
                 id="activity_id"
                 name="activity_id"
             >
-                <option value="">Tidak terhubung ke kegiatan</option>
+                <option value="">{{ __('Tidak terhubung ke kegiatan') }}</option>
                 @foreach ($activities as $activityOption)
                     <option
                         value="{{ $activityOption->id }}"
@@ -93,13 +93,13 @@
             @error('activity_id')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
-            <div class="form-text">Pengumuman dapat dikaitkan dengan salah satu kegiatan.</div>
+            <div class="form-text">{{ __('Pengumuman dapat dikaitkan dengan salah satu kegiatan.') }}</div>
         </div>
     </div>
 
     <div class="mb-3">
         <label for="content" class="form-label fw-semibold">
-            Isi Pengumuman <span class="text-danger">*</span>
+            {{ __('Isi Pengumuman') }} <span class="text-danger">*</span>
         </label>
         <textarea
             class="form-control @error('content') is-invalid @enderror"
@@ -107,13 +107,13 @@
             name="content"
             rows="8"
             maxlength="10000"
-            placeholder="Tuliskan informasi resmi yang ingin disampaikan kepada seluruh anggota..."
+            placeholder="{{ __('Tuliskan informasi resmi yang ingin disampaikan kepada seluruh anggota...') }}"
             required
         >{{ old('content', $announcement?->content) }}</textarea>
         @error('content')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
-        <div class="form-text">Maksimal 10.000 karakter.</div>
+        <div class="form-text">{{ __('Maksimal 10.000 karakter.') }}</div>
     </div>
 
     <div class="form-check mb-4">
@@ -126,21 +126,21 @@
             @checked(old('is_important', $announcement?->is_important))
         >
         <label class="form-check-label" for="is_important">
-            Tandai sebagai pengumuman penting
+            {{ __('Tandai sebagai pengumuman penting') }}
         </label>
-        <div class="form-text">Pengumuman penting akan ditampilkan pada panel khusus di halaman pengumuman.</div>
+        <div class="form-text">{{ __('Pengumuman penting akan ditampilkan pada panel khusus di halaman pengumuman.') }}</div>
     </div>
 
     <div class="mb-4">
         <label for="image" class="form-label fw-semibold">
-            Gambar Pengumuman <span class="text-secondary fw-normal">(opsional)</span>
+            {{ __('Gambar Pengumuman') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
         </label>
 
         @if ($currentImage)
             <div class="mb-3">
                 <img
                     src="{{ asset('storage/'.$currentImage) }}"
-                    alt="Gambar {{ $announcement->title }}"
+                    alt="{{ __('Gambar :title', ['title' => $announcement->title]) }}"
                     class="img-fluid rounded border"
                     style="max-height: 220px; object-fit: cover;"
                 >
@@ -155,7 +155,7 @@
                         @checked(old('remove_image'))
                     >
                     <label class="form-check-label" for="remove_image">
-                        Hapus gambar saat menyimpan perubahan
+                        {{ __('Hapus gambar saat menyimpan perubahan') }}
                     </label>
                 </div>
             </div>
@@ -171,20 +171,20 @@
         @error('image')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
-        <div class="form-text">Format JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB.</div>
+        <div class="form-text">{{ __('Format JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB.') }}</div>
     </div>
 
     <div class="d-flex flex-wrap gap-2">
         <button type="submit" class="btn btn-primary">
             <i class="bi bi-save me-1" aria-hidden="true"></i>
-            {{ $isEdit ? 'Simpan Perubahan' : 'Simpan sebagai Draf' }}
+            {{ $isEdit ? __('Simpan Perubahan') : __('Simpan sebagai Draf') }}
         </button>
 
         <a
             href="{{ $isEdit ? route('announcements.show', $announcement) : route('announcements.index') }}"
             class="btn btn-outline-secondary"
         >
-            Batal
+            {{ __('Batal') }}
         </a>
     </div>
 </form>

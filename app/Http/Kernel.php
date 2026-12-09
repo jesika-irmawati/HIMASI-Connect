@@ -33,6 +33,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
             \Illuminate\Session\Middleware\StartSession::class,
+            \App\Http\Middleware\SetLocale::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
@@ -67,12 +68,11 @@ class Kernel extends HttpKernel
         /*
          * Alias middleware aplikasi HIMASI Connect.
          *
-         * Kelas middleware-nya dibuat pada task berikutnya:
-         * - `active`     : Task 5.1 (App\Http\Middleware\EnsureUserIsActive)
-         * - `permission` : Task 5.2 (App\Http\Middleware\EnsurePermission)
+         * - `active`     : App\Http\Middleware\EnsureUserIsActive
+         * - `permission` : App\Http\Middleware\EnsurePermission
          *
-         * Alias didaftarkan sekarang agar struktur route dan grup middleware
-         * dapat langsung memakainya setelah kelas tersebut tersedia.
+         * Kedua middleware dipakai oleh grup route terautentikasi pada
+         * implementasi fitur Fase 4.
          */
         'active' => \App\Http\Middleware\EnsureUserIsActive::class,
         'permission' => \App\Http\Middleware\EnsurePermission::class,

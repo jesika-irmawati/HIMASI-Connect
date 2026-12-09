@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Atur Hak Akses '.$role->name.' — HIMASI Connect')
+@section('title', __('Atur Hak Akses :name — HIMASI Connect', ['name' => $role->name]))
 
 @section('content')
     @php
@@ -14,17 +14,17 @@
 
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Beranda</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
 
             @can('viewAny', App\Models\User::class)
                 <li class="breadcrumb-item">
-                    <a href="{{ route('admin.users.index') }}">Manajemen Pengguna dan Hak Akses</a>
+                    <a href="{{ route('admin.users.index') }}">{{ __('Manajemen Pengguna dan Hak Akses') }}</a>
                 </li>
             @endcan
 
-            <li class="breadcrumb-item"><a href="{{ route('admin.roles.index') }}">Peran &amp; Hak Akses</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('admin.roles.index') }}">{{ __('Peran & Hak Akses') }}</a></li>
             <li class="breadcrumb-item"><a href="{{ route('admin.roles.show', $role) }}">{{ $role->name }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Atur Hak Akses</li>
+            <li class="breadcrumb-item active" aria-current="page">{{ __('Atur Hak Akses') }}</li>
         </ol>
     </nav>
 
@@ -47,28 +47,28 @@
             <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-start">
                 <div>
                     <div class="d-flex flex-wrap gap-2 mb-3">
-                        <span class="badge rounded-pill text-bg-light border">Peran &amp; Hak Akses</span>
+                        <span class="badge rounded-pill text-bg-light border">{{ __('Peran & Hak Akses') }}</span>
 
                         @if ($isSystem)
                             <span class="badge text-bg-info">
                                 <i class="bi bi-lock me-1" aria-hidden="true"></i>
-                                Peran Sistem
+                                {{ __('Peran Sistem') }}
                             </span>
                         @else
-                            <span class="badge text-bg-light border">Peran Kustom</span>
+                            <span class="badge text-bg-light border">{{ __('Peran Kustom') }}</span>
                         @endif
                     </div>
 
-                    <h1 class="h2 fw-bold mb-2">Atur Hak Akses</h1>
+                    <h1 class="h2 fw-bold mb-2">{{ __('Atur Hak Akses') }}</h1>
                     <p class="text-secondary mb-0">
-                        Pilih izin yang dimiliki pengguna dengan peran
-                        <span class="fw-semibold">{{ $role->name }}</span>.
+                        {{ __('Pilih izin yang dimiliki pengguna dengan peran') }}
+                        <span class="fw-semibold">{{ $role->name }}</span>{{ __('.') }}
                     </p>
                 </div>
 
                 <a href="{{ route('admin.roles.show', $role) }}" class="btn btn-outline-secondary">
                     <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-                    Kembali ke Detail
+                    {{ __('Kembali ke Detail') }}
                 </a>
             </div>
         </div>
@@ -76,7 +76,7 @@
 
     @if ($errors->any())
         <div class="alert alert-danger" role="alert">
-            <div class="fw-semibold mb-1">Periksa kembali pilihan hak akses.</div>
+            <div class="fw-semibold mb-1">{{ __('Periksa kembali pilihan hak akses.') }}</div>
             <ul class="mb-0 ps-3">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -89,21 +89,20 @@
         <div class="alert alert-warning" role="alert">
             <div class="fw-semibold">
                 <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>
-                Hak akses Super User dikunci
+                {{ __('Hak akses Super User dikunci') }}
             </div>
             <div class="small mt-1">
-                Pemetaan hak akses peran Super User tidak dapat diubah agar akses administrasi tidak hilang.
+                {{ __('Pemetaan hak akses peran Super User tidak dapat diubah agar akses administrasi tidak hilang.') }}
             </div>
         </div>
     @elseif ($isSystem)
         <div class="alert alert-light border" role="note">
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <i class="bi bi-lock text-primary" aria-hidden="true"></i>
-                <span class="fw-semibold">Peran sistem dilindungi.</span>
+                <span class="fw-semibold">{{ __('Peran sistem dilindungi.') }}</span>
             </div>
             <div class="small text-secondary mt-1">
-                Nama peran sistem tidak dapat diubah dan peran tidak dapat dihapus. Hak akses peran sistem selain
-                Super User masih dapat disesuaikan melalui halaman ini.
+                {{ __('Nama peran sistem tidak dapat diubah dan peran tidak dapat dihapus. Hak akses peran sistem selain Super User masih dapat disesuaikan melalui halaman ini.') }}
             </div>
         </div>
     @endif
@@ -118,9 +117,9 @@
                     <section class="card dashboard-card mb-4">
                         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
                             <div>
-                                <h2 class="h5 mb-1">{{ $groupName ?: 'Umum' }}</h2>
+                                <h2 class="h5 mb-1">{{ $groupName ?: __('Umum') }}</h2>
                                 <p class="small text-secondary mb-0">
-                                    {{ $permissions->count() }} hak akses pada kelompok ini.
+                                    {{ __(':count hak akses pada kelompok ini.', ['count' => $permissions->count()]) }}
                                 </p>
                             </div>
 
@@ -132,7 +131,7 @@
                                     data-permission-group-toggle="{{ $loop->index }}"
                                 >
                                 <label class="form-check-label small fw-semibold" for="permission-group-{{ $loop->index }}">
-                                    Pilih semua
+                                    {{ __('Pilih semua') }}
                                 </label>
                             </div>
                         </div>
@@ -175,9 +174,9 @@
                     <section class="card dashboard-card">
                         <div class="card-body text-center py-5">
                             <i class="bi bi-key display-5 text-secondary" aria-hidden="true"></i>
-                            <h2 class="h5 mt-3">Belum ada hak akses</h2>
+                            <h2 class="h5 mt-3">{{ __('Belum ada hak akses') }}</h2>
                             <p class="text-secondary mb-0">
-                                Jalankan seeder hak akses terlebih dahulu sebelum mengatur pemetaan peran.
+                                {{ __('Jalankan seeder hak akses terlebih dahulu sebelum mengatur pemetaan peran.') }}
                             </p>
                         </div>
                     </section>
@@ -187,22 +186,22 @@
             <aside class="col-lg-4">
                 <section class="card dashboard-card mb-4">
                     <div class="card-header">
-                        <h2 class="h5 mb-1">Ringkasan Pemetaan</h2>
-                        <p class="small text-secondary mb-0">Simpan setelah memilih hak akses.</p>
+                        <h2 class="h5 mb-1">{{ __('Ringkasan Pemetaan') }}</h2>
+                        <p class="small text-secondary mb-0">{{ __('Simpan setelah memilih hak akses.') }}</p>
                     </div>
 
                     <div class="card-body">
                         <dl class="row small mb-4">
-                            <dt class="col-7 text-secondary fw-normal">Peran</dt>
+                            <dt class="col-7 text-secondary fw-normal">{{ __('Peran') }}</dt>
                             <dd class="col-5 mb-2 text-end fw-semibold text-break">{{ $role->name }}</dd>
 
-                            <dt class="col-7 text-secondary fw-normal">Tipe</dt>
-                            <dd class="col-5 mb-2 text-end">{{ $isSystem ? 'Sistem' : 'Kustom' }}</dd>
+                            <dt class="col-7 text-secondary fw-normal">{{ __('Tipe') }}</dt>
+                            <dd class="col-5 mb-2 text-end">{{ $isSystem ? __('Sistem') : __('Kustom') }}</dd>
 
-                            <dt class="col-7 text-secondary fw-normal">Total hak akses</dt>
+                            <dt class="col-7 text-secondary fw-normal">{{ __('Total hak akses') }}</dt>
                             <dd class="col-5 mb-2 text-end">{{ $totalPermissions }}</dd>
 
-                            <dt class="col-7 text-secondary fw-normal">Dipilih</dt>
+                            <dt class="col-7 text-secondary fw-normal">{{ __('Dipilih') }}</dt>
                             <dd class="col-5 mb-0 text-end fw-semibold">
                                 <span id="selected-permission-count">{{ count($checkedPermissions) }}</span>
                             </dd>
@@ -210,27 +209,27 @@
 
                         <button type="submit" class="btn btn-primary w-100">
                             <i class="bi bi-save me-1" aria-hidden="true"></i>
-                            Simpan Hak Akses
+                            {{ __('Simpan Hak Akses') }}
                         </button>
 
                         <a href="{{ route('admin.roles.show', $role) }}" class="btn btn-outline-secondary w-100 mt-2">
-                            Batal
+                            {{ __('Batal') }}
                         </a>
                     </div>
                 </section>
 
                 <section class="card dashboard-card">
                     <div class="card-header">
-                        <h2 class="h5 mb-1">Panduan Pemetaan</h2>
+                        <h2 class="h5 mb-1">{{ __('Panduan Pemetaan') }}</h2>
                     </div>
 
                     <div class="card-body">
                         <ul class="small text-secondary mb-0 ps-3">
-                            <li class="mb-2">Hak akses menentukan menu dan tindakan yang dapat dilakukan pengguna.</li>
-                            <li class="mb-2">Gunakan “Pilih semua” untuk memilih seluruh izin dalam satu kelompok.</li>
-                            <li class="mb-2">Perubahan berlaku pada request berikutnya setelah disimpan.</li>
-                            <li class="mb-2">Hak akses Super User dikunci agar akses administrasi tetap tersedia.</li>
-                            <li>Peran yang masih digunakan pengguna tidak dapat dihapus.</li>
+                            <li class="mb-2">{{ __('Hak akses menentukan menu dan tindakan yang dapat dilakukan pengguna.') }}</li>
+                            <li class="mb-2">{{ __('Gunakan “Pilih semua” untuk memilih seluruh izin dalam satu kelompok.') }}</li>
+                            <li class="mb-2">{{ __('Perubahan berlaku pada request berikutnya setelah disimpan.') }}</li>
+                            <li class="mb-2">{{ __('Hak akses Super User dikunci agar akses administrasi tetap tersedia.') }}</li>
+                            <li>{{ __('Peran yang masih digunakan pengguna tidak dapat dihapus.') }}</li>
                         </ul>
                     </div>
                 </section>
@@ -241,11 +240,11 @@
             <div class="d-flex flex-wrap gap-2 mt-4">
                 <button type="submit" class="btn btn-primary">
                     <i class="bi bi-save me-1" aria-hidden="true"></i>
-                    Simpan Hak Akses
+                    {{ __('Simpan Hak Akses') }}
                 </button>
 
                 <a href="{{ route('admin.roles.show', $role) }}" class="btn btn-outline-secondary">
-                    Batal
+                    {{ __('Batal') }}
                 </a>
             </div>
         @endif

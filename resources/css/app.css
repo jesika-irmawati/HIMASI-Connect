@@ -41,6 +41,45 @@ body {
     font-weight: 700;
 }
 
+.auth-hero-logo {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+}
+
+.auth-brand-logo {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+}
+
+.auth-hero-photo {
+    width: 100%;
+    max-height: 260px;
+    object-fit: cover;
+    border: 1px solid var(--himasi-border);
+    box-shadow: 0 10px 30px rgba(22, 58, 138, 0.10);
+}
+
+@media (max-width: 991.98px) {
+    .auth-hero-logo {
+        width: 44px;
+        height: 44px;
+    }
+
+    .auth-hero-photo {
+        max-height: 180px;
+    }
+
+    .auth-hero h1 {
+        font-size: 1.75rem;
+    }
+
+    .auth-hero .lead {
+        font-size: 1rem;
+    }
+}
+
 .auth-hero h1 {
     color: var(--himasi-blue-dark);
 }
@@ -172,6 +211,11 @@ body {
 
 .app-user-role {
     font-size: 0.72rem;
+}
+
+.app-dropdown-identity {
+    min-width: 0;
+    max-width: 18rem;
 }
 
 .avatar-initial {
@@ -377,4 +421,117 @@ a.notification-indicator:focus-visible {
     .calendar-event {
         font-size: 0.6rem;
     }
+}
+
+/* --------------------------------------------------------------------------
+   Dark mode — Bootstrap 5.3 data-bs-theme
+   -------------------------------------------------------------------------- */
+
+html[data-bs-theme="dark"] {
+    --himasi-blue-light: #172a4f;
+    --himasi-gray: #aab6c8;
+    --himasi-border: #2b3a52;
+    --himasi-surface: #16203a;
+    --himasi-surface-alt: #101a30;
+    --himasi-accent: #8fb2ff;
+}
+
+html[data-bs-theme="dark"] body {
+    color: #e5e7eb;
+}
+
+html[data-bs-theme="dark"] .auth-page {
+    background:
+        radial-gradient(circle at top left, rgba(242, 167, 195, 0.12), transparent 34rem),
+        linear-gradient(160deg, #0f172a 0%, #16203a 55%, #1b1630 100%);
+}
+
+html[data-bs-theme="dark"] .auth-card,
+html[data-bs-theme="dark"] .auth-hero-photo,
+html[data-bs-theme="dark"] .dashboard-stat-card,
+html[data-bs-theme="dark"] .dashboard-card,
+html[data-bs-theme="dark"] .dashboard-card .card-header,
+html[data-bs-theme="dark"] .app-header,
+html[data-bs-theme="dark"] .app-sidebar,
+html[data-bs-theme="dark"] .calendar-day,
+html[data-bs-theme="dark"] .notification-indicator,
+html[data-bs-theme="dark"] .theme-toggle {
+    background-color: var(--himasi-surface);
+    border-color: var(--himasi-border);
+    color: #e5e7eb;
+}
+
+html[data-bs-theme="dark"] .app-header .navbar.bg-white {
+    background-color: var(--himasi-surface) !important;
+}
+
+html[data-bs-theme="dark"] .app-page {
+    background: #0f172a;
+}
+
+html[data-bs-theme="dark"] .auth-hero h1,
+html[data-bs-theme="dark"] .dashboard-hero h1,
+html[data-bs-theme="dark"] .auth-card a,
+html[data-bs-theme="dark"] .auth-card a:hover,
+html[data-bs-theme="dark"] .app-sidebar .nav-link:hover,
+html[data-bs-theme="dark"] .schedule-date,
+html[data-bs-theme="dark"] .calendar-event,
+html[data-bs-theme="dark"] a.notification-indicator:hover,
+html[data-bs-theme="dark"] a.notification-indicator:focus-visible {
+    color: var(--himasi-accent);
+}
+
+html[data-bs-theme="dark"] .dashboard-hero {
+    background:
+        radial-gradient(circle at top left, rgba(242, 167, 195, 0.10), transparent 30rem),
+        linear-gradient(150deg, #172a4f 0%, #16203a 62%, #1b1630 100%);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+html[data-bs-theme="dark"] .dashboard-hero-meta {
+    background: rgba(16, 26, 48, 0.78);
+}
+
+html[data-bs-theme="dark"] .dashboard-stat-card,
+html[data-bs-theme="dark"] .dashboard-card {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+html[data-bs-theme="dark"] .app-sidebar .nav-link {
+    color: #cbd5e1;
+}
+
+html[data-bs-theme="dark"] .app-sidebar .nav-link.active {
+    color: #ffffff;
+    background: var(--himasi-blue);
+}
+
+html[data-bs-theme="dark"] .app-sidebar .nav-link.disabled,
+html[data-bs-theme="dark"] .calendar-day.is-outside {
+    color: #7c8ba1;
+}
+
+html[data-bs-theme="dark"] .calendar-day.is-outside {
+    background: #0d1426;
+}
+
+html[data-bs-theme="dark"] .sidebar-section-label {
+    color: #94a3b8;
+}
+
+html[data-bs-theme="dark"] .avatar-photo {
+    border-color: var(--himasi-border);
+    background: var(--himasi-surface);
+}
+
+html[data-bs-theme="dark"] .input-group-text.bg-white {
+    background-color: var(--himasi-surface-alt);
+    color: #cbd5e1;
+    border-color: var(--himasi-border);
+}
+
+html[data-bs-theme="dark"] .alert-light {
+    --bs-alert-bg: var(--himasi-surface);
+    --bs-alert-border-color: var(--himasi-border);
+    --bs-alert-color: #cbd5e1;
 }

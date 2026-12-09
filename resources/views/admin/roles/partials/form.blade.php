@@ -6,7 +6,7 @@
 
 @if ($errors->any())
     <div class="alert alert-danger" role="alert">
-        <div class="fw-semibold mb-1">Periksa kembali data peran.</div>
+        <div class="fw-semibold mb-1">{{ __('Periksa kembali data peran.') }}</div>
         <ul class="mb-0 ps-3">
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
@@ -27,7 +27,7 @@
 
     <div class="mb-3">
         <label for="name" class="form-label fw-semibold">
-            Nama Peran <span class="text-danger">*</span>
+            {{ __('Nama Peran') }} <span class="text-danger">*</span>
         </label>
 
         @if ($isSystem)
@@ -36,7 +36,7 @@
                 {{ $role->name }}
             </div>
             <div class="form-text">
-                Nama peran sistem tidak dapat diubah agar aturan akses dan pengecekan peran tetap konsisten.
+                {{ __('Nama peran sistem tidak dapat diubah agar aturan akses dan pengecekan peran tetap konsisten.') }}
             </div>
         @else
             <input
@@ -46,7 +46,7 @@
                 name="name"
                 value="{{ old('name', $role?->name) }}"
                 maxlength="255"
-                placeholder="Contoh: Panitia Kegiatan"
+                placeholder="{{ __('Contoh: Panitia Kegiatan') }}"
                 autocomplete="off"
                 required
                 autofocus
@@ -54,13 +54,13 @@
             @error('name')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
-            <div class="form-text">Nama peran harus unik, maksimal 255 karakter.</div>
+            <div class="form-text">{{ __('Nama peran harus unik, maksimal 255 karakter.') }}</div>
         @endif
     </div>
 
     <div class="mb-4">
         <label for="description" class="form-label fw-semibold">
-            Deskripsi <span class="text-secondary fw-normal">(opsional)</span>
+            {{ __('Deskripsi') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
         </label>
         <textarea
             class="form-control @error('description') is-invalid @enderror"
@@ -116,14 +116,14 @@
     <div class="d-flex flex-wrap gap-2">
         <button type="submit" class="btn btn-primary">
             <i class="bi bi-save me-1" aria-hidden="true"></i>
-            {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Peran' }}
+            {{ $isEdit ? __('Simpan Perubahan') : __('Simpan Peran') }}
         </button>
 
         <a
             href="{{ $isEdit ? route('admin.roles.show', $role) : route('admin.roles.index') }}"
             class="btn btn-outline-secondary"
         >
-            Batal
+            {{ __('Batal') }}
         </a>
     </div>
 </form>

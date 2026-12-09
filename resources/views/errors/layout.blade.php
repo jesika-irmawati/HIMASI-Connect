@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>@yield('title') — HIMASI Connect</title>
+    @include('partials.theme-init')
     <style>
         :root {
             --himasi-blue: #1d4ed8;
@@ -144,6 +145,46 @@
                 font-size: 22px;
             }
         }
+
+        html[data-bs-theme="dark"] {
+            --himasi-blue-light: #172a4f;
+            --himasi-gray: #aab6c8;
+            --himasi-border: #2b3a52;
+            --himasi-surface: #16203a;
+        }
+
+        html[data-bs-theme="dark"] body {
+            background: linear-gradient(160deg, #0f172a 0%, #16203a 55%, #1b1630 100%);
+            color: #e5e7eb;
+        }
+
+        html[data-bs-theme="dark"] .error-card {
+            background: var(--himasi-surface);
+            border-color: var(--himasi-border);
+            color: #e5e7eb;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+        }
+
+        html[data-bs-theme="dark"] .brand {
+            color: #8fb2ff;
+        }
+
+        html[data-bs-theme="dark"] .error-code {
+            color: #8fb2ff;
+        }
+
+        html[data-bs-theme="dark"] .message {
+            color: #aab6c8;
+        }
+
+        html[data-bs-theme="dark"] .btn-secondary {
+            border-color: var(--himasi-border);
+            color: #cbd5e1;
+        }
+
+        html[data-bs-theme="dark"] .footer {
+            color: #8b98ad;
+        }
     </style>
 </head>
 <body>
@@ -158,10 +199,10 @@
         <p class="message">@yield('message')</p>
 
         <div class="actions">
-            <a class="btn btn-primary" href="{{ url('/') }}">Kembali ke Beranda</a>
+            <a class="btn btn-primary" href="{{ url('/') }}">{{ __('Kembali ke Beranda') }}</a>
         </div>
 
-        <p class="footer">Sistem Informasi HIMASI — Himpunan Mahasiswa Sistem Informasi</p>
+        <p class="footer">{{ __('Sistem Informasi HIMASI — Himpunan Mahasiswa Sistem Informasi') }}</p>
     </main>
 </body>
 </html>

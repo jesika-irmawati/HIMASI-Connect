@@ -8,7 +8,7 @@
 <div class="row g-3">
     <div class="col-md-8">
         <label for="task-title-{{ $fieldId }}" class="form-label fw-semibold">
-            Judul Tugas <span class="text-danger">*</span>
+            {{ __('Judul Tugas') }} <span class="text-danger">*</span>
         </label>
         <input
             type="text"
@@ -17,7 +17,7 @@
             name="title"
             value="{{ old('title', $task?->title) }}"
             maxlength="255"
-            placeholder="Contoh: Menyiapkan materi kegiatan"
+            placeholder="{{ __('Contoh: Menyiapkan materi kegiatan') }}"
             required
         >
         @error('title')
@@ -27,7 +27,7 @@
 
     <div class="col-md-4">
         <label for="task-user-{{ $fieldId }}" class="form-label fw-semibold">
-            Penanggung Jawab <span class="text-danger">*</span>
+            {{ __('Penanggung Jawab') }} <span class="text-danger">*</span>
         </label>
         <select
             class="form-select @error('user_id') is-invalid @enderror"
@@ -35,7 +35,7 @@
             name="user_id"
             required
         >
-            <option value="">Pilih pengguna</option>
+            <option value="">{{ __('Pilih pengguna') }}</option>
             @foreach ($assignees as $assignee)
                 <option
                     value="{{ $assignee->id }}"
@@ -52,7 +52,7 @@
 
     <div class="col-md-4">
         <label for="task-status-{{ $fieldId }}" class="form-label fw-semibold">
-            Status <span class="text-danger">*</span>
+            {{ __('Status') }} <span class="text-danger">*</span>
         </label>
         <select
             class="form-select @error('status') is-invalid @enderror"
@@ -60,7 +60,7 @@
             name="status"
             required
         >
-            @foreach (['todo' => 'Belum dikerjakan', 'in_progress' => 'Sedang dikerjakan', 'done' => 'Selesai', 'cancelled' => 'Dibatalkan'] as $statusValue => $statusLabel)
+            @foreach (['todo' => __('Belum dikerjakan'), 'in_progress' => __('Sedang dikerjakan'), 'done' => __('Selesai'), 'cancelled' => __('Dibatalkan')] as $statusValue => $statusLabel)
                 <option
                     value="{{ $statusValue }}"
                     @selected(old('status', $task?->status ?? 'todo') === $statusValue)
@@ -75,7 +75,7 @@
     </div>
 
     <div class="col-md-4">
-        <label for="task-start-{{ $fieldId }}" class="form-label fw-semibold">Tanggal Mulai</label>
+        <label for="task-start-{{ $fieldId }}" class="form-label fw-semibold">{{ __('Tanggal Mulai') }}</label>
         <input
             type="date"
             class="form-control @error('start_date') is-invalid @enderror"
@@ -89,7 +89,7 @@
     </div>
 
     <div class="col-md-4">
-        <label for="task-due-{{ $fieldId }}" class="form-label fw-semibold">Tanggal Tenggat</label>
+        <label for="task-due-{{ $fieldId }}" class="form-label fw-semibold">{{ __('Tanggal Tenggat') }}</label>
         <input
             type="date"
             class="form-control @error('due_date') is-invalid @enderror"
@@ -103,19 +103,19 @@
     </div>
 
     <div class="col-12">
-        <label for="task-description-{{ $fieldId }}" class="form-label fw-semibold">Deskripsi</label>
+        <label for="task-description-{{ $fieldId }}" class="form-label fw-semibold">{{ __('Deskripsi') }}</label>
         <textarea
             class="form-control @error('description') is-invalid @enderror"
             id="task-description-{{ $fieldId }}"
             name="description"
             rows="3"
             maxlength="5000"
-            placeholder="Jelaskan rincian pekerjaan dan tanggung jawab..."
+            placeholder="{{ __('Jelaskan rincian pekerjaan dan tanggung jawab...') }}"
         >{{ old('description', $task?->description) }}</textarea>
         @error('description')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
-        <div class="form-text">Maksimal 5.000 karakter.</div>
+        <div class="form-text">{{ __('Maksimal 5.000 karakter.') }}</div>
     </div>
 </div>
 
@@ -132,7 +132,7 @@
             data-bs-toggle="collapse"
             data-bs-target="#taskEdit{{ $task->id }}"
         >
-            Batal
+            {{ __('Batal') }}
         </button>
     @endif
 </div>

@@ -4,7 +4,7 @@
 
 @if ($errors->any())
     <div class="alert alert-danger" role="alert">
-        <div class="fw-semibold mb-1">Periksa kembali data dokumentasi.</div>
+        <div class="fw-semibold mb-1">{{ __('Periksa kembali data dokumentasi.') }}</div>
         <ul class="mb-0 ps-3">
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
@@ -26,7 +26,7 @@
 
     <div class="mb-3">
         <label for="title" class="form-label fw-semibold">
-            Judul Dokumentasi <span class="text-danger">*</span>
+            {{ __('Judul Dokumentasi') }} <span class="text-danger">*</span>
         </label>
         <input
             type="text"
@@ -35,20 +35,20 @@
             name="title"
             value="{{ old('title', $document?->title) }}"
             maxlength="255"
-            placeholder="Contoh: LPJ Rapat Koordinasi Pengurus"
+            placeholder="{{ __('Contoh: LPJ Rapat Koordinasi Pengurus') }}"
             required
             autofocus
         >
         @error('title')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
-        <div class="form-text">Maksimal 255 karakter.</div>
+        <div class="form-text">{{ __('Maksimal 255 karakter.') }}</div>
     </div>
 
     <div class="row g-3 mb-3">
         <div class="col-md-6">
             <label for="type" class="form-label fw-semibold">
-                Jenis Dokumentasi <span class="text-danger">*</span>
+                {{ __('Jenis Dokumentasi') }} <span class="text-danger">*</span>
             </label>
             <input
                 type="text"
@@ -58,7 +58,7 @@
                 value="{{ old('type', $document?->type ?? 'Umum') }}"
                 maxlength="50"
                 list="document-types"
-                placeholder="Contoh: LPJ"
+                placeholder="{{ __('Contoh: LPJ') }}"
                 required
             >
             <datalist id="document-types">
@@ -69,19 +69,19 @@
             @error('type')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
-            <div class="form-text">Pilih jenis yang tersedia atau tuliskan jenis lain, maksimal 50 karakter.</div>
+            <div class="form-text">{{ __('Pilih jenis yang tersedia atau tuliskan jenis lain, maksimal 50 karakter.') }}</div>
         </div>
 
         <div class="col-md-6">
             <label for="activity_id" class="form-label fw-semibold">
-                Kegiatan Terkait <span class="text-secondary fw-normal">(opsional)</span>
+                {{ __('Kegiatan Terkait') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
             </label>
             <select
                 class="form-select @error('activity_id') is-invalid @enderror"
                 id="activity_id"
                 name="activity_id"
             >
-                <option value="">Tidak terhubung ke kegiatan</option>
+                <option value="">{{ __('Tidak terhubung ke kegiatan') }}</option>
                 @foreach ($activities as $activityOption)
                     <option
                         value="{{ $activityOption->id }}"
@@ -94,13 +94,13 @@
             @error('activity_id')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
-            <div class="form-text">Dokumentasi dapat dikaitkan dengan salah satu kegiatan.</div>
+            <div class="form-text">{{ __('Dokumentasi dapat dikaitkan dengan salah satu kegiatan.') }}</div>
         </div>
     </div>
 
     <div class="mb-3">
         <label for="description" class="form-label fw-semibold">
-            Deskripsi Dokumentasi <span class="text-secondary fw-normal">(opsional)</span>
+            {{ __('Deskripsi Dokumentasi') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
         </label>
         <textarea
             class="form-control @error('description') is-invalid @enderror"
@@ -108,21 +108,21 @@
             name="description"
             rows="6"
             maxlength="5000"
-            placeholder="Jelaskan isi, tujuan, atau konteks dokumentasi ini..."
+            placeholder="{{ __('Jelaskan isi, tujuan, atau konteks dokumentasi ini...') }}"
         >{{ old('description', $document?->description) }}</textarea>
         @error('description')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
-        <div class="form-text">Maksimal 5.000 karakter.</div>
+        <div class="form-text">{{ __('Maksimal 5.000 karakter.') }}</div>
     </div>
 
     <div class="mb-4">
         <label for="file" class="form-label fw-semibold">
-            File Dokumentasi
+            {{ __('File Dokumentasi') }}
             @if (! $isEdit)
                 <span class="text-danger">*</span>
             @else
-                <span class="text-secondary fw-normal">(opsional)</span>
+                <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
             @endif
         </label>
 
@@ -134,7 +134,7 @@
                     <span class="badge text-bg-light border">{{ $document->fileSizeLabel() }}</span>
                 </div>
                 <div class="small text-secondary mt-1">
-                    File saat ini tetap digunakan jika tidak ada file baru yang dipilih.
+                    {{ __('File saat ini tetap digunakan jika tidak ada file baru yang dipilih.') }}
                 </div>
             </div>
         @endif
@@ -151,21 +151,21 @@
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
         <div class="form-text">
-            Format PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, JPG, JPEG, atau PNG. Maksimal 10 MB.
+            {{ __('Format PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, JPG, JPEG, atau PNG. Maksimal 10 MB.') }}
         </div>
     </div>
 
     <div class="d-flex flex-wrap gap-2">
         <button type="submit" class="btn btn-primary">
             <i class="bi bi-upload me-1" aria-hidden="true"></i>
-            {{ $isEdit ? 'Simpan Perubahan' : 'Unggah Dokumentasi' }}
+            {{ $isEdit ? __('Simpan Perubahan') : __('Unggah Dokumentasi') }}
         </button>
 
         <a
             href="{{ $isEdit ? route('documents.show', $document) : route('documents.index') }}"
             class="btn btn-outline-secondary"
         >
-            Batal
+            {{ __('Batal') }}
         </a>
     </div>
 </form>

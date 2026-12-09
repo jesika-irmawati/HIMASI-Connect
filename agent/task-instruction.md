@@ -4,13 +4,13 @@
 
 Saya telah menyimpan:
 
-- Spesifikasi lengkap proyek → `prd.md`
-- Panduan Design & UI/UX → `design.md`
+- Spesifikasi lengkap proyek → `prd(1).md`
+- Panduan Design & UI/UX → `design(1).md`
 
 ## Instruksi Utama
 
-1. **Selalu baca dan ikuti** kedua file `prd.md` dan `design.md` sebelum mengerjakan apapun.
-2. Ikuti panduan design di `design.md` secara ketat untuk semua hal yang berhubungan dengan UI/UX, warna, layout, dan komponen.
+1. **Selalu baca dan ikuti** kedua file `prd(1).md` dan `design(1).md` sebelum mengerjakan apapun.
+2. Ikuti panduan design di `design(1).md` secara ketat untuk semua hal yang berhubungan dengan UI/UX, warna, layout, dan komponen.
 3. Kerjakan task secara bertahap dan rapi.
 
 ---

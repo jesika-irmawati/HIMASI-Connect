@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Notifikasi — HIMASI Connect')
+@section('title', __('Notifikasi — HIMASI Connect'))
 
 @section('content')
     @php
@@ -15,8 +15,8 @@
 
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Beranda</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Notifikasi</li>
+            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ __('Notifikasi') }}</li>
         </ol>
     </nav>
 
@@ -38,17 +38,17 @@
         <div class="card-body p-4 p-lg-5">
             <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-start">
                 <div>
-                    <span class="badge rounded-pill text-bg-light border mb-3">Notifikasi</span>
-                    <h1 class="h2 fw-bold mb-2">Notifikasi</h1>
+                    <span class="badge rounded-pill text-bg-light border mb-3">{{ __('Notifikasi') }}</span>
+                    <h1 class="h2 fw-bold mb-2">{{ __('Notifikasi') }}</h1>
                     <p class="text-secondary mb-0">
-                        Pantau pemberitahuan kegiatan, pengumuman, voting, dan informasi sistem untuk akun Anda.
+                        {{ __('Pantau pemberitahuan kegiatan, pengumuman, voting, dan informasi sistem untuk akun Anda.') }}
                     </p>
                 </div>
 
                 <div class="text-lg-end">
                     <span class="badge text-bg-light border">
                         <i class="bi bi-bell me-1" aria-hidden="true"></i>
-                        {{ $notifications->total() }} notifikasi
+                        {{ __(':count notifikasi', ['count' => $notifications->total()]) }}
                     </span>
 
                     @if ($canMarkAllRead && $stats[1]['value'] > 0)
@@ -58,7 +58,7 @@
 
                             <button type="submit" class="btn btn-primary">
                                 <i class="bi bi-check2-all me-1" aria-hidden="true"></i>
-                                Tandai Semua Dibaca
+                                {{ __('Tandai Semua Dibaca') }}
                             </button>
                         </form>
                     @endif
@@ -67,7 +67,7 @@
         </div>
     </section>
 
-    <section class="row g-3 mb-4" aria-label="Statistik notifikasi">
+    <section class="row g-3 mb-4" aria-label="{{ __('Statistik notifikasi') }}">
         @foreach ($stats as $stat)
             <div class="col-12 col-sm-6 col-xl-3">
                 <article class="card dashboard-stat-card h-100">
@@ -91,7 +91,7 @@
 
     <section class="card dashboard-card mb-4">
         <div class="card-body">
-            <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filter status baca">
+            <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="{{ __('Filter status baca') }}">
                 @foreach ($statuses as $statusValue => $statusLabel)
                     @php
                         $statusQuery = array_filter([
@@ -120,7 +120,7 @@
                 @endif
 
                 <div class="col-12 col-lg-6">
-                    <label for="search" class="form-label small fw-semibold">Cari notifikasi</label>
+                    <label for="search" class="form-label small fw-semibold">{{ __('Cari notifikasi') }}</label>
                     <div class="input-group">
                         <span class="input-group-text bg-white">
                             <i class="bi bi-search" aria-hidden="true"></i>
@@ -131,15 +131,15 @@
                             id="search"
                             name="search"
                             value="{{ $search }}"
-                            placeholder="Cari judul atau isi notifikasi..."
+                            placeholder="{{ __('Cari judul atau isi notifikasi...') }}"
                         >
                     </div>
                 </div>
 
                 <div class="col-6 col-lg-3">
-                    <label for="type" class="form-label small fw-semibold">Jenis notifikasi</label>
+                    <label for="type" class="form-label small fw-semibold">{{ __('Jenis notifikasi') }}</label>
                     <select class="form-select" id="type" name="type">
-                        <option value="">Semua jenis</option>
+                        <option value="">{{ __('Semua jenis') }}</option>
                         @foreach ($types as $typeValue => $typeMeta)
                             <option value="{{ $typeValue }}" @if ($type === $typeValue) selected @endif>
                                 {{ $typeMeta['label'] }}
@@ -151,12 +151,12 @@
                 <div class="col-6 col-lg-3 d-flex gap-2">
                     <button type="submit" class="btn btn-primary flex-grow-1">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i>
-                        Terapkan
+                        {{ __('Terapkan') }}
                     </button>
 
                     @if ($hasFilter)
                         <a href="{{ route('notifications.index') }}" class="btn btn-outline-secondary">
-                            Reset
+                            {{ __('Reset') }}
                         </a>
                     @endif
                 </div>
@@ -168,20 +168,19 @@
         <div class="col-lg-8">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
-                    <h2 class="h5 mb-1">Daftar Notifikasi</h2>
+                    <h2 class="h5 mb-1">{{ __('Daftar Notifikasi') }}</h2>
                     <p class="small text-secondary mb-0">
                         @if ($hasFilter)
-                            Menampilkan hasil pencarian dan filter yang dipilih.
+                            {{ __('Menampilkan hasil pencarian dan filter yang dipilih.') }}
                         @else
-                            Pemberitahuan terbaru untuk akun Anda.
+                            {{ __('Pemberitahuan terbaru untuk akun Anda.') }}
                         @endif
                     </p>
                 </div>
 
                 @if ($notifications->count() > 0)
                     <span class="badge rounded-pill text-bg-light border">
-                        {{ $notifications->firstItem() }}–{{ $notifications->lastItem() }}
-                        dari {{ $notifications->total() }}
+                        {{ __(':from–:to dari :total', ['from' => $notifications->firstItem(), 'to' => $notifications->lastItem(), 'total' => $notifications->total()]) }}
                     </span>
                 @endif
             </div>
@@ -214,12 +213,12 @@
                                     @if ($isUnread)
                                         <span class="badge text-bg-danger">
                                             <i class="bi bi-dot" aria-hidden="true"></i>
-                                            Belum dibaca
+                                            {{ __('Belum dibaca') }}
                                         </span>
                                     @else
                                         <span class="badge text-bg-light border">
                                             <i class="bi bi-check2 me-1" aria-hidden="true"></i>
-                                            Sudah dibaca
+                                            {{ __('Sudah dibaca') }}
                                         </span>
                                     @endif
                                 </div>
@@ -230,9 +229,9 @@
 
                                 <div class="small text-secondary mb-2">
                                     <i class="bi bi-clock me-1" aria-hidden="true"></i>
-                                    {{ $notification->created_at->locale('id')->translatedFormat('l, d F Y, H:i') }} WIB
+                                    {{ $notification->created_at->locale(app()->getLocale())->translatedFormat('l, d F Y, H:i') }} WIB
                                     <span class="mx-1">·</span>
-                                    {{ $notification->created_at->locale('id')->diffForHumans() }}
+                                    {{ $notification->created_at->locale(app()->getLocale())->diffForHumans() }}
                                 </div>
 
                                 <p class="text-secondary mb-3">{{ $notification->content }}</p>
@@ -244,7 +243,7 @@
                                             class="btn btn-sm btn-outline-primary"
                                         >
                                             <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>
-                                            Buka Pengumuman
+                                            {{ __('Buka Pengumuman') }}
                                         </a>
                                     @endif
 
@@ -255,7 +254,7 @@
 
                                             <button type="submit" class="btn btn-sm btn-outline-success">
                                                 <i class="bi bi-check2 me-1" aria-hidden="true"></i>
-                                                Tandai Dibaca
+                                                {{ __('Tandai Dibaca') }}
                                             </button>
                                         </form>
                                     @endif
@@ -268,14 +267,14 @@
                 <div class="card dashboard-card">
                     <div class="card-body text-center py-5">
                         <i class="bi bi-bell-slash display-5 text-secondary" aria-hidden="true"></i>
-                        <h2 class="h5 mt-3">Belum ada notifikasi</h2>
+                        <h2 class="h5 mt-3">{{ __('Belum ada notifikasi') }}</h2>
                         <p class="text-secondary mb-3">
-                            {{ $hasFilter ? 'Tidak ada notifikasi yang cocok dengan pencarian atau filter.' : 'Belum ada notifikasi untuk ditampilkan.' }}
+                            {{ $hasFilter ? __('Tidak ada notifikasi yang cocok dengan pencarian atau filter.') : __('Belum ada notifikasi untuk ditampilkan.') }}
                         </p>
 
                         @if ($hasFilter)
                             <a href="{{ route('notifications.index') }}" class="btn btn-outline-secondary">
-                                Tampilkan semua notifikasi
+                                {{ __('Tampilkan semua notifikasi') }}
                             </a>
                         @endif
                     </div>
@@ -293,8 +292,8 @@
             <section class="card dashboard-card mb-4">
                 <div class="card-header d-flex justify-content-between align-items-start gap-2">
                     <div>
-                        <h2 class="h5 mb-1">Ringkasan Jenis</h2>
-                        <p class="small text-secondary mb-0">Jumlah notifikasi per kategori.</p>
+                        <h2 class="h5 mb-1">{{ __('Ringkasan Jenis') }}</h2>
+                        <p class="small text-secondary mb-0">{{ __('Jumlah notifikasi per kategori.') }}</p>
                     </div>
                     <span class="badge rounded-pill text-bg-light border">{{ $stats[0]['value'] }}</span>
                 </div>
@@ -327,19 +326,19 @@
 
             <section class="card dashboard-card">
                 <div class="card-header">
-                    <h2 class="h5 mb-1">Aksi Cepat</h2>
-                    <p class="small text-secondary mb-0">Kelola notifikasi Anda dengan cepat.</p>
+                    <h2 class="h5 mb-1">{{ __('Aksi Cepat') }}</h2>
+                    <p class="small text-secondary mb-0">{{ __('Kelola notifikasi Anda dengan cepat.') }}</p>
                 </div>
 
                 <div class="card-body d-grid gap-2">
                     <a href="{{ route('notifications.index', ['status' => 'unread']) }}" class="btn btn-outline-primary">
                         <i class="bi bi-envelope me-1" aria-hidden="true"></i>
-                        Lihat Belum Dibaca
+                        {{ __('Lihat Belum Dibaca') }}
                     </a>
 
                     <a href="{{ route('notifications.index', ['status' => 'read']) }}" class="btn btn-outline-secondary">
                         <i class="bi bi-envelope-open me-1" aria-hidden="true"></i>
-                        Lihat Sudah Dibaca
+                        {{ __('Lihat Sudah Dibaca') }}
                     </a>
 
                     @if ($canMarkAllRead)
@@ -349,7 +348,7 @@
 
                             <button type="submit" class="btn btn-outline-success w-100">
                                 <i class="bi bi-check2-all me-1" aria-hidden="true"></i>
-                                Tandai Semua Dibaca
+                                {{ __('Tandai Semua Dibaca') }}
                             </button>
                         </form>
                     @endif
@@ -357,7 +356,7 @@
                     @if ($hasFilter)
                         <a href="{{ route('notifications.index') }}" class="btn btn-outline-secondary">
                             <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>
-                            Reset Filter
+                            {{ __('Reset Filter') }}
                         </a>
                     @endif
                 </div>
