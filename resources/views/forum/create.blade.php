@@ -3,19 +3,11 @@
 @section('title', __('Buat Topik Diskusi — HIMASI Connect'))
 
 @section('content')
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('forum.index') }}">{{ __('Forum Diskusi') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ __('Buat Topik') }}</li>
-        </ol>
-    </nav>
-
     <section class="card dashboard-hero mb-4">
         <div class="card-body p-4 p-lg-5">
             <span class="badge rounded-pill text-bg-light border mb-3">{{ __('Forum Diskusi') }}</span>
             <h1 class="h2 fw-bold mb-2">{{ __('Buat Topik Diskusi') }}</h1>
-            <p class="text-secondary mb-0">
+            <p class="mb-0" style="color: #163A8A;">
                 {{ __('Bagikan ide, usulan, atau informasi yang relevan untuk dibahas bersama anggota HIMASI.') }}
             </p>
         </div>
@@ -33,21 +25,21 @@
 
                 <div class="card-body">
                     @if ($errors->any())
-                        <div class="alert alert-danger" role="alert">
+                        <x-alert type="danger">
                             <div class="fw-semibold mb-1">{{ __('Periksa kembali data topik.') }}</div>
                             <ul class="mb-0 ps-3">
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
                                 @endforeach
                             </ul>
-                        </div>
+                        </x-alert>
                     @endif
 
                     <form method="POST" action="{{ route('forum.store') }}">
                         @csrf
 
                         <div class="mb-3">
-                            <label for="title" class="form-label fw-semibold">
+                        <label for="title" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                                 {{ __('Judul Topik') }} <span class="text-danger">*</span>
                             </label>
                             <input
@@ -68,7 +60,7 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="category" class="form-label fw-semibold">
+                        <label for="category" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                                 {{ __('Kategori') }} <span class="text-danger">*</span>
                             </label>
                             <input
@@ -96,7 +88,7 @@
                         </div>
 
                         <div class="mb-4">
-                            <label for="description" class="form-label fw-semibold">
+                        <label for="description" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                                 {{ __('Deskripsi Topik') }} <span class="text-danger">*</span>
                             </label>
                             <textarea
@@ -115,10 +107,10 @@
                         </div>
 
                         <div class="d-flex flex-wrap gap-2">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-send me-1" aria-hidden="true"></i>
-                                {{ __('Terbitkan Topik') }}
-                            </button>
+                            <button type="submit" class="btn btn-himasi-pink">
+    <i class="bi bi-send me-1" aria-hidden="true"></i>
+    {{ __('Terbitkan Topik') }}
+</button>
                             <a href="{{ route('forum.index') }}" class="btn btn-outline-secondary">{{ __('Batal') }}</a>
                         </div>
                     </form>

@@ -134,13 +134,13 @@ class DocumentController extends Controller
         $file = $request->file('file');
 
         if (! $file instanceof UploadedFile) {
-            throw new RuntimeException('File dokumentasi tidak ditemukan pada permintaan.');
+            throw new RuntimeException(__('File dokumentasi tidak ditemukan pada permintaan.'));
         }
 
         $path = $file->storeAs(self::FILE_DIRECTORY, $file->hashName(), self::FILE_DISK);
 
         if (! is_string($path)) {
-            throw new RuntimeException('File dokumentasi gagal disimpan.');
+            throw new RuntimeException(__('File dokumentasi gagal disimpan.'));
         }
 
         $data['user_id'] = $request->user()->id;
@@ -156,7 +156,7 @@ class DocumentController extends Controller
 
         return redirect()
             ->route('documents.show', $document)
-            ->with('status', 'Dokumentasi berhasil diunggah.');
+            ->with('status', __('Dokumentasi berhasil diunggah.'));
     }
 
     /**
@@ -212,7 +212,7 @@ class DocumentController extends Controller
             $newPath = $file->storeAs(self::FILE_DIRECTORY, $file->hashName(), self::FILE_DISK);
 
             if (! is_string($newPath)) {
-                throw new RuntimeException('File dokumentasi gagal disimpan.');
+                throw new RuntimeException(__('File dokumentasi gagal disimpan.'));
             }
 
             $data = array_merge($data, $this->fileMetadata($file, $newPath));
@@ -232,7 +232,7 @@ class DocumentController extends Controller
 
         return redirect()
             ->route('documents.show', $document)
-            ->with('status', 'Dokumentasi berhasil diperbarui.');
+            ->with('status', __('Dokumentasi berhasil diperbarui.'));
     }
 
     /**
@@ -249,7 +249,7 @@ class DocumentController extends Controller
 
         return redirect()
             ->route('documents.index')
-            ->with('status', 'Dokumentasi berhasil dihapus.');
+            ->with('status', __('Dokumentasi berhasil dihapus.'));
     }
 
     /**

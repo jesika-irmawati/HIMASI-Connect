@@ -30,12 +30,15 @@ class RoleController extends Controller
     /**
      * Role type labels used by filters and views.
      *
-     * @var array<string, string>
+     * @return array<string, string>
      */
-    private const TYPES = [
-        'system' => 'Sistem',
-        'custom' => 'Kustom',
-    ];
+    private function types(): array
+    {
+        return [
+            'system' => __('Sistem'),
+            'custom' => __('Kustom'),
+        ];
+    }
 
     public function __construct(
         private readonly NotificationService $notifications,
@@ -53,7 +56,7 @@ class RoleController extends Controller
         $search = is_string($searchInput) ? trim($searchInput) : '';
 
         $typeInput = $request->query('type');
-        $type = is_string($typeInput) && array_key_exists($typeInput, self::TYPES)
+        $type = is_string($typeInput) && array_key_exists($typeInput, $this->types())
             ? $typeInput
             : null;
 
@@ -77,7 +80,7 @@ class RoleController extends Controller
             'roles' => $roles,
             'search' => $search,
             'type' => $type,
-            'types' => self::TYPES,
+            'types' => $this->types(),
             'stats' => $this->stats(),
             'permissionGroups' => Permission::grouped(),
             'totalPermissions' => Permission::query()->count(),
@@ -117,7 +120,7 @@ class RoleController extends Controller
 
         return redirect()
             ->route('admin.roles.show', $role)
-            ->with('status', 'Peran berhasil ditambahkan. Atur hak akses agar peran dapat digunakan.');
+            ->with('status', __('Peran berhasil ditambahkan. Atur hak akses agar peran dapat digunakan.'));
     }
 
     /**
@@ -179,7 +182,7 @@ class RoleController extends Controller
 
         return redirect()
             ->route('admin.roles.show', $role)
-            ->with('status', 'Data peran berhasil diperbarui.');
+            ->with('status', __('Data peran berhasil diperbarui.'));
     }
 
     /**
@@ -193,7 +196,7 @@ class RoleController extends Controller
 
         return redirect()
             ->route('admin.roles.index')
-            ->with('status', 'Peran berhasil dihapus.');
+            ->with('status', __('Peran berhasil dihapus.'));
     }
 
     /**
@@ -232,7 +235,7 @@ class RoleController extends Controller
 
         return redirect()
             ->route('admin.roles.show', $role)
-            ->with('status', 'Hak akses peran berhasil diperbarui.');
+            ->with('status', __('Hak akses peran berhasil diperbarui.'));
     }
 
     /**
@@ -244,32 +247,32 @@ class RoleController extends Controller
     {
         return [
             [
-                'label' => 'Total Peran',
+                'label' => __('Total Peran'),
                 'value' => Role::query()->count(),
                 'icon' => 'bi-shield-check',
                 'tone' => 'primary',
-                'hint' => 'Peran terdaftar',
+                'hint' => __('Peran terdaftar'),
             ],
             [
-                'label' => 'Peran Sistem',
+                'label' => __('Peran Sistem'),
                 'value' => Role::query()->where('is_system', true)->count(),
                 'icon' => 'bi-lock',
                 'tone' => 'info',
-                'hint' => 'Dilindungi dari penghapusan',
+                'hint' => __('Dilindungi dari penghapusan'),
             ],
             [
-                'label' => 'Peran Kustom',
+                'label' => __('Peran Kustom'),
                 'value' => Role::query()->where('is_system', false)->count(),
                 'icon' => 'bi-shield',
                 'tone' => 'success',
-                'hint' => 'Dapat dikelola',
+                'hint' => __('Dapat dikelola'),
             ],
             [
-                'label' => 'Peran Digunakan',
+                'label' => __('Peran Digunakan'),
                 'value' => Role::query()->whereHas('users')->count(),
                 'icon' => 'bi-people',
                 'tone' => 'warning',
-                'hint' => 'Memiliki pengguna',
+                'hint' => __('Memiliki pengguna'),
             ],
         ];
     }

@@ -24,7 +24,7 @@ class AccountProtectionService
     private const UPDATABLE_FIELDS = [
         'name',
         'email',
-        'nim',
+        'nim/nip',
         'no_hp',
         'prodi',
         'role_id',
@@ -212,7 +212,7 @@ class AccountProtectionService
 
         if (! Role::query()->whereKey($roleId)->exists()) {
             throw ValidationException::withMessages([
-                'role_id' => 'Peran pengguna yang dipilih tidak ditemukan.',
+                'role_id' => __('Peran pengguna yang dipilih tidak ditemukan.'),
             ]);
         }
     }

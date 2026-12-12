@@ -3,24 +3,43 @@
 @section('title', __('Masuk — HIMASI Connect'))
 
 @section('content')
-    <h2 class="h3 fw-bold mb-2">{{ __('Masuk ke akun Anda') }}</h2>
-    <p class="text-secondary mb-4">
-        {{ __('Gunakan email atau NIM beserta kata sandi yang telah terdaftar.') }}
+    <h2 class="auth-login-title">{{ __('Masuk ke akun Anda') }}</h2>
+
+    <p class="auth-login-description">
+        {{ __('Silakan masuk untuk melanjutkan') }}
     </p>
 
     @if (session('status'))
-        <x-alert type="success" role="alert">{{ session('status') }}</x-alert>
-    @endif
+    <div class="auth-toast auth-toast-success" role="status" data-auth-toast>
+        <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+        {{ session('status') }}
+    </div>
+@endif
 
-    @if (session('error'))
-        <x-alert type="danger" role="alert">{{ session('error') }}</x-alert>
-    @endif
+@if (session('error'))
+    <div class="auth-toast auth-toast-danger" role="alert" data-auth-toast>
+        <i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>
+        {{ session('error') }}
+    </div>
+@endif
+@if ($errors->any())
+    <div class="auth-toast auth-toast-danger" role="alert" data-auth-toast>
+        <i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>
+        <div>
+            @foreach ($errors->all() as $message)
+                <div>{{ $message }}</div>
+            @endforeach
+        </div>
+    </div>
+@endif
 
     <form method="POST" action="{{ route('auth.login.store') }}">
         @csrf
 
-        <div class="mb-3">
-            <label for="login" class="form-label">{{ __('Email atau NIM') }}</label>
+        <div class="auth-form-group">
+            <label for="login" class="form-label">
+                {{ __('Masukkan email atau NIM/NIP:') }}
+            </label>
             <input
                 id="login"
                 name="login"
@@ -32,13 +51,13 @@
                 required
             >
 
-            @error('login')
-                <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
+           
         </div>
 
-        <div class="mb-3">
-            <label for="password" class="form-label">{{ __('Kata sandi') }}</label>
+        <div class="auth-form-group">
+            <label for="password" class="form-label">
+                {{ __('Masukkan kata sandi:') }}
+            </label>
             <input
                 id="password"
                 name="password"
@@ -48,12 +67,10 @@
                 required
             >
 
-            @error('password')
-                <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
+            
         </div>
 
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div class="auth-login-options">
             <div class="form-check">
                 <input
                     id="remember"
@@ -63,24 +80,36 @@
                     value="1"
                     @checked(old('remember'))
                 >
-                <label class="form-check-label" for="remember">{{ __('Ingat saya') }}</label>
+                <label class="form-check-label" for="remember">
+                    {{ __('Ingat saya') }}
+                </label>
             </div>
 
-            <a href="{{ route('auth.password.request') }}" class="small text-decoration-none">
+            <a href="{{ route('auth.password.request') }}">
                 {{ __('Lupa kata sandi?') }}
             </a>
         </div>
 
-        <button type="submit" class="btn btn-primary w-100">
-            {{ __('Masuk') }}
-        </button>
+        <div class="auth-submit-wrap">
+            <button type="submit" class="btn btn-primary auth-submit-button">
+                {{ __('Masuk') }}
+            </button>
+        </div>
     </form>
 
-    <p class="small text-secondary text-center mt-4 mb-0">
-        {{ __('Belum memiliki akun? Pendaftaran akun dikelola oleh Super User.') }}
-    </p>
 @endsection
 
 @section('google')
-    {{-- Slot tombol Google Login akan diisi pada Task 6.18. --}}
+    <div class="auth-google-section">
+        <div class="auth-divider">
+            <span>{{ __('atau') }}</span>
+        </div>
+
+        <a href="{{ route('auth.google.redirect') }}" class="d-block text-decoration-none">
+            <div class="auth-google-placeholder">
+                <i class="bi bi-google" aria-hidden="true"></i>
+                <span class="fw-semibold">{{ __('auth.google_button') }}</span>
+            </div>
+        </a>
+    </div>
 @endsection

@@ -122,7 +122,7 @@ class DiscussionController extends Controller
 
         return redirect()
             ->route('forum.show', $discussion)
-            ->with('status', 'Topik diskusi berhasil dibuat.');
+            ->with('status', __('Topik diskusi berhasil dibuat.'));
     }
 
     /**
@@ -155,7 +155,7 @@ class DiscussionController extends Controller
 
         return redirect()
             ->route('forum.show', $discussion)
-            ->with('status', 'Topik diskusi berhasil ditutup.');
+            ->with('status', __('Topik diskusi berhasil ditutup.'));
     }
 
     /**

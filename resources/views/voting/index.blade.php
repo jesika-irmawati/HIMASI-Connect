@@ -18,12 +18,7 @@
         $hasFilter = $search !== '' || $status !== null || $participation !== null;
     @endphp
 
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ __('Voting') }}</li>
-        </ol>
-    </nav>
+
 
     @if (session('status'))
         <div class="alert alert-success" role="status">
@@ -38,32 +33,24 @@
                 <div>
                     <span class="badge rounded-pill text-bg-light border mb-3">{{ __('Voting') }}</span>
                     <h1 class="h2 fw-bold mb-2">{{ __('Voting HIMASI') }}</h1>
-                    <p class="text-secondary mb-0">
+                    <p class="mb-0" style="color: #163A8A;">
                         {{ __('Pantau voting yang sedang berlangsung dan telusuri riwayat keputusan organisasi HIMASI.') }}
                     </p>
                 </div>
-
-                <div class="text-lg-end">
-                    <span class="badge {{ $canVote ? 'text-bg-success' : 'text-bg-secondary' }}">
-                        <i class="bi {{ $canVote ? 'bi-check2-circle' : 'bi-eye' }} me-1" aria-hidden="true"></i>
-                        {{ $canVote ? __('Hak suara aktif') : __('Akses pemantauan') }}
-                    </span>
-                    <p class="small text-secondary mb-0 mt-2">
-                        {{ $canVote ? __('Anda dapat memberikan suara pada voting yang berlangsung.') : __('Anda dapat melihat informasi voting tanpa memberikan suara.') }}
-                    </p>
-
-                    @if ($canCreateVoting)
+                @if ($canCreateVoting)
+                    <div class="text-lg-end">
                         <a href="{{ route('voting.create') }}" class="btn btn-primary mt-3">
                             <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
                             {{ __('Buat Voting') }}
                         </a>
-                    @endif
-                </div>
+                    </div>
+                @endif
+
             </div>
         </div>
     </section>
 
-    <ul class="nav nav-pills gap-2 mb-3">
+    <ul class="nav nav-pills voting-tabs gap-2 mb-3">
         @foreach ($tabLinks as $tabKey => $tabLink)
             <li class="nav-item">
                 <a
@@ -90,7 +77,9 @@
                 <input type="hidden" name="tab" value="{{ $tab }}">
 
                 <div class="col-12 col-lg-5">
-                    <label for="search" class="form-label small fw-semibold">{{ __('Cari voting') }}</label>
+                <label for="search" class="form-label fw-bold" style="color: var(--himasi-blue-dark); font-size: 16px;">
+                        {{ __('Cari voting') }}
+                    </label>
                     <div class="input-group">
                         <span class="input-group-text bg-white">
                             <i class="bi bi-search" aria-hidden="true"></i>
@@ -108,7 +97,9 @@
 
                 @if ($tab === 'active')
                     <div class="col-6 col-lg-2">
-                        <label for="status" class="form-label small fw-semibold">{{ __('Status') }}</label>
+                    <label for="status" class="form-label fw-bold" style="color: var(--himasi-blue-dark); font-size: 16px;">
+                            {{ __('Status') }}
+                        </label>
                         <select class="form-select" id="status" name="status">
                             <option value="">{{ __('Semua') }}</option>
                             <option value="open" @if ($status === 'open') selected @endif>{{ __('Berlangsung') }}</option>
@@ -119,7 +110,9 @@
 
                 @if ($canVote)
                     <div class="col-6 col-lg-2">
-                        <label for="participation" class="form-label small fw-semibold">{{ __('Partisipasi') }}</label>
+                    <label for="participation" class="form-label fw-bold" style="color: var(--himasi-blue-dark); font-size: 16px;">
+                            {{ __('Partisipasi') }}
+                        </label>
                         <select class="form-select" id="participation" name="participation">
                             <option value="">{{ __('Semua') }}</option>
                             <option value="voted" @if ($participation === 'voted') selected @endif>{{ __('Sudah memilih') }}</option>
@@ -129,17 +122,22 @@
                 @endif
 
                 <div class="col-12 col-lg d-flex gap-2">
-                    <button type="submit" class="btn btn-primary flex-grow-1">
-                        <i class="bi bi-funnel me-1" aria-hidden="true"></i>
-                        {{ __('Terapkan') }}
-                    </button>
+    @if ($tab === 'active')
+        <button type="submit" class="btn btn-primary voting-apply-button">
+            <i class="bi bi-funnel me-1" aria-hidden="true"></i>
+            {{ __('Terapkan') }}
+        </button>
+    @endif
 
-                    @if ($hasFilter)
-                        <a href="{{ route('voting.index', ['tab' => $tab]) }}" class="btn btn-outline-secondary">
-                            {{ __('Reset') }}
-                        </a>
-                    @endif
-                </div>
+    @if ($hasFilter)
+        <a
+            href="{{ route('voting.index', ['tab' => $tab]) }}"
+            class="btn btn-outline-secondary voting-filter-reset"
+        >
+            {{ __('Reset') }}
+        </a>
+    @endif
+</div>
             </form>
         </div>
     </section>
@@ -162,8 +160,8 @@
                     </div>
 
                     @if ($hasFilter)
-                        <span class="badge rounded-pill text-bg-primary">{{ __('Filter aktif') }}</span>
-                    @endif
+    <span class="badge rounded-pill text-bg-success">{{ __('Filter aktif') }}</span>
+@endif
                 </div>
 
                 <div class="list-group list-group-flush">
@@ -225,15 +223,7 @@
                                     <i class="bi bi-list-check me-1" aria-hidden="true"></i>
                                     {{ __(':count pilihan jawaban', ['count' => $voting->options_count]) }}
                                 </span>
-                                @if ($voting->discussion && auth()->user()?->hasPermission('forum.view'))
-                                    <a
-                                        href="{{ route('forum.show', $voting->discussion) }}"
-                                        class="text-decoration-none"
-                                    >
-                                        <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>
-                                        {{ __('Lihat diskusi') }}
-                                    </a>
-                                @endif
+
                             </div>
 
                             @if ($voting->isUpcoming())
@@ -252,13 +242,25 @@
                                     {{ __('Selesai pada :date WIB.', ['date' => $voting->ends_at->locale(app()->getLocale())->translatedFormat('d M Y, H:i')]) }}
                                 </p>
                             @endif
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+    <a
+        href="{{ route('voting.show', $voting) }}"
+        class="btn btn-sm fw-bold voting-detail-button"
+    >
+        <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>
+        {{ $voting->isOpen() && $canVote && ! $hasVoted ? __('Beri Suara') : __('Lihat Detail') }}
+    </a>
 
-                            <div class="mt-3">
-                                <a href="{{ route('voting.show', $voting) }}" class="btn btn-sm btn-outline-primary">
-                                    <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>
-                                    {{ $voting->isOpen() && $canVote && ! $hasVoted ? __('Beri Suara') : __('Lihat Detail') }}
-                                </a>
-                            </div>
+    @if ($voting->discussion && auth()->user()?->hasPermission('forum.view'))
+    <a
+    href="{{ route('forum.show', $voting->discussion) }}?return_to=voting"
+    class="btn btn-sm fw-bold voting-discussion-button"
+>
+    <i class="bi bi-chat-dots me-1" aria-hidden="true"></i>
+    {{ __('Lihat Diskusi') }}
+</a>
+                 @endif
+                    </div>     
                         </article>
                     @empty
                         <div class="list-group-item text-center py-5">

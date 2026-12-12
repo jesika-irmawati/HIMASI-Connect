@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('nim', 20)->nullable()->unique();
+            $table->string('nim/nip', 20)->nullable()->unique();
             $table->string('no_hp', 20)->nullable();
             $table->string('prodi')->nullable();
             $table->string('foto')->nullable();
@@ -33,12 +33,12 @@ return new class extends Migration
                 $table->dropForeign(['role_id']);
             }
 
-            $table->dropUnique(['nim']);
+            $table->dropUnique(['nim/nip']);
         });
 
         Schema::table('users', function (Blueprint $table) {
             $table->dropColumn([
-                'nim',
+                'nim/nip',
                 'no_hp',
                 'prodi',
                 'foto',

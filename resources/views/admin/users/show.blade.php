@@ -10,14 +10,6 @@
             : collect();
     @endphp
 
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('admin.users.index') }}">{{ __('Manajemen Pengguna dan Hak Akses') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ $managedUser->name }}</li>
-        </ol>
-    </nav>
-
     @if (session('status'))
         <div class="alert alert-success" role="status">
             <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
@@ -66,58 +58,21 @@
                             <i class="bi bi-envelope me-1" aria-hidden="true"></i>
                             {{ $managedUser->email }}
 
-                            @if ($managedUser->nim)
-                                <span class="mx-1">·</span>
-                                <i class="bi bi-person-vcard me-1" aria-hidden="true"></i>
-                                NIM {{ $managedUser->nim }}
+                            @if ($managedUser->{'nim/nip'})
+                            <span class="mx-1">·</span>
+                            <i class="bi bi-person-vcard me-1" aria-hidden="true"></i>
+                             NIM / NIP {{ $managedUser->{'nim/nip'} }}
                             @endif
                         </p>
                     </div>
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">
+                <a href="{{ route('admin.users.index') }}" class="btn btn-himasi-pink">
                         <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
                         {{ __('Kembali') }}
                     </a>
 
-                    @can('update', $managedUser)
-                        <a href="{{ route('admin.users.edit', $managedUser) }}" class="btn btn-primary">
-                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
-                            {{ __('Edit') }}
-                        </a>
-                    @endcan
-
-                    @can('toggleActive', $managedUser)
-                        <x-confirm-modal
-                            id="toggle-user-{{ $managedUser->id }}"
-                            action="{{ route('admin.users.toggle-active', $managedUser) }}"
-                            method="PATCH"
-                            title="{{ __('Ubah status akun') }}"
-                            message="{{ $managedUser->is_active ? __('Nonaktifkan akun ini? Pengguna tidak akan dapat masuk sampai akun diaktifkan kembali.') : __('Aktifkan akun ini kembali?') }}"
-                            confirm-label="{{ $managedUser->is_active ? __('Nonaktifkan') : __('Aktifkan') }}"
-                            confirm-icon="{{ $managedUser->is_active ? 'bi-person-dash' : 'bi-person-check' }}"
-                            confirm-variant="{{ $managedUser->is_active ? 'danger' : 'success' }}"
-                            trigger-label="{{ $managedUser->is_active ? __('Nonaktifkan Akun') : __('Aktifkan Akun') }}"
-                            trigger-icon="{{ $managedUser->is_active ? 'bi-person-dash' : 'bi-person-check' }}"
-                            trigger-class="btn {{ $managedUser->is_active ? 'btn-outline-danger' : 'btn-outline-success' }}"
-                        />
-                    @endcan
-
-                    @can('resetPassword', $managedUser)
-                        <x-confirm-modal
-                            id="reset-password-user-{{ $managedUser->id }}"
-                            action="{{ route('admin.users.reset-password', $managedUser) }}"
-                            title="{{ __('Kirim tautan reset password') }}"
-                            message="{{ __('Kirim tautan reset password ke :email?', ['email' => $managedUser->email]) }}"
-                            confirm-label="{{ __('Kirim') }}"
-                            confirm-icon="bi-key"
-                            confirm-variant="secondary"
-                            trigger-label="{{ __('Kirim Reset Password') }}"
-                            trigger-icon="bi-key"
-                            trigger-class="btn btn-outline-secondary"
-                        />
-                    @endcan
                 </div>
             </div>
         </div>
@@ -144,8 +99,9 @@
                         </div>
 
                         <div class="col-sm-6">
-                            <div class="small text-secondary mb-1">NIM</div>
-                            <div class="fw-semibold">{{ $managedUser->nim ?: __('Belum diisi') }}</div>
+                        <div class="small text-secondary mb-1">{{ __('NIM / NIP') }}</div>
+                         <div class="fw-semibold">{{ $managedUser->{'nim/nip'} ?: __('Belum diisi') }}</div>
+
                         </div>
 
                         <div class="col-sm-6">
@@ -160,9 +116,10 @@
 
                         <div class="col-sm-6">
                             <div class="small text-secondary mb-1">{{ __('Jabatan') }}</div>
-                            <div class="fw-semibold">{{ $managedUser->position ?: __('Tanpa jabatan') }}</div>
-                        </div>
-
+                            <div class="fw-semibold">
+    {{ $role?->name === 'Pembina' ? 'Pembina Organisasi Mahasiswa' : ($managedUser->position ?: __('Tanpa jabatan')) }}
+</div>
+</div>
                         <div class="col-sm-6">
                             <div class="small text-secondary mb-1">{{ __('Terakhir Masuk') }}</div>
                             <div class="fw-semibold">
@@ -224,7 +181,7 @@
                                             <li class="d-flex gap-2 mb-2">
                                                 <i class="bi bi-check2-circle text-success mt-1" aria-hidden="true"></i>
                                                 <span>
-                                                    <span class="fw-semibold">{{ $permission->label ?: $permission->name }}</span>
+                                                    <span class="fw-semibold">{{ $permission->displayLabel() }}</span>
                                                     <span class="text-secondary d-block">{{ $permission->name }}</span>
                                                 </span>
                                             </li>
@@ -270,7 +227,9 @@
                         <dd class="col-6 mb-2 text-end">{{ $role?->name ?? __('Tanpa Peran') }}</dd>
 
                         <dt class="col-6 text-secondary fw-normal">{{ __('Jabatan') }}</dt>
-                        <dd class="col-6 mb-2 text-end">{{ $managedUser->position ?: __('Tanpa jabatan') }}</dd>
+                        <dd class="col-6 mb-2 text-end">
+    {{ $role?->name === 'Pembina' ? 'Pembina Organisasi Mahasiswa' : ($managedUser->position ?: __('Tanpa jabatan')) }}
+</dd>
 
                         <dt class="col-6 text-secondary fw-normal">{{ __('Status') }}</dt>
                         <dd class="col-6 mb-0 text-end">{{ $managedUser->is_active ? __('Aktif') : __('Nonaktif') }}</dd>

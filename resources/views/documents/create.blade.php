@@ -3,19 +3,13 @@
 @section('title', __('Unggah Dokumentasi — HIMASI Connect'))
 
 @section('content')
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('documents.index') }}">{{ __('Manajemen Dokumentasi') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ __('Unggah Dokumentasi') }}</li>
-        </ol>
-    </nav>
+    
 
     <section class="card dashboard-hero mb-4">
         <div class="card-body p-4 p-lg-5">
             <span class="badge rounded-pill text-bg-light border mb-3">{{ __('Dokumentasi') }}</span>
             <h1 class="h2 fw-bold mb-2">{{ __('Unggah Dokumentasi Baru') }}</h1>
-            <p class="text-secondary mb-0">
+            <p class="mb-0" style="color: #163A8A;">
                 {{ __('Simpan dokumentasi hasil pembahasan, keputusan, dan kegiatan organisasi dalam satu tempat yang aman.') }}
             </p>
         </div>

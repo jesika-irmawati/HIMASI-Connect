@@ -26,7 +26,7 @@
     @endif
 
     <div class="mb-3">
-        <label for="title" class="form-label fw-semibold">
+    <label for="title" class="form-label fw-bold" style="color: #163A8A; font-size: 16px;">
             {{ __('Judul Pengumuman') }} <span class="text-danger">*</span>
         </label>
         <input
@@ -48,7 +48,7 @@
 
     <div class="row g-3 mb-3">
         <div class="col-md-6">
-            <label for="category" class="form-label fw-semibold">
+        <label for="category" class="form-label fw-bold" style="color: #163A8A; font-size: 16px;">
                 {{ __('Kategori') }} <span class="text-danger">*</span>
             </label>
             <select
@@ -72,7 +72,7 @@
         </div>
 
         <div class="col-md-6">
-            <label for="activity_id" class="form-label fw-semibold">
+        <label for="activity_id" class="form-label fw-bold" style="color: #163A8A; font-size: 16px;">
                 {{ __('Kegiatan Terkait') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
             </label>
             <select
@@ -98,7 +98,7 @@
     </div>
 
     <div class="mb-3">
-        <label for="content" class="form-label fw-semibold">
+    <label for="content" class="form-label fw-bold" style="color: #163A8A; font-size: 16px;">
             {{ __('Isi Pengumuman') }} <span class="text-danger">*</span>
         </label>
         <textarea
@@ -132,7 +132,7 @@
     </div>
 
     <div class="mb-4">
-        <label for="image" class="form-label fw-semibold">
+    <label for="image" class="form-label fw-bold" style="color: #163A8A; font-size: 16px;">
             {{ __('Gambar Pengumuman') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
         </label>
 
@@ -175,13 +175,13 @@
     </div>
 
     <div class="d-flex flex-wrap gap-2">
-        <button type="submit" class="btn btn-primary">
-            <i class="bi bi-save me-1" aria-hidden="true"></i>
-            {{ $isEdit ? __('Simpan Perubahan') : __('Simpan sebagai Draf') }}
-        </button>
+    <button type="submit" class="btn btn-himasi-pink forum-create-button fw-bold text-white">
+    <i class="bi bi-save me-1" aria-hidden="true"></i>
+    {{ $isEdit ? __('Simpan Perubahan') : __('Simpan sebagai Draf') }}
+</button>
 
         <a
-            href="{{ $isEdit ? route('announcements.show', $announcement) : route('announcements.index') }}"
+            href="{{ route('announcements.index') }}"
             class="btn btn-outline-secondary"
         >
             {{ __('Batal') }}

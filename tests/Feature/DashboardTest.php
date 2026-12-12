@@ -9,6 +9,7 @@ use App\Models\Message;
 use App\Models\Notification;
 use App\Models\Task;
 use App\Models\User;
+use App\Models\Voting;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +29,7 @@ class DashboardTest extends TestCase
         'document.view',
         'notification.view',
         'profile.view',
+        'activity.task.view',
     ];
 
     protected function setUp(): void
@@ -81,7 +83,7 @@ class DashboardTest extends TestCase
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Selamat datang, Anggota Uji')
+            ->assertSee('Selamat Datang di HIMASI Connect')
             ->assertSee('Anggota HIMASI')
             ->assertSee('Kalender Kegiatan')
             ->assertSee('Desember 2026')
@@ -379,6 +381,219 @@ class DashboardTest extends TestCase
             ->assertSee('Belum ada pengumuman yang diterbitkan.')
             ->assertSee('Belum ada aktivitas diskusi.')
             ->assertSee('Belum ada tugas aktif.');
+    }
+
+    public function test_dashboard_hides_activity_data_and_calendar_without_activity_view_permission(): void
+    {
+        $user = $this->makeUserWithExactPermissions('Tanpa Akses Kegiatan', ['profile.view']);
+
+        Activity::factory()->create([
+            'title' => 'Kegiatan Rahasia Uji',
+            'starts_at' => now()->addDay(),
+            'status' => 'upcoming',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Kegiatan Rahasia Uji')
+            ->assertDontSee('Jadwal Kegiatan Mendatang')
+            ->assertDontSee('Kalender Kegiatan');
+    }
+
+    public function test_dashboard_hides_announcement_data_without_announcement_view_permission(): void
+    {
+        $user = $this->makeUserWithExactPermissions('Tanpa Akses Pengumuman', ['profile.view']);
+
+        Announcement::factory()->published()->create(['title' => 'Pengumuman Rahasia Uji']);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Pengumuman Rahasia Uji')
+            ->assertDontSee('Pengumuman Terbaru');
+    }
+
+    public function test_dashboard_hides_discussion_data_without_forum_view_permission(): void
+    {
+        $user = $this->makeUserWithExactPermissions('Tanpa Akses Forum', ['profile.view']);
+
+        Discussion::factory()->create(['title' => 'Diskusi Rahasia Uji']);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Diskusi Rahasia Uji')
+            ->assertDontSee('Aktivitas HIMASI');
+    }
+
+    public function test_dashboard_hides_task_data_without_task_view_permission(): void
+    {
+        $user = $this->makeUserWithExactPermissions(
+            'Pengurus',
+            ['profile.view', 'voting.vote']
+        );
+
+        Task::factory()->create([
+            'activity_id' => Activity::factory()->create()->id,
+            'user_id' => $user->id,
+            'title' => 'Tugas Rahasia Uji',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Tugas Rahasia Uji')
+            ->assertDontSee('Tugas aktif yang ditugaskan kepada Anda.');
+    }
+
+    public function test_dashboard_shows_task_data_with_task_view_permission(): void
+    {
+        $user = $this->makeUserWithExactPermissions(
+            'Pengurus',
+            ['profile.view', 'activity.task.view']
+        );
+
+        Task::factory()->create([
+            'activity_id' => Activity::factory()->create()->id,
+            'user_id' => $user->id,
+            'title' => 'Tugas Terlihat Uji',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Tugas Terlihat Uji');
+    }
+
+    public function test_voting_participation_panel_follows_vote_permission(): void
+    {
+        Voting::factory()->create();
+
+        $role = $this->createRoleWithPermissions('Pengurus', ['profile.view', 'voting.view'], true);
+        $withoutVote = User::factory()->forRole($role)->create();
+
+        $this->actingAs($withoutVote)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Partisipasi voting aktif');
+
+        $role = $this->createRoleWithPermissions(
+            'Pengurus',
+            ['profile.view', 'voting.view', 'voting.vote'],
+            true
+        );
+        $withVote = User::factory()->forRole($role)->create();
+
+        $this->actingAs($withVote)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Partisipasi voting aktif');
+    }
+
+    public function test_dashboard_hero_subtitle_matches_the_signed_in_user(): void
+    {
+        $user = $this->makeUserWithRole('Anggota', ['name' => 'Anggota Subjudul']);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Selamat datang, Anggota Subjudul')
+            ->assertDontSee('Selamat datang di halaman Super User');
+    }
+
+    public function test_dashboard_calendar_uses_the_active_locale_in_english(): void
+    {
+        $user = $this->makeUserWithRole('Anggota');
+
+        $this->withSession(['locale' => 'en'])
+            ->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('December 2026')
+            ->assertSee('Mon')
+            ->assertDontSee('Desember 2026');
+    }
+
+    public function test_activity_panel_stays_directly_below_announcements_for_every_role(): void
+    {
+        Announcement::factory()->published()->create(['title' => 'Pengumuman Urutan Uji']);
+        Discussion::factory()->create(['title' => 'Diskusi Urutan Uji']);
+
+        foreach (['Super User', 'Pembina', 'Pengurus', 'Anggota'] as $roleName) {
+            $user = $this->makeUserWithRole($roleName);
+
+            $content = (string) $this->actingAs($user)
+                ->get(route('dashboard'))
+                ->assertOk()
+                ->getContent();
+
+            $announcement = strpos($content, 'Pengumuman Urutan Uji');
+            $discussion = strpos($content, 'Diskusi Urutan Uji');
+
+            $this->assertNotFalse($announcement, "Pengumuman tidak tampil untuk {$roleName}.");
+            $this->assertNotFalse($discussion, "Diskusi tidak tampil untuk {$roleName}.");
+            $this->assertLessThan($discussion, $announcement, "Urutan panel salah untuk {$roleName}.");
+        }
+    }
+
+    public function test_activity_panel_remains_in_order_when_announcements_are_hidden(): void
+    {
+        $user = $this->makeUserWithExactPermissions('Tanpa Pengumuman', ['activity.view', 'forum.view']);
+
+        Activity::factory()->create([
+            'title' => 'Kegiatan Urutan Uji',
+            'starts_at' => now()->addDay(),
+            'status' => 'upcoming',
+        ]);
+        Discussion::factory()->create(['title' => 'Diskusi Tetap Urutan']);
+
+        $content = (string) $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Pengumuman Terbaru')
+            ->assertSee('Diskusi Tetap Urutan')
+            ->getContent();
+
+        $activityPanel = strpos($content, 'Aktivitas HIMASI');
+        $calendar = strpos($content, 'Kalender Kegiatan');
+        $intro = strpos($content, 'himasi-intro-card');
+
+        $this->assertNotFalse($activityPanel);
+        $this->assertNotFalse($calendar);
+        $this->assertNotFalse($intro);
+        $this->assertLessThan($intro, $activityPanel);
+        $this->assertLessThan($calendar, $activityPanel);
+    }
+
+    public function test_activity_panel_is_hidden_without_forum_permission_without_breaking_other_panels(): void
+    {
+        $user = $this->makeUserWithExactPermissions('Tanpa Forum', ['activity.view', 'announcement.view']);
+
+        Announcement::factory()->published()->create(['title' => 'Pengumuman Tanpa Forum Uji']);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Pengumuman Tanpa Forum Uji')
+            ->assertDontSee('Aktivitas HIMASI')
+            ->assertSee('Kalender Kegiatan');
+    }
+
+    /**
+     * Create a user assigned to a role with exactly the given permissions.
+     *
+     * @param  array<int, string>  $permissionNames
+     * @param  array<string, mixed>  $attributes
+     */
+    private function makeUserWithExactPermissions(
+        string $roleName,
+        array $permissionNames,
+        array $attributes = []
+    ): User {
+        $role = $this->createRoleWithPermissions($roleName, $permissionNames, true);
+
+        return User::factory()->forRole($role)->create($attributes);
     }
 
     /**

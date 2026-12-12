@@ -52,15 +52,15 @@ class StoreDiscussionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'title.required' => 'Judul topik wajib diisi.',
-            'title.string' => 'Judul topik harus berupa teks.',
-            'title.max' => 'Judul topik tidak boleh lebih dari :max karakter.',
-            'category.required' => 'Kategori topik wajib diisi.',
-            'category.string' => 'Kategori topik harus berupa teks.',
-            'category.max' => 'Kategori topik tidak boleh lebih dari :max karakter.',
-            'description.required' => 'Deskripsi topik wajib diisi.',
-            'description.string' => 'Deskripsi topik harus berupa teks.',
-            'description.max' => 'Deskripsi topik tidak boleh lebih dari :max karakter.',
+            'title.required' => __('Judul topik wajib diisi.'),
+            'title.string' => __('Judul topik harus berupa teks.'),
+            'title.max' => __('Judul topik tidak boleh lebih dari :max karakter.'),
+            'category.required' => __('Kategori topik wajib diisi.'),
+            'category.string' => __('Kategori topik harus berupa teks.'),
+            'category.max' => __('Kategori topik tidak boleh lebih dari :max karakter.'),
+            'description.required' => __('Deskripsi topik wajib diisi.'),
+            'description.string' => __('Deskripsi topik harus berupa teks.'),
+            'description.max' => __('Deskripsi topik tidak boleh lebih dari :max karakter.'),
         ];
     }
 }

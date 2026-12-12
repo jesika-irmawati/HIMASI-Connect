@@ -68,59 +68,57 @@
             name="description"
             rows="4"
             maxlength="255"
-            placeholder="Jelaskan tujuan atau cakupan peran ini..."
+            placeholder="{{ __('Jelaskan tujuan atau cakupan peran ini...') }}"
             @if ($isSystem) autofocus @endif
         >{{ old('description', $role?->description) }}</textarea>
         @error('description')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
-        <div class="form-text">Maksimal 255 karakter. Deskripsi membantu Super User memahami fungsi peran.</div>
+        <div class="form-text">{{ __('Maksimal 255 karakter. Deskripsi membantu Super User memahami fungsi peran.') }}</div>
     </div>
 
     @if ($isSuperUserRole)
         <div class="alert alert-warning" role="alert">
             <div class="fw-semibold">
                 <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>
-                Peran Super User dikunci
+                {{ __('Peran Super User dikunci') }}
             </div>
             <div class="small mt-1">
-                Nama dan pemetaan hak akses Super User tidak dapat diubah agar akses administrasi tidak hilang.
-                Deskripsi masih dapat diperbarui.
+                {{ __('Nama dan pemetaan hak akses Super User tidak dapat diubah agar akses administrasi tidak hilang. Deskripsi masih dapat diperbarui.') }}
             </div>
         </div>
     @elseif ($isSystem)
         <div class="alert alert-light border">
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <i class="bi bi-lock text-primary" aria-hidden="true"></i>
-                <span class="fw-semibold">Peran sistem dilindungi.</span>
+                <span class="fw-semibold">{{ __('Peran sistem dilindungi.') }}</span>
             </div>
             <div class="small text-secondary mt-1">
-                Nama peran sistem tidak dapat diubah dan peran tidak dapat dihapus. Hak akses peran sistem selain
-                Super User masih dapat disesuaikan.
+                {{ __('Nama peran sistem tidak dapat diubah dan peran tidak dapat dihapus. Hak akses peran sistem selain Super User masih dapat disesuaikan.') }}
             </div>
         </div>
     @else
         <div class="alert alert-light border">
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <i class="bi bi-info-circle text-primary" aria-hidden="true"></i>
-                <span class="fw-semibold">{{ $isEdit ? 'Peran kustom dapat dikelola.' : 'Peran baru dibuat sebagai peran kustom.' }}</span>
+                <span class="fw-semibold">{{ $isEdit ? __('Peran kustom dapat dikelola.') : __('Peran baru dibuat sebagai peran kustom.') }}</span>
             </div>
             <div class="small text-secondary mt-1">
                 {{ $isEdit
-                    ? 'Nama dan deskripsi dapat diubah selama peran belum dilindungi sistem.'
-                    : 'Hak akses diatur setelah peran disimpan melalui halaman pemetaan hak akses.' }}
+                    ? __('Nama dan deskripsi dapat diubah selama peran belum dilindungi sistem.')
+                    : __('Hak akses diatur setelah peran disimpan melalui halaman pemetaan hak akses.') }}
             </div>
         </div>
     @endif
 
     <div class="d-flex flex-wrap gap-2">
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="btn btn-himasi-pink text-white fw-bold">
             <i class="bi bi-save me-1" aria-hidden="true"></i>
             {{ $isEdit ? __('Simpan Perubahan') : __('Simpan Peran') }}
         </button>
 
         <a
-            href="{{ $isEdit ? route('admin.roles.show', $role) : route('admin.roles.index') }}"
+            href="{{ $isEdit ? route('admin.roles.index', $role) : route('admin.roles.index') }}"
             class="btn btn-outline-secondary"
         >
             {{ __('Batal') }}

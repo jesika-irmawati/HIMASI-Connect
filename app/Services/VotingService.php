@@ -47,7 +47,7 @@ class VotingService
     public function createVoting(User $user, array $data): Voting
     {
         if (! $this->canCreateVoting($user)) {
-            throw new AuthorizationException('Anda tidak berwenang membuat voting.');
+            throw new AuthorizationException(__('Anda tidak berwenang membuat voting.'));
         }
 
         return DB::transaction(function () use ($user, $data): Voting {
@@ -94,7 +94,7 @@ class VotingService
 
             if (! $lockedVoting->isOpen()) {
                 throw ValidationException::withMessages([
-                    'voting' => 'Voting belum dimulai atau sudah berakhir.',
+                    'voting' => __('Voting belum dimulai atau sudah berakhir.'),
                 ]);
             }
 
@@ -104,7 +104,7 @@ class VotingService
 
             if (! $optionExists) {
                 throw ValidationException::withMessages([
-                    'voting_option_id' => 'Pilihan jawaban tidak valid untuk voting ini.',
+                    'voting_option_id' => __('Pilihan jawaban tidak valid untuk voting ini.'),
                 ]);
             }
 
@@ -120,7 +120,7 @@ class VotingService
 
             if ($inserted === 0) {
                 throw ValidationException::withMessages([
-                    'voting' => 'Anda sudah memberikan suara pada voting ini.',
+                    'voting' => __('Anda sudah memberikan suara pada voting ini.'),
                 ]);
             }
 
@@ -157,7 +157,7 @@ class VotingService
     public function closeVoting(Voting $voting, User $user): Voting
     {
         if (! $this->canCloseVoting($voting, $user)) {
-            throw new AuthorizationException('Anda tidak berwenang menutup voting ini.');
+            throw new AuthorizationException(__('Anda tidak berwenang menutup voting ini.'));
         }
 
         return DB::transaction(function () use ($voting): Voting {
@@ -168,7 +168,7 @@ class VotingService
 
             if ($lockedVoting->status === 'closed') {
                 throw ValidationException::withMessages([
-                    'voting' => 'Voting sudah ditutup.',
+                    'voting' => __('Voting sudah ditutup.'),
                 ]);
             }
 
@@ -250,7 +250,7 @@ class VotingService
             || $user->isSuperUser()
             || $user->role?->name === 'Pembina'
         ) {
-            throw new AuthorizationException('Anda tidak memiliki hak suara pada voting ini.');
+            throw new AuthorizationException(__('Anda tidak memiliki hak suara pada voting ini.'));
         }
     }
 }

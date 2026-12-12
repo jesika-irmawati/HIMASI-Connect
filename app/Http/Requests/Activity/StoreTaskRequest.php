@@ -72,19 +72,19 @@ class StoreTaskRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'user_id.required' => 'Penanggung jawab tugas wajib dipilih.',
-            'user_id.integer' => 'Penanggung jawab tugas tidak valid.',
-            'user_id.exists' => 'Penanggung jawab tugas harus pengguna aktif.',
-            'title.required' => 'Judul tugas wajib diisi.',
-            'title.string' => 'Judul tugas harus berupa teks.',
-            'title.max' => 'Judul tugas tidak boleh lebih dari :max karakter.',
-            'description.string' => 'Deskripsi tugas harus berupa teks.',
-            'description.max' => 'Deskripsi tugas tidak boleh lebih dari :max karakter.',
-            'start_date.date' => 'Tanggal mulai harus berupa tanggal yang valid.',
-            'due_date.date' => 'Tanggal tenggat harus berupa tanggal yang valid.',
-            'due_date.after_or_equal' => 'Tanggal tenggat tidak boleh sebelum tanggal mulai.',
-            'status.required' => 'Status tugas wajib dipilih.',
-            'status.in' => 'Status tugas tidak valid.',
+            'user_id.required' => __('Penanggung jawab tugas wajib dipilih.'),
+            'user_id.integer' => __('Penanggung jawab tugas tidak valid.'),
+            'user_id.exists' => __('Penanggung jawab tugas harus pengguna aktif.'),
+            'title.required' => __('Judul tugas wajib diisi.'),
+            'title.string' => __('Judul tugas harus berupa teks.'),
+            'title.max' => __('Judul tugas tidak boleh lebih dari :max karakter.'),
+            'description.string' => __('Deskripsi tugas harus berupa teks.'),
+            'description.max' => __('Deskripsi tugas tidak boleh lebih dari :max karakter.'),
+            'start_date.date' => __('Tanggal mulai harus berupa tanggal yang valid.'),
+            'due_date.date' => __('Tanggal tenggat harus berupa tanggal yang valid.'),
+            'due_date.after_or_equal' => __('Tanggal tenggat tidak boleh sebelum tanggal mulai.'),
+            'status.required' => __('Status tugas wajib dipilih.'),
+            'status.in' => __('Status tugas tidak valid.'),
         ];
     }
 }

@@ -3,18 +3,7 @@
 @section('title', __('Edit Dokumentasi — HIMASI Connect'))
 
 @section('content')
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('documents.index') }}">{{ __('Manajemen Dokumentasi') }}</a></li>
-            <li class="breadcrumb-item">
-                <a href="{{ route('documents.show', $document) }}">
-                    {{ \Illuminate\Support\Str::limit($document->title, 40) }}
-                </a>
-            </li>
-            <li class="breadcrumb-item active" aria-current="page">{{ __('Edit') }}</li>
-        </ol>
-    </nav>
+
 
     <section class="card dashboard-hero mb-4">
         <div class="card-body p-4 p-lg-5">

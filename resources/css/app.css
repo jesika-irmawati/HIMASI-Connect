@@ -8,6 +8,11 @@
     --himasi-pink: #f2a7c3;
     --himasi-gray: #5b6472;
     --himasi-border: #dbe3ef;
+
+    /* Warna khusus halaman login */
+    --himasi-login-blue: #1E588E;
+    --himasi-login-gray: #D9D9D9;
+    --himasi-login-navy: #163A8A;
 }
 
 body {
@@ -15,141 +20,319 @@ body {
     font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
 
+/* --------------------------------------------------------------------------
+   Authentication — Split-screen login
+   -------------------------------------------------------------------------- */
+
 .auth-page {
     min-height: 100vh;
-    background:
-        radial-gradient(circle at top left, rgba(242, 167, 195, 0.22), transparent 34rem),
-        linear-gradient(160deg, var(--himasi-blue-light) 0%, #ffffff 55%, #fdf1f6 100%);
+    margin: 0;
+    background: #f3f7ff;
 }
 
-.auth-card {
-    border: 1px solid var(--himasi-border);
-    border-radius: 1rem;
-    box-shadow: 0 18px 45px rgba(22, 58, 138, 0.12);
+.auth-layout {
+    display: grid;
+    grid-template-columns: 56% 44%;
+    min-height: 100vh;
+    width: 100%;
 }
 
-.auth-brand-mark {
-    display: inline-flex;
+/* Panel kiri: foto dan sambutan */
+
+.auth-hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 100vh;
+    padding: 3rem;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--himasi-blue-dark);
+}
+
+.auth-hero-background,
+.auth-hero-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.auth-hero-background {
+    z-index: -2;
+    object-fit: cover;
+    object-position: center;
+}
+
+.auth-hero-overlay {
+    z-index: -1;
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        transparent 58%,
+        rgba(8, 48, 105, 0.25) 72%,
+        rgba(8, 48, 105, 0.95) 100%
+    );
+}
+
+.auth-hero-content {
+    width: 100%;
+    max-width: 850px;
+    color: #ffffff;
+}
+
+.auth-hero-welcome {
+    margin-bottom: 0.15rem;
+    font-size: clamp(1.5rem, 2.5vw, 2.8rem);
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.auth-hero-title {
+    margin-bottom: 0.7rem;
+    color: #ffffff;
+    font-size: clamp(2.5rem, 5vw, 4.8rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+}
+
+.auth-hero-title span {
+    color: #48b9ff;
+}
+
+.auth-hero-tagline {
+    margin-bottom: 0;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: clamp(1rem, 1.6vw, 1.5rem);
+    line-height: 1.5;
+}
+
+/* Panel kanan: logo dan form */
+
+.auth-panel {
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background: var(--himasi-blue);
-    color: #ffffff;
-    font-size: 20px;
-    font-weight: 700;
+    min-width: 0;
+    min-height: 100vh;
+    padding: 2.5rem clamp(1.5rem, 4vw, 4rem) 1.5rem;
+    background: #f3f7ff;
 }
 
-.auth-hero-logo {
-    width: 56px;
-    height: 56px;
-    object-fit: contain;
+.auth-panel-content {
+    width: 100%;
+    max-width: 540px;
+    margin: auto 0;
+}
+
+.auth-brand {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.25rem;
 }
 
 .auth-brand-logo {
-    width: 42px;
-    height: 42px;
+    display: block;
+    width: 150px;
+    height: 150px;
     object-fit: contain;
 }
 
-.auth-hero-photo {
-    width: 100%;
-    max-height: 260px;
-    object-fit: cover;
-    border: 1px solid var(--himasi-border);
-    box-shadow: 0 10px 30px rgba(22, 58, 138, 0.10);
-}
-
-@media (max-width: 991.98px) {
-    .auth-hero-logo {
-        width: 44px;
-        height: 44px;
-    }
-
-    .auth-hero-photo {
-        max-height: 180px;
-    }
-
-    .auth-hero h1 {
-        font-size: 1.75rem;
-    }
-
-    .auth-hero .lead {
-        font-size: 1rem;
-    }
-}
-
-.auth-hero h1 {
+.auth-panel-content h2 {
     color: var(--himasi-blue-dark);
+    text-align: center;
 }
 
-.auth-hero .lead {
-    color: var(--himasi-gray);
+.auth-panel-content > p {
+    text-align: center;
 }
 
-.auth-feature-list {
-    padding: 0;
-    margin: 0;
-    list-style: none;
+.auth-panel-content .form-label {
+    color: #24466e;
+    font-weight: 650;
 }
 
-.auth-feature-list li {
-    display: flex;
-    gap: 0.75rem;
-    align-items: flex-start;
-    margin-bottom: 0.85rem;
-    color: var(--himasi-gray);
+.auth-panel-content .form-control {
+    min-height: 50px;
+    border: 1px solid #a9bacd;
+    border-radius: 0.7rem;
+    background: #ffffff;
 }
 
-.auth-feature-dot {
-    flex: 0 0 auto;
-    width: 10px;
-    height: 10px;
-    margin-top: 0.45rem;
-    border-radius: 50%;
-    background: var(--himasi-pink);
-}
-
-.auth-card .btn-primary {
-    --bs-btn-bg: var(--himasi-blue);
-    --bs-btn-border-color: var(--himasi-blue);
-    --bs-btn-hover-bg: var(--himasi-blue-dark);
-    --bs-btn-hover-border-color: var(--himasi-blue-dark);
-    --bs-btn-active-bg: var(--himasi-blue-dark);
-    --bs-btn-active-border-color: var(--himasi-blue-dark);
-}
-
-.auth-card .form-control:focus {
+.auth-panel-content .form-control:focus {
     border-color: var(--himasi-blue);
     box-shadow: 0 0 0 0.25rem rgba(29, 78, 216, 0.15);
 }
 
-.auth-card a {
-    color: var(--himasi-blue);
+.auth-panel-content .btn-primary {
+    --bs-btn-bg: #17609a;
+    --bs-btn-border-color: #17609a;
+    --bs-btn-hover-bg: var(--himasi-blue-dark);
+    --bs-btn-hover-border-color: var(--himasi-blue-dark);
+    --bs-btn-active-bg: var(--himasi-blue-dark);
+    --bs-btn-active-border-color: var(--himasi-blue-dark);
+    min-height: 46px;
+    border-radius: 0.7rem;
+    font-weight: 650;
 }
 
-.auth-card a:hover {
+.auth-panel-content a {
+    color: #159fae;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-panel-content a:hover {
     color: var(--himasi-blue-dark);
+    text-decoration: underline;
+}
+
+.auth-footer {
+    margin: 1.5rem 0 0;
+    color: #8aa0b5;
+    font-size: 0.95rem;
+    font-style: italic;
+    text-align: center;
+}
+
+/* Responsif tablet dan ponsel */
+
+@media (max-width: 991.98px) {
+    .auth-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-hero {
+        min-height: 380px;
+        padding: 2.5rem;
+    }
+
+    .auth-panel {
+        min-height: auto;
+        padding: 3rem 1.5rem 1.5rem;
+    }
+
+    .auth-panel-content {
+        max-width: 520px;
+    }
+
+    .auth-brand-logo {
+        width: 120px;
+        height: 120px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .auth-hero {
+        min-height: 300px;
+        padding: 1.5rem;
+    }
+
+    .auth-hero-title {
+        font-size: 2.5rem;
+    }
+
+    .auth-panel {
+        padding: 2rem 1.25rem 1.25rem;
+    }
+
+    .auth-brand-logo {
+        width: 105px;
+        height: 105px;
+    }
 }
 
 /* --------------------------------------------------------------------------
    Dashboard
    -------------------------------------------------------------------------- */
 
+/* Background halaman */
+
 .app-page {
     min-height: 100vh;
-    background: #f4f7fc;
+    background: #FFFFFF;
 }
 
+/* Header */
+
 .app-header {
-    background: #ffffff;
-    border-bottom: 1px solid var(--himasi-border);
+    background: #163A8A;
+    border-bottom: 1px solid #163A8A;
 }
 
 .app-header .navbar {
     min-height: 72px;
 }
+
+.app-navbar {
+    background-color: #163A8A !important;
+}
+
+.app-brand {
+    color: #FFFFFF !important;
+    text-decoration: none;
+}
+
+.app-brand:hover {
+    color: #FFFFFF !important;
+}
+
+.app-brand-logo {
+    display: block;
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.app-brand-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    color: #FFFFFF;
+}
+
+.app-brand-title {
+    display: block;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #FFFFFF;
+}
+
+.app-brand-subtitle {
+    display: block;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: #FFFFFF;
+}
+
+/* Navigasi utama */
+
+.app-navbar .nav-link {
+    color: #FFFFFF;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link:focus-visible {
+    color: #FFFFFF;
+}
+
+.app-navbar .nav-link.active,
+.app-navbar .nav-link[aria-current="page"] {
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+/* Layout */
 
 .app-shell {
     display: flex;
@@ -164,7 +347,7 @@ body {
     width: 280px;
     height: calc(100vh - 72px);
     overflow-y: auto;
-    background: #ffffff;
+    background: #DCEAF5;
     border-right: 1px solid var(--himasi-border);
 }
 
@@ -178,7 +361,7 @@ body {
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #8b95a5;
+    color: #8B95A5;
 }
 
 .app-sidebar .nav-link {
@@ -187,21 +370,21 @@ body {
     align-items: center;
     padding: 0.65rem 0.85rem;
     border-radius: 0.65rem;
-    color: #374151;
+    color: #163A8A;
 }
 
 .app-sidebar .nav-link:hover {
-    color: var(--himasi-blue-dark);
-    background: var(--himasi-blue-light);
+    color: #163A8A;
+    background: #FFFFFF;
 }
 
 .app-sidebar .nav-link.active {
-    color: #ffffff;
-    background: var(--himasi-blue);
+    color: #FFFFFF;
+    background: #163A8A;
 }
 
 .app-sidebar .nav-link.disabled {
-    color: #9aa3af;
+    color: #9AA3AF;
     cursor: not-allowed;
 }
 
@@ -218,6 +401,8 @@ body {
     max-width: 18rem;
 }
 
+/* Foto profil */
+
 .avatar-initial {
     display: inline-flex;
     align-items: center;
@@ -225,10 +410,16 @@ body {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: var(--himasi-blue);
-    color: #ffffff;
+    background: var(--himasi-blue-dark);
+    color: #FFFFFF;
     font-weight: 700;
     text-transform: uppercase;
+}
+
+/* Forum Diskusi — Placeholder pencarian */
+#search::placeholder {
+    color: var(--himasi-blue-dark);
+    opacity: 1;
 }
 
 .avatar-initial-lg {
@@ -243,8 +434,8 @@ body {
     height: 36px;
     border-radius: 50%;
     object-fit: cover;
-    border: 1px solid #dee2e6;
-    background: #ffffff;
+    border: 1px solid #DEE2E6;
+    background: #FFFFFF;
 }
 
 .avatar-photo-lg {
@@ -252,6 +443,8 @@ body {
     height: 96px;
     border-width: 3px;
 }
+
+/* Notifikasi */
 
 .notification-indicator {
     position: relative;
@@ -261,7 +454,7 @@ body {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: #f4f7fc;
+    background: #F4F7FC;
     color: var(--himasi-gray);
 }
 
@@ -273,47 +466,74 @@ body {
 
 a.notification-indicator:hover,
 a.notification-indicator:focus-visible {
-    background: var(--himasi-blue-light);
-    color: var(--himasi-blue-dark);
+    background: #EAF2FD;
+    color: #163A8A;
 }
 
+/* Dashboard hero */
+
 .dashboard-hero {
-    border: 0;
+    border: 1px solid #DCEAF5;
     border-radius: 1rem;
-    background:
-        radial-gradient(circle at top left, rgba(242, 167, 195, 0.22), transparent 30rem),
-        linear-gradient(150deg, var(--himasi-blue-light) 0%, #ffffff 62%, #fdf1f6 100%);
+    background: #FFFFFF;
     box-shadow: 0 12px 35px rgba(22, 58, 138, 0.08);
 }
 
 .dashboard-hero h1 {
-    color: var(--himasi-blue-dark);
+    color: #163A8A;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 32px;
+    font-weight: 700;
 }
 
-.dashboard-hero-meta {
-    min-width: 190px;
-    padding: 0.85rem 1rem;
-    border: 1px solid var(--himasi-border);
-    border-radius: 0.75rem;
-    background: rgba(255, 255, 255, 0.78);
+.dashboard-hero p,
+.dashboard-hero-subtitle {
+    color: #163A8A;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 16px;
+    font-weight: 400;
 }
+
+/* Kartu dashboard */
 
 .dashboard-stat-card,
 .dashboard-card {
     border: 1px solid var(--himasi-border);
     border-radius: 1rem;
+    background: #FFFFFF;
     box-shadow: 0 8px 24px rgba(22, 58, 138, 0.05);
 }
 
 .dashboard-card .card-header {
     padding: 1rem 1.25rem;
-    background: #ffffff;
+    background: #FFFFFF;
     border-bottom: 1px solid var(--himasi-border);
 }
 
 .dashboard-card .card-body {
     padding: 1.25rem;
 }
+
+/* Judul kartu */
+
+.dashboard-card .card-header h2 {
+    color: #163A8A;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.dashboard-card-description {
+    color: #163A8A;
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.dashboard-normal-text {
+    color: #163A8A;
+}
+
+/* Statistik */
 
 .stat-icon {
     display: inline-flex;
@@ -326,6 +546,61 @@ a.notification-indicator:focus-visible {
     font-size: 1.2rem;
 }
 
+.dashboard-stat-card .dashboard-stat-label,
+.dashboard-stat-card .small.text-secondary.mb-1 {
+    color: #163A8A !important;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.dashboard-stat-card .display-6 {
+    color: #163A8A;
+}
+
+.dashboard-stat-card .dashboard-stat-hint {
+    color: #163A8A !important;
+    font-weight: 400;
+}
+
+.dashboard-stat-card .text-secondary {
+    color: #163A8A !important;
+    font-weight: 400;
+}
+
+/* Jadwal kegiatan dan pengumuman */
+
+.schedule-item,
+.announcement-item {
+    color: #163A8A;
+}
+
+.schedule-item h3,
+.schedule-item .schedule-title,
+.announcement-item h3,
+.announcement-item .announcement-title {
+    color: #163A8A;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.schedule-item .text-secondary,
+.announcement-item .text-secondary {
+    color: #163A8A !important;
+    font-weight: 400;
+}
+
+/* Status kegiatan Akan datang */
+
+.schedule-item .badge.text-bg-primary {
+    background-color: #F2A7C3 !important;
+    color: #FFFFFF !important;
+    font-weight: 700;
+}
+
+/* Tanggal jadwal */
+
 .schedule-date {
     display: flex;
     flex: 0 0 auto;
@@ -335,8 +610,8 @@ a.notification-indicator:focus-visible {
     width: 58px;
     height: 58px;
     border-radius: 0.75rem;
-    background: var(--himasi-blue-light);
-    color: var(--himasi-blue-dark);
+    background: #EAF2FD;
+    color: #163A8A;
 }
 
 .schedule-day {
@@ -352,144 +627,280 @@ a.notification-indicator:focus-visible {
     text-transform: uppercase;
 }
 
+/* Aktivitas HIMASI dan Tugas Saya */
+
+.dashboard-task-empty .bi-check2-circle {
+    color: var(--bs-success) !important;
+}
+
+.dashboard-card .dashboard-activity-title {
+    color: #163A8A;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.dashboard-card .dashboard-activity-item {
+    background-color: #FFFFFF;
+    border-color: var(--himasi-border);
+    color: #163A8A;
+}
+
+.dashboard-card .dashboard-activity-item .text-secondary {
+    color: #163A8A !important;
+    font-weight: 400;
+}
+
+/* Kartu identitas HIMASI */
+
+.himasi-intro-card {
+    overflow: hidden;
+    border: 1px solid var(--himasi-border);
+    border-radius: 8px;
+    background: #DCEAF5;
+    color: #1E588E;
+}
+
+.himasi-intro-card .card-body {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem;
+}
+
+.himasi-intro-icon-wrap {
+    display: flex;
+    flex: 0 0 64px;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 0.85rem;
+    background: #EAF2FD;
+}
+
+.himasi-intro-icon {
+    color: #163A8A;
+    font-size: 2rem;
+}
+
+.himasi-intro-content {
+    min-width: 0;
+}
+
+.himasi-intro-title {
+    margin-bottom: 0.35rem;
+    color: #1E588E;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.himasi-intro-description {
+    color: #1E588E;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+/* Kalender */
+
+.dashboard-calendar-card .card-header {
+    text-align: center;
+}
+
+.dashboard-calendar-card .card-header h2 {
+    color: #163A8A;
+}
+
+.dashboard-calendar-card .btn-outline-secondary {
+    border-color: #163A8A;
+    color: #163A8A;
+}
+
+.dashboard-calendar-card .btn-outline-secondary:hover,
+.dashboard-calendar-card .btn-outline-secondary:focus-visible {
+    background-color: #163A8A;
+    border-color: #163A8A;
+    color: #FFFFFF;
+}
+
 .calendar-grid {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 0.35rem;
+    gap: 0.15rem;
 }
 
 .calendar-weekday {
     padding: 0.25rem 0;
-    color: var(--himasi-gray);
-    font-size: 0.72rem;
+    color: #163A8A;
+    font-size: 0.7rem;
     font-weight: 600;
     text-align: center;
 }
 
-.calendar-day {
-    min-height: 92px;
-    padding: 0.35rem;
+.dashboard-calendar-card .calendar-day {
+    min-width: 0;
+    min-height: 38px;
+    padding: 0.2rem;
     overflow: hidden;
     border: 1px solid var(--himasi-border);
-    border-radius: 0.55rem;
-    background: #ffffff;
+    border-radius: 0.5rem;
+    background: #FFFFFF;
+    color: #163A8A;
 }
 
-.calendar-day.is-outside {
-    color: #9aa3af;
-    background: #f8fafc;
+.dashboard-calendar-card .calendar-day.is-outside {
+    color: #9AA3AF;
+    background: #F8FAFC;
 }
 
-.calendar-day.is-today {
-    border-color: var(--himasi-blue);
-    box-shadow: inset 0 0 0 1px var(--himasi-blue);
+.dashboard-calendar-card .calendar-day.is-today {
+    border-color: #163A8A;
+    box-shadow: inset 0 0 0 1px #163A8A;
 }
 
 .calendar-date {
     margin-bottom: 0.2rem;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 600;
+    text-align: center;
 }
 
-.calendar-event {
+.dashboard-calendar-card .calendar-event {
     margin-bottom: 0.15rem;
-    padding: 0.15rem 0.25rem;
+    padding: 0.15rem 0.2rem;
     overflow: hidden;
     border-radius: 0.3rem;
-    background: var(--himasi-blue-light);
-    color: var(--himasi-blue-dark);
-    font-size: 0.65rem;
+    background: #EAF2FD;
+    color: #163A8A;
+    font-size: 0.55rem;
     line-height: 1.2;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .calendar-more {
-    color: var(--himasi-gray);
+    color: #163A8A;
     font-size: 0.65rem;
 }
+
+/* Responsive Dashboard */
 
 @media (max-width: 991.98px) {
     .app-sidebar {
         display: none;
     }
 
-    .calendar-day {
-        min-height: 72px;
+    .dashboard-calendar-card .calendar-day {
+        min-height: 38px;
     }
 
-    .calendar-event {
-        font-size: 0.6rem;
+    .dashboard-calendar-card .calendar-event {
+        font-size: 0.55rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .app-brand {
+        gap: 0.5rem !important;
+    }
+
+    .app-brand-logo {
+        width: 40px;
+        height: 40px;
+    }
+
+    .app-brand-title {
+        font-size: 18px;
+    }
+
+    .app-brand-subtitle {
+        font-size: 12px;
+    }
+
+    .dashboard-hero h1 {
+        font-size: 24px;
+    }
+
+    .dashboard-hero p,
+    .dashboard-hero-subtitle {
+        font-size: 16px;
+    }
+
+    .himasi-intro-card .card-body {
+        gap: 0.85rem;
+        padding: 1rem;
+    }
+
+    .himasi-intro-icon-wrap {
+        flex-basis: 48px;
+        width: 48px;
+        height: 48px;
+    }
+
+    .himasi-intro-icon {
+        font-size: 1.6rem;
+    }
+
+    .himasi-intro-title {
+        font-size: 18px;
+    }
+
+    .himasi-intro-description {
+        font-size: 0.9rem;
     }
 }
 
 /* --------------------------------------------------------------------------
-   Dark mode — Bootstrap 5.3 data-bs-theme
+   Dark mode — Dashboard
    -------------------------------------------------------------------------- */
 
 html[data-bs-theme="dark"] {
-    --himasi-blue-light: #172a4f;
-    --himasi-gray: #aab6c8;
-    --himasi-border: #2b3a52;
-    --himasi-surface: #16203a;
-    --himasi-surface-alt: #101a30;
-    --himasi-accent: #8fb2ff;
+    --himasi-blue-light: #172A4F;
+    --himasi-gray: #AAB6C8;
+    --himasi-border: #2B3A52;
+    --himasi-surface: #16203A;
+    --himasi-surface-alt: #101A30;
+    --himasi-accent: #8FB2FF;
 }
 
 html[data-bs-theme="dark"] body {
-    color: #e5e7eb;
+    color: #E5E7EB;
 }
 
-html[data-bs-theme="dark"] .auth-page {
-    background:
-        radial-gradient(circle at top left, rgba(242, 167, 195, 0.12), transparent 34rem),
-        linear-gradient(160deg, #0f172a 0%, #16203a 55%, #1b1630 100%);
+html[data-bs-theme="dark"] .app-page {
+    background: #0F172A;
 }
 
-html[data-bs-theme="dark"] .auth-card,
-html[data-bs-theme="dark"] .auth-hero-photo,
+/* Header tetap navy */
+
+html[data-bs-theme="dark"] .app-header,
+html[data-bs-theme="dark"] .app-navbar {
+    background: #163A8A !important;
+    border-bottom-color: #163A8A;
+}
+
+html[data-bs-theme="dark"] .app-brand,
+html[data-bs-theme="dark"] .app-brand-title,
+html[data-bs-theme="dark"] .app-brand-subtitle,
+html[data-bs-theme="dark"] .app-navbar .nav-link {
+    color: #FFFFFF !important;
+}
+
+/* Permukaan kartu dan sidebar */
+
 html[data-bs-theme="dark"] .dashboard-stat-card,
 html[data-bs-theme="dark"] .dashboard-card,
 html[data-bs-theme="dark"] .dashboard-card .card-header,
-html[data-bs-theme="dark"] .app-header,
 html[data-bs-theme="dark"] .app-sidebar,
-html[data-bs-theme="dark"] .calendar-day,
+html[data-bs-theme="dark"] .dashboard-calendar-card .calendar-day,
 html[data-bs-theme="dark"] .notification-indicator,
 html[data-bs-theme="dark"] .theme-toggle {
     background-color: var(--himasi-surface);
     border-color: var(--himasi-border);
-    color: #e5e7eb;
-}
-
-html[data-bs-theme="dark"] .app-header .navbar.bg-white {
-    background-color: var(--himasi-surface) !important;
-}
-
-html[data-bs-theme="dark"] .app-page {
-    background: #0f172a;
-}
-
-html[data-bs-theme="dark"] .auth-hero h1,
-html[data-bs-theme="dark"] .dashboard-hero h1,
-html[data-bs-theme="dark"] .auth-card a,
-html[data-bs-theme="dark"] .auth-card a:hover,
-html[data-bs-theme="dark"] .app-sidebar .nav-link:hover,
-html[data-bs-theme="dark"] .schedule-date,
-html[data-bs-theme="dark"] .calendar-event,
-html[data-bs-theme="dark"] a.notification-indicator:hover,
-html[data-bs-theme="dark"] a.notification-indicator:focus-visible {
-    color: var(--himasi-accent);
-}
-
-html[data-bs-theme="dark"] .dashboard-hero {
-    background:
-        radial-gradient(circle at top left, rgba(242, 167, 195, 0.10), transparent 30rem),
-        linear-gradient(150deg, #172a4f 0%, #16203a 62%, #1b1630 100%);
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
-}
-
-html[data-bs-theme="dark"] .dashboard-hero-meta {
-    background: rgba(16, 26, 48, 0.78);
+    color: #E5E7EB;
 }
 
 html[data-bs-theme="dark"] .dashboard-stat-card,
@@ -497,27 +908,151 @@ html[data-bs-theme="dark"] .dashboard-card {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
 
+/* Hero */
+
+html[data-bs-theme="dark"] .dashboard-hero {
+    background: var(--himasi-surface);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+html[data-bs-theme="dark"] .dashboard-hero h1,
+html[data-bs-theme="dark"] .dashboard-hero p,
+html[data-bs-theme="dark"] .dashboard-hero-subtitle {
+    color: #E5E7EB !important;
+}
+
+/* Teks kartu dan statistik */
+
+html[data-bs-theme="dark"] .dashboard-card .card-header h2,
+html[data-bs-theme="dark"] .dashboard-stat-card .dashboard-stat-label,
+html[data-bs-theme="dark"] .dashboard-stat-card .small.text-secondary.mb-1,
+html[data-bs-theme="dark"] .dashboard-stat-card .dashboard-stat-hint,
+html[data-bs-theme="dark"] .dashboard-stat-card .text-secondary,
+html[data-bs-theme="dark"] .dashboard-stat-card .display-6,
+html[data-bs-theme="dark"] .dashboard-card-description,
+html[data-bs-theme="dark"] .dashboard-normal-text,
+html[data-bs-theme="dark"] .dashboard-card .dashboard-activity-title {
+    color: #E5E7EB !important;
+}
+
+/* Jadwal dan pengumuman */
+
+html[data-bs-theme="dark"] .schedule-item,
+html[data-bs-theme="dark"] .announcement-item,
+html[data-bs-theme="dark"] .schedule-item h3,
+html[data-bs-theme="dark"] .schedule-item .schedule-title,
+html[data-bs-theme="dark"] .announcement-item h3,
+html[data-bs-theme="dark"] .announcement-item .announcement-title,
+html[data-bs-theme="dark"] .schedule-item .text-secondary,
+html[data-bs-theme="dark"] .announcement-item .text-secondary {
+    color: #E5E7EB !important;
+}
+
+/* Status Akan datang tetap pink */
+
+html[data-bs-theme="dark"] .schedule-item .badge.text-bg-primary {
+    background-color: #F2A7C3 !important;
+    color: #FFFFFF !important;
+}
+
+/* Aktivitas dan tugas */
+
+html[data-bs-theme="dark"] .dashboard-card .dashboard-activity-item {
+    background-color: var(--himasi-surface);
+    border-color: var(--himasi-border);
+    color: #E5E7EB;
+}
+
+html[data-bs-theme="dark"] .dashboard-card .dashboard-activity-item .text-secondary {
+    color: #CBD5E1 !important;
+}
+
+/* Identitas HIMASI */
+
+html[data-bs-theme="dark"] .himasi-intro-card {
+    background: var(--himasi-surface);
+    border-color: var(--himasi-border);
+}
+
+html[data-bs-theme="dark"] .himasi-intro-title,
+html[data-bs-theme="dark"] .himasi-intro-description,
+html[data-bs-theme="dark"] .himasi-intro-icon {
+    color: #E5E7EB !important;
+}
+
+html[data-bs-theme="dark"] .himasi-intro-icon-wrap {
+    background: #243B63;
+}
+
+/* Kalender */
+
+html[data-bs-theme="dark"] .calendar-weekday,
+html[data-bs-theme="dark"] .calendar-date,
+html[data-bs-theme="dark"] .calendar-more {
+    color: #E5E7EB !important;
+}
+
+html[data-bs-theme="dark"] .dashboard-calendar-card .calendar-day.is-outside {
+    color: #7C8BA1;
+    background: #0D1426;
+}
+
+html[data-bs-theme="dark"] .dashboard-calendar-card .calendar-event {
+    background: #243B63;
+    color: #DBEAFE;
+}
+
+html[data-bs-theme="dark"] .schedule-date {
+    background: #243B63;
+    color: #DBEAFE;
+}
+
+html[data-bs-theme="dark"] .dashboard-card .alert-info {
+    --bs-alert-bg: #172A4F;
+    --bs-alert-border-color: #2B3A52;
+    --bs-alert-color: #DBEAFE;
+}
+
+html[data-bs-theme="dark"] .dashboard-card .badge.text-bg-light,
+html[data-bs-theme="dark"] .dashboard-hero .badge.text-bg-light {
+    background-color: var(--himasi-surface-alt) !important;
+    border-color: var(--himasi-border) !important;
+    color: #E5E7EB !important;
+}
+
+html[data-bs-theme="dark"] .dashboard-calendar-card .btn-outline-secondary {
+    border-color: #8FB2FF;
+    color: #8FB2FF;
+}
+
+html[data-bs-theme="dark"] .dashboard-calendar-card .btn-outline-secondary:hover,
+html[data-bs-theme="dark"] .dashboard-calendar-card .btn-outline-secondary:focus-visible {
+    background-color: #8FB2FF;
+    border-color: #8FB2FF;
+    color: #0F172A;
+}
+
+/* Sidebar */
+
 html[data-bs-theme="dark"] .app-sidebar .nav-link {
-    color: #cbd5e1;
+    color: #CBD5E1;
+}
+
+html[data-bs-theme="dark"] .app-sidebar .nav-link:hover {
+    color: var(--himasi-accent);
 }
 
 html[data-bs-theme="dark"] .app-sidebar .nav-link.active {
-    color: #ffffff;
+    color: #FFFFFF;
     background: var(--himasi-blue);
 }
 
 html[data-bs-theme="dark"] .app-sidebar .nav-link.disabled,
-html[data-bs-theme="dark"] .calendar-day.is-outside {
-    color: #7c8ba1;
-}
-
-html[data-bs-theme="dark"] .calendar-day.is-outside {
-    background: #0d1426;
-}
-
 html[data-bs-theme="dark"] .sidebar-section-label {
-    color: #94a3b8;
+    color: #7C8BA1;
 }
+
+/* Komponen pendukung */
 
 html[data-bs-theme="dark"] .avatar-photo {
     border-color: var(--himasi-border);
@@ -526,12 +1061,759 @@ html[data-bs-theme="dark"] .avatar-photo {
 
 html[data-bs-theme="dark"] .input-group-text.bg-white {
     background-color: var(--himasi-surface-alt);
-    color: #cbd5e1;
+    color: #CBD5E1;
     border-color: var(--himasi-border);
 }
 
 html[data-bs-theme="dark"] .alert-light {
     --bs-alert-bg: var(--himasi-surface);
     --bs-alert-border-color: var(--himasi-border);
-    --bs-alert-color: #cbd5e1;
+    --bs-alert-color: #CBD5E1;
+}
+
+html[data-bs-theme="dark"] .card-footer.bg-white {
+    background-color: var(--himasi-surface) !important;
+    border-color: var(--himasi-border) !important;
+    color: #E5E7EB;
+}
+
+/* --------------------------------------------------------------------------
+   Shared module visual standard
+   -------------------------------------------------------------------------- */
+
+.app-main h1,
+.app-main h2,
+.app-main h3,
+.app-main h4,
+.app-main h5,
+.app-main h6 {
+    color: #163A8A;
+    font-weight: 700;
+}
+
+.app-main .dashboard-card .text-secondary {
+    color: #163A8A !important;
+    font-weight: 400;
+}
+
+.app-main .dashboard-card a.text-body {
+    color: #163A8A !important;
+    font-weight: 700;
+}
+
+.btn-himasi-pink {
+    --bs-btn-color: #163A8A;
+    --bs-btn-bg: var(--himasi-pink);
+    --bs-btn-border-color: var(--himasi-pink);
+    --bs-btn-hover-color: #163A8A;
+    --bs-btn-hover-bg: #e98fb2;
+    --bs-btn-hover-border-color: #e98fb2;
+    --bs-btn-active-color: #163A8A;
+    --bs-btn-active-bg: #e98fb2;
+    --bs-btn-active-border-color: #e98fb2;
+    --bs-btn-disabled-color: #163A8A;
+    --bs-btn-disabled-bg: var(--himasi-pink);
+    --bs-btn-disabled-border-color: var(--himasi-pink);
+}
+
+.voting-tabs .nav-link {
+    min-width: 9rem;
+    padding: 0.375rem 0.85rem;
+    border: 1px solid var(--himasi-pink);
+    border-radius: 0.65rem;
+    background-color: #FFFFFF;
+    color: var(--himasi-blue-dark);
+    font-weight: 700;
+    text-align: center;
+}
+
+.voting-tabs .nav-link:hover,
+.voting-tabs .nav-link:focus-visible {
+    border-color: var(--himasi-pink);
+    background-color: #fdf1f6;
+    color: var(--himasi-blue-dark);
+    font-weight: 700;
+}
+
+.voting-tabs .nav-link.active {
+    border-color: var(--himasi-pink);
+    background-color: var(--himasi-pink);
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+.voting-apply-button {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 38px;
+    padding: 0.375rem 0.85rem;
+    border-color: var(--himasi-blue-dark);
+    background-color: var(--himasi-blue-dark);
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+.voting-apply-button:hover,
+.voting-apply-button:focus-visible,
+.voting-apply-button:active {
+    border-color: var(--himasi-blue-dark);
+    background-color: var(--himasi-blue-dark);
+    color: #FFFFFF;
+}
+
+html[data-bs-theme="dark"] .app-main h1,
+html[data-bs-theme="dark"] .app-main h2,
+html[data-bs-theme="dark"] .app-main h3,
+html[data-bs-theme="dark"] .app-main h4,
+html[data-bs-theme="dark"] .app-main h5,
+html[data-bs-theme="dark"] .app-main h6 {
+    color: #E5E7EB;
+}
+
+html[data-bs-theme="dark"] .app-main .dashboard-card .text-secondary {
+    color: #CBD5E1 !important;
+}
+
+html[data-bs-theme="dark"] .app-main .dashboard-card a.text-body {
+    color: #E5E7EB !important;
+}
+
+html[data-bs-theme="dark"] .app-main .dashboard-card .bg-light {
+    background-color: var(--himasi-surface-alt) !important;
+    color: #E5E7EB;
+}
+
+html[data-bs-theme="dark"] .voting-tabs .nav-link {
+    background-color: var(--himasi-surface);
+    border-color: var(--himasi-pink);
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+html[data-bs-theme="dark"] .voting-tabs .nav-link:hover,
+html[data-bs-theme="dark"] .voting-tabs .nav-link:focus-visible {
+    background-color: #243B63;
+    color: #FFFFFF;
+}
+
+html[data-bs-theme="dark"] .voting-tabs .nav-link.active {
+    background-color: var(--himasi-pink);
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Login Desktop — Full viewport dengan ruang tepi
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 992px) {
+    html {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+    }
+
+    body.auth-page {
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        margin: 0;
+        padding: 0 32px;
+        box-sizing: border-box;
+        overflow: hidden;
+        background: var(--himasi-login-gray);
+    }
+
+    .auth-layout {
+        display: grid;
+        grid-template-columns: 56% 44%;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+        border-radius: 0;
+        background: #ffffff;
+        box-shadow: 0 8px 30px rgba(30, 58, 95, 0.08);
+    }
+
+    .auth-hero,
+    .auth-panel {
+        height: 100%;
+        min-height: 0;
+    }
+
+    .auth-hero {
+        padding: clamp(1.5rem, 3vw, 3rem);
+    }
+
+    .auth-panel {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        overflow: visible;
+        background: #f3f7ff;
+    }
+
+    .auth-panel-content {
+        width: 100%;
+        max-width: 440px;
+        margin: auto 0;
+    }
+
+    .auth-brand {
+        margin-bottom: 0.85rem;
+    }
+
+    .auth-brand-logo {
+        width: 112px;
+        height: 112px;
+        object-fit: contain;
+    }
+
+    .auth-login-title {
+        margin-bottom: 0.25rem;
+        color: var(--himasi-login-navy);
+        font-size: 27px;
+        font-weight: 700;
+        line-height: 1.2;
+        text-align: center;
+    }
+
+    .auth-login-description {
+        margin-top: 0;
+        margin-bottom: 1rem;
+        color: #6b7280;
+        font-size: 13px;
+        line-height: 1.5;
+        text-align: center;
+    }
+
+    .auth-form-group {
+        margin-bottom: 1rem;
+    }
+
+    .auth-panel-content .form-label {
+        margin-bottom: 0.4rem;
+        color: var(--himasi-login-blue);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .auth-panel-content .form-control {
+        min-height: 42px;
+        padding: 0.55rem 0.8rem;
+        border: 1px solid var(--himasi-login-blue);
+        border-radius: 0.6rem;
+        background: var(--himasi-login-gray);
+        color: #1f2937;
+        font-size: 14px;
+    }
+
+    .auth-panel-content .form-control:focus {
+        border-color: var(--himasi-login-blue);
+        background: #ffffff;
+        box-shadow: 0 0 0 0.2rem rgba(30, 88, 142, 0.15);
+    }
+
+    .auth-panel-content .mb-3 {
+        margin-bottom: 0.75rem !important;
+    }
+
+    .auth-login-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0.85rem 0 1rem;
+        font-size: 13px;
+    }
+
+    .auth-login-options .form-check {
+        margin: 0;
+    }
+
+    .auth-login-options a {
+        color: #dc3545;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .auth-login-options a:hover {
+        color: #b02a37;
+        font-weight: 700;
+        text-decoration: underline;
+    }
+
+    .auth-submit-wrap {
+        display: flex;
+        justify-content: center;
+    }
+
+    .auth-submit-button {
+        width: 90px;
+        min-height: 20px;
+        padding: 0 0.3rem;
+        border-radius: 0.6rem;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .auth-panel-content .btn-primary {
+        --bs-btn-bg: var(--himasi-login-blue);
+        --bs-btn-border-color: var(--himasi-login-blue);
+        --bs-btn-hover-bg: var(--himasi-login-navy);
+        --bs-btn-hover-border-color: var(--himasi-login-navy);
+        --bs-btn-active-bg: var(--himasi-login-navy);
+        --bs-btn-active-border-color: var(--himasi-login-navy);
+    }
+
+    .auth-google-section {
+        margin-top: 1rem;
+    }
+
+    .auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin: 0.75rem 0;
+        color: var(--himasi-login-blue);
+        font-size: 13px;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--himasi-login-blue);
+    }
+
+    .auth-google-placeholder {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 42px;
+        padding: 0.5rem;
+        border: 1px solid var(--himasi-login-blue);
+        border-radius: 0.6rem;
+        background: #ffffff;
+        color: var(--himasi-login-blue);
+        font-size: 13px;
+    }
+
+    .auth-google-note {
+        color: #8a96a6;
+        font-size: 11px;
+    }
+
+    .auth-footer {
+        margin: 0 0 0.25rem;
+        color: #247BA0;
+        font-family: "Inter", sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+        font-style: normal;
+        text-align: center;
+    }
+}
+
+/* Laptop dengan tinggi layar terbatas */
+
+@media (min-width: 992px) and (max-height: 800px) {
+    .auth-panel {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
+
+    .auth-brand {
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-brand-logo {
+        width: 104px;
+        height: 104px;
+    }
+
+    .auth-login-title {
+        font-size: 27px;
+    }
+
+    .auth-login-description {
+        margin-bottom: 0.75rem;
+    }
+
+    .auth-panel-content .mb-3 {
+        margin-bottom: 0.6rem !important;
+    }
+
+    .auth-login-options {
+        margin: 0.65rem 0 0.85rem;
+    }
+
+    .auth-google-section {
+        margin-top: 0.6rem;
+    }
+
+    .auth-footer {
+        margin-top: 0;
+    }
+}
+
+/* Penyesuaian tablet dan ponsel */
+
+@media (max-width: 991.98px) {
+    .auth-page {
+        min-height: 100vh;
+        background: var(--himasi-login-gray);
+    }
+
+    .auth-layout {
+        min-height: 100vh;
+    }
+
+    .auth-panel {
+        background: #f3f7ff;
+    }
+
+    .auth-login-title {
+        margin-bottom: 0.5rem;
+        color: var(--himasi-login-navy);
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.2;
+        text-align: center;
+    }
+
+    .auth-login-description {
+        margin-bottom: 1.25rem;
+        color: #6b7280;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    .auth-form-group {
+        margin-bottom: 1rem;
+    }
+
+    .auth-panel-content .form-label {
+        color: var(--himasi-login-blue);
+        font-weight: 700;
+    }
+
+    .auth-panel-content .form-control {
+        min-height: 44px;
+        border: 1px solid var(--himasi-login-blue);
+        background: var(--himasi-login-gray);
+        color: #1f2937;
+    }
+
+    .auth-login-options a {
+        color: #dc3545;
+        font-weight: 700;
+    }
+
+    .auth-submit-wrap {
+        display: flex;
+        justify-content: center;
+    }
+
+    .auth-submit-button {
+        width: 90px;
+        min-height: 20px;
+    }
+
+    .auth-google-section {
+        margin-top: 1rem;
+    }
+
+    .auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin: 0.75rem 0;
+        color: var(--himasi-login-blue);
+        font-size: 12px;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--himasi-login-blue);
+    }
+
+    .auth-google-placeholder {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 42px;
+        padding: 0.5rem;
+        border: 1px solid var(--himasi-login-blue);
+        border-radius: 0.6rem;
+        background: #ffffff;
+        color: var(--himasi-login-blue);
+        font-size: 12px;
+    }
+
+    .auth-google-note {
+        color: #8a96a6;
+        font-size: 10px;
+    }
+
+    .auth-footer {
+        margin-top: 2rem;
+        color: #247BA0;
+        font-family: "Inter", sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+        font-style: normal;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .auth-hero {
+        min-height: 300px;
+        padding: 1.5rem;
+    }
+
+    .auth-hero-title {
+        font-size: 2.5rem;
+    }
+
+    .auth-panel {
+        padding: 2rem 1.25rem 1.25rem;
+    }
+
+    .auth-brand-logo {
+        width: 105px;
+        height: 105px;
+    }
+
+    .auth-login-title {
+        font-size: 23px;
+    }
+}
+
+/* Tombol Buat Topik Baru */
+.forum-create-button {
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-disabled-color: #FFFFFF;
+    font-weight: 700;
+}
+
+/* Forum Diskusi — Penyesuaian tombol dan filter */
+
+.forum-apply-button {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 38px;
+    padding: 0.375rem 0.85rem;
+    border-color: var(--himasi-blue-dark);
+    background-color: var(--himasi-blue-dark);
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+.forum-apply-button:hover,
+.forum-apply-button:focus-visible,
+.forum-apply-button:active {
+    border-color: var(--himasi-blue-dark);
+    background-color: var(--himasi-blue-dark);
+    color: #FFFFFF;
+}
+
+.forum-category-select {
+    min-width: 0;
+    width: 100%;
+}
+
+/* Voting — Tombol Lihat Detail dan Lihat Diskusi */
+
+.voting-detail-button,
+.voting-detail-button:hover,
+.voting-detail-button:focus,
+.voting-detail-button:active {
+    background-color: #163A8A;
+    border-color: #163A8A;
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+.voting-discussion-button,
+.voting-discussion-button:hover,
+.voting-discussion-button:focus,
+.voting-discussion-button:active {
+    background-color: #F2A7C3;
+    border-color: #F2A7C3;
+    color: #FFFFFF;
+    font-weight: 700;
+}
+.voting-back-button,
+.voting-back-button:hover,
+.voting-back-button:focus,
+.voting-back-button:active {
+    background-color: #163A8A;
+    border-color: #163A8A;
+    color: #FFFFFF;
+    font-weight: 700;
+}
+.forum-back-button,
+.forum-back-button:hover,
+.forum-back-button:focus,
+.forum-back-button:active,
+.forum-reply-button,
+.forum-reply-button:hover,
+.forum-reply-button:focus,
+.forum-reply-button:active {
+    background-color: #163A8A;
+    border-color: #163A8A;
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+/* Forum Diskusi — Tombol Reset */
+.forum-filter-reset {
+    flex: 0 0 auto;
+    width: 123px;
+    min-height: 38px;
+    padding: 0.375rem 0.85rem;
+    white-space: nowrap;
+}
+
+.voting-filter-reset {
+    width: 123px;
+    min-height: 38px;
+    padding: 0.375rem 0.85rem;
+    white-space: nowrap;
+}
+.btn-himasi-pink {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.btn-himasi-pink:hover,
+.btn-himasi-pink:focus {
+    color: #ffffff;
+}
+
+.btn.btn-primary.activities-apply-button,
+.btn.btn-primary.activities-apply-button:hover,
+.btn.btn-primary.activities-apply-button:focus,
+.btn.btn-primary.activities-apply-button:active,
+.btn.btn-primary.activities-apply-button:focus-visible {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: #163A8A;
+    --bs-btn-border-color: #163A8A;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #163A8A;
+    --bs-btn-hover-border-color: #163A8A;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #163A8A;
+    --bs-btn-active-border-color: #163A8A;
+    --bs-btn-focus-shadow-rgb: 22, 58, 138;
+
+    background-color: #163A8A;
+    border-color: #163A8A;
+    color: #ffffff;
+    font-weight: 700;
+}
+/* Tombol Detail — Manajemen Kegiatan */
+.activities-detail-button {
+    --bs-btn-color: var(--himasi-pink);
+    --bs-btn-bg: #ffffff;
+    --bs-btn-border-color: var(--himasi-pink);
+
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--himasi-pink);
+    --bs-btn-hover-border-color: var(--himasi-pink);
+
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--himasi-pink);
+    --bs-btn-active-border-color: var(--himasi-pink);
+
+    --bs-btn-focus-shadow-rgb: 242, 167, 195;
+}
+/* Label Filter Pengumuman */
+.form-label.small.fw-semibold {
+    color: var(--himasi-blue-dark);
+    font-size: 16px;
+    font-weight: 700;
+}
+.announcements-archive-button {
+    --bs-btn-color: #163A8A;
+    --bs-btn-bg: #FFFFFF;
+    --bs-btn-border-color: #163A8A;
+
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: #163A8A;
+    --bs-btn-hover-border-color: #163A8A;
+
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-active-bg: #163A8A;
+    --bs-btn-active-border-color: #163A8A;
+}
+.document-search-input::placeholder {
+    color: #000000;
+    opacity: 1;
+}
+#search::placeholder {
+    color: #000000 !important;
+    opacity: 1 !important;
+}
+.text-bg-navy {
+    background-color: #163A8A !important;
+    color: #fff !important;
+}
+/* Peran & Hak Akses — Samakan ukuran tombol Tambah Peran */
+.roles-create-button {
+    box-sizing: border-box;
+    width: 180px;
+    height: 38px;
+    padding: 6px 12px;
+    line-height: 24px;
+}
+/* Toast notification khusus halaman autentikasi */
+.auth-toast {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    width: min(380px, calc(100vw - 32px));
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 300ms ease, transform 300ms ease;
+}
+
+.auth-toast-success {
+    color: #155724;
+    background-color: #d4edda;
+    border: 1px solid #c3e6cb;
+}
+
+.auth-toast-danger {
+    color: #842029;
+    background-color: #f8d7da;
+    border: 1px solid #f5c2c7;
+}
+
+.auth-toast-hide {
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
 }

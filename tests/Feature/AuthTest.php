@@ -33,7 +33,7 @@ class AuthTest extends TestCase
         $this->get(route('auth.login'))
             ->assertOk()
             ->assertSee('Masuk ke akun Anda')
-            ->assertSee('Email atau NIM')
+            ->assertSee('Masukkan email atau NIM:')
             ->assertSee('Ingat saya');
     }
 

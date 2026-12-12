@@ -22,7 +22,7 @@
     @endphp
 
     <header class="app-header sticky-top">
-        <nav class="navbar navbar-expand-lg bg-white">
+        <nav class="navbar navbar-expand-lg app-navbar">
             <div class="container-fluid px-3 px-lg-4">
                 <button
                     class="btn btn-light border d-lg-none me-2"
@@ -35,9 +35,17 @@
                     <i class="bi bi-list" aria-hidden="true"></i>
                 </button>
 
-                <a class="navbar-brand d-flex align-items-center gap-2 me-auto" href="{{ route('dashboard') }}">
-                    <span class="auth-brand-mark" aria-hidden="true">H</span>
-                    <span class="fw-bold text-primary-emphasis">HIMASI Connect</span>
+                <a class="navbar-brand app-brand d-flex align-items-center gap-3 me-auto" href="{{ route('dashboard') }}">
+                    <img
+                        src="{{ asset('images/branding/LOGO HIMASI.png') }}"
+                        alt="{{ __('Logo HIMASI') }}"
+                        class="app-brand-logo"
+                    >
+
+                    <span class="app-brand-text">
+                        <span class="app-brand-title">HIMASI Connect</span>
+                        <span class="app-brand-subtitle">{{ __('Komunikasi dan Koordinasi HIMASI') }}</span>
+                    </span>
                 </a>
 
                 <div class="d-flex align-items-center gap-2">
@@ -80,6 +88,10 @@
                         class="btn btn-light border theme-toggle"
                         title="{{ __('Aktifkan Dark Mode') }}"
                         aria-label="{{ __('Aktifkan Dark Mode') }}"
+                        data-action-light="{{ __('Aktifkan Light Mode') }}"
+                        data-action-dark="{{ __('Aktifkan Dark Mode') }}"
+                        data-text-light="{{ __('Terang') }}"
+                        data-text-dark="{{ __('Gelap') }}"
                     >
                         <i class="bi bi-moon" aria-hidden="true"></i>
                         <span class="d-none d-md-inline" data-theme-label>{{ __('Gelap') }}</span>

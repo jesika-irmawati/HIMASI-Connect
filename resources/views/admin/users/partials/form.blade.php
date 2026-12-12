@@ -25,7 +25,7 @@
     @endif
 
     <div class="mb-3">
-        <label for="name" class="form-label fw-semibold">
+        <label for="name" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
             {{ __('Nama Lengkap') }} <span class="text-danger">*</span>
         </label>
         <input
@@ -48,7 +48,7 @@
 
     <div class="row g-3 mb-3">
         <div class="col-md-6">
-            <label for="email" class="form-label fw-semibold">
+            <label for="email" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                 {{ __('Email') }} <span class="text-danger">*</span>
             </label>
             <input
@@ -67,31 +67,30 @@
             @enderror
             <div class="form-text">{{ __('Email harus unik dan digunakan untuk login.') }}</div>
         </div>
-
         <div class="col-md-6">
-            <label for="nim" class="form-label fw-semibold">
-                NIM <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
-            </label>
-            <input
-                type="text"
-                class="form-control @error('nim') is-invalid @enderror"
-                id="nim"
-                name="nim"
-                value="{{ old('nim', $managedUser?->nim) }}"
-                maxlength="20"
-                placeholder="{{ __('Contoh: 2021000001') }}"
-                autocomplete="off"
-            >
-            @error('nim')
-                <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
-            <div class="form-text">{{ __('NIM harus unik jika diisi.') }}</div>
-        </div>
+    <label for="nim/nip" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
+        NIM / NIP <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
+    </label>
+    <input
+        type="text"
+        class="form-control @error('nim/nip') is-invalid @enderror"
+        id="nim/nip"
+        name="nim/nip"
+        value="{{ old('nim/nip', $managedUser ? $managedUser->{'nim/nip'} : '') }}"
+        maxlength="20"
+        placeholder="{{ __('Masukkan NIM atau NIP') }}"
+        autocomplete="off"
+    >
+    @error('nim/nip')
+        <div class="invalid-feedback">{{ $message }}</div>
+    @enderror
+    <div class="form-text">{{ __('NIM untuk mahasiswa atau NIP untuk dosen. Nomor harus unik jika diisi.') }}</div>
+</div>
     </div>
 
     <div class="row g-3 mb-3">
         <div class="col-md-6">
-            <label for="no_hp" class="form-label fw-semibold">
+            <label for="no_hp" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                 {{ __('Nomor HP') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
             </label>
             <input
@@ -110,7 +109,7 @@
         </div>
 
         <div class="col-md-6">
-            <label for="prodi" class="form-label fw-semibold">
+            <label for="prodi" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                 {{ __('Program Studi') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
             </label>
             <input
@@ -131,7 +130,7 @@
 
     <div class="row g-3 mb-3">
         <div class="col-md-6">
-            <label for="role_id" class="form-label fw-semibold">
+            <label for="role_id" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                 {{ __('Peran') }} <span class="text-danger">*</span>
             </label>
 
@@ -172,7 +171,7 @@
         </div>
 
         <div class="col-md-6">
-            <label for="position" class="form-label fw-semibold">
+            <label for="position" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                 {{ __('Jabatan') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
             </label>
             <input
@@ -220,7 +219,7 @@
 
         <div class="row g-3 mb-4">
             <div class="col-md-6">
-                <label for="password" class="form-label fw-semibold">
+                <label for="password" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                     {{ __('Kata Sandi') }} <span class="text-danger">*</span>
                 </label>
                 <input
@@ -238,7 +237,7 @@
             </div>
 
             <div class="col-md-6">
-                <label for="password_confirmation" class="form-label fw-semibold">
+                <label for="password_confirmation" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                     {{ __('Konfirmasi Kata Sandi') }} <span class="text-danger">*</span>
                 </label>
                 <input
@@ -258,16 +257,19 @@
     @endif
 
     <div class="d-flex flex-wrap gap-2">
-        <button type="submit" class="btn btn-primary">
+    <button
+    type="submit"
+    class="btn btn-himasi-pink text-white fw-bold"
+>
             <i class="bi bi-save me-1" aria-hidden="true"></i>
             {{ $isEdit ? __('Simpan Perubahan') : __('Simpan Pengguna') }}
         </button>
 
         <a
-            href="{{ $isEdit ? route('admin.users.show', $managedUser) : route('admin.users.index') }}"
-            class="btn btn-outline-secondary"
-        >
-            {{ __('Batal') }}
-        </a>
+    href="{{ route('admin.users.index') }}"
+    class="btn btn-outline-secondary"
+>
+    {{ __('Batal') }}
+</a>
     </div>
 </form>

@@ -3,19 +3,12 @@
 @section('title', __('Buat Pengumuman — HIMASI Connect'))
 
 @section('content')
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('announcements.index') }}">{{ __('Pengumuman Kegiatan') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ __('Buat Pengumuman') }}</li>
-        </ol>
-    </nav>
 
     <section class="card dashboard-hero mb-4">
         <div class="card-body p-4 p-lg-5">
             <span class="badge rounded-pill text-bg-light border mb-3">{{ __('Pengumuman') }}</span>
             <h1 class="h2 fw-bold mb-2">{{ __('Buat Pengumuman Baru') }}</h1>
-            <p class="text-secondary mb-0">
+            <p class="mb-0" style="color: #163A8A;">
                 {{ __('Susun informasi resmi organisasi. Pengumuman akan tersimpan sebagai draf dan dapat diterbitkan setelah ditinjau.') }}
             </p>
         </div>

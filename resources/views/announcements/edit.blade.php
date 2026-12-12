@@ -3,18 +3,7 @@
 @section('title', __('Edit Pengumuman — HIMASI Connect'))
 
 @section('content')
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('announcements.index') }}">{{ __('Pengumuman Kegiatan') }}</a></li>
-            <li class="breadcrumb-item">
-                <a href="{{ route('announcements.show', $announcement) }}">
-                    {{ \Illuminate\Support\Str::limit($announcement->title, 40) }}
-                </a>
-            </li>
-            <li class="breadcrumb-item active" aria-current="page">{{ __('Edit') }}</li>
-        </ol>
-    </nav>
+    
 
     <section class="card dashboard-hero mb-4">
         <div class="card-body p-4 p-lg-5">

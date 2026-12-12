@@ -10,12 +10,6 @@
             || $status !== null;
     @endphp
 
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ __('Manajemen Pengguna dan Hak Akses') }}</li>
-        </ol>
-    </nav>
 
     @if (session('status'))
         <div class="alert alert-success" role="status">
@@ -37,24 +31,28 @@
                 <div>
                     <span class="badge rounded-pill text-bg-light border mb-3">{{ __('Pengguna & Hak Akses') }}</span>
                     <h1 class="h2 fw-bold mb-2">{{ __('Manajemen Pengguna dan Hak Akses') }}</h1>
-                    <p class="text-secondary mb-0">
+                    <p class="mb-0" style="color: #163A8A;">
                         {{ __('Kelola akun, peran, jabatan, dan status akses pengguna HIMASI Connect.') }}
                     </p>
                 </div>
 
                 <div class="text-lg-end">
-                    <span class="badge text-bg-light border">
-                        <i class="bi bi-people me-1" aria-hidden="true"></i>
-                        {{ __(':count pengguna', ['count' => $users->total()]) }}
-                    </span>
-
-                    @can('create', App\Models\User::class)
-                        <a href="{{ route('admin.users.create') }}" class="btn btn-primary mt-3">
-                            <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
-                            {{ __('Tambah Pengguna') }}
-                        </a>
-                    @endcan
-                </div>
+    @if (request('from') === 'roles')
+        <a href="{{ route('admin.roles.index') }}"
+           class="btn fw-bold text-white mt-3"
+           style="background-color: #163A8A; border-color: #163A8A;">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+            {{ __('Kembali') }}
+        </a>
+    @else
+        @can('create', App\Models\User::class)
+            <a href="{{ route('admin.users.create') }}" class="btn btn-himasi-pink text-white fw-bold mt-3">
+                <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
+                {{ __('Tambah Pengguna') }}
+            </a>
+        @endcan
+    @endif
+</div>
             </div>
         </div>
     </section>
@@ -88,7 +86,7 @@
                             id="search"
                             name="search"
                             value="{{ $search }}"
-                            placeholder="{{ __('Cari nama, email, NIM, no. HP, atau prodi...') }}"
+                            placeholder="{{ __('Cari nama, email, atau NIM/NIP...') }}"
                         >
                     </div>
                 </div>
@@ -132,18 +130,18 @@
                     </select>
                 </div>
 
-                <div class="col-6 col-lg-2 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary flex-grow-1">
-                        <i class="bi bi-funnel me-1" aria-hidden="true"></i>
-                        {{ __('Terapkan') }}
-                    </button>
+                <div class="col-6 col-lg-2 d-flex flex-column gap-2">
+    @if ($hasFilter)
+        <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary w-100">
+            {{ __('Reset') }}
+        </a>
+    @endif
 
-                    @if ($hasFilter)
-                        <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">
-                            {{ __('Reset') }}
-                        </a>
-                    @endif
-                </div>
+    <button type="submit" class="btn btn-primary activities-apply-button w-100">
+        <i class="bi bi-funnel me-1" aria-hidden="true"></i>
+        {{ __('Terapkan') }}
+    </button>
+</div>
             </form>
         </div>
     </section>
@@ -162,156 +160,175 @@
                             @endif
                         </p>
                     </div>
+                </div>
 
-                    @if ($users->count() > 0)
-                        <span class="badge rounded-pill text-bg-light border">
-                            {{ __(':from–:to dari :total', ['from' => $users->firstItem(), 'to' => $users->lastItem(), 'total' => $users->total()]) }}
+                <div class="p-3">
+    @forelse ($users as $managedUser)
+        <article class="border rounded-3 p-3 p-md-4 mb-3">
+            <div class="d-flex flex-column gap-3">
+
+                {{-- Pengguna --}}
+                <div class="row g-2 align-items-center">
+                    <div class="col-4 col-md-3">
+                        <span class="small fw-semibold text-secondary">{{ __('Pengguna') }}</span>
+                    </div>
+                    <div class="col-8 col-md-9">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="avatar-initial flex-shrink-0" aria-hidden="true">
+                                {{ mb_substr($managedUser->name, 0, 1) }}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="fw-semibold">{{ $managedUser->name }}</div>
+                                <div class="small text-secondary text-break">{{ $managedUser->email }}</div>
+                                @if ($managedUser->{'nim/nip'})
+                                 <div class="small text-secondary"> NIM / NIP {{ $managedUser->{'nim/nip'} }} </div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Peran --}}
+                <div class="row g-2 align-items-center">
+                    <div class="col-4 col-md-3">
+                        <span class="small fw-semibold text-secondary">{{ __('Peran') }}</span>
+                    </div>
+                    <div class="col-8 col-md-9">
+                        <span class="badge text-bg-light border">
+                            {{ $managedUser->role?->name ?? __('Tanpa Peran') }}
                         </span>
-                    @endif
+                    </div>
                 </div>
 
-                <div class="table-responsive">
-                    <table class="table align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th scope="col">{{ __('Pengguna') }}</th>
-                                <th scope="col">{{ __('Peran & Jabatan') }}</th>
-                                <th scope="col">{{ __('Status') }}</th>
-                                <th scope="col">{{ __('Terakhir Masuk') }}</th>
-                                <th scope="col" class="text-end">{{ __('Aksi') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($users as $managedUser)
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-3">
-                                            <span class="avatar-initial" aria-hidden="true">
-                                                {{ mb_substr($managedUser->name, 0, 1) }}
-                                            </span>
-                                            <div class="min-w-0">
-                                                <div class="fw-semibold">{{ $managedUser->name }}</div>
-                                                <div class="small text-secondary text-break">{{ $managedUser->email }}</div>
-                                                @if ($managedUser->nim)
-                                                    <div class="small text-secondary">NIM {{ $managedUser->nim }}</div>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <span class="badge text-bg-light border">
-                                            {{ $managedUser->role?->name ?? __('Tanpa Peran') }}
-                                        </span>
-
-                                        @if ($managedUser->position)
-                                            <div class="small text-secondary mt-1">{{ $managedUser->position }}</div>
-                                        @else
-                                            <div class="small text-secondary mt-1">{{ __('Tanpa jabatan') }}</div>
-                                        @endif
-                                    </td>
-
-                                    <td>
-                                        @if ($managedUser->is_active)
-                                            <span class="badge text-bg-success">
-                                                <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
-                                                {{ __('Aktif') }}
-                                            </span>
-                                        @else
-                                            <span class="badge text-bg-secondary">
-                                                <i class="bi bi-slash-circle me-1" aria-hidden="true"></i>
-                                                {{ __('Nonaktif') }}
-                                            </span>
-                                        @endif
-                                    </td>
-
-                                    <td class="small text-secondary">
-                                        {{ $managedUser->last_login_at?->locale(app()->getLocale())->translatedFormat('d M Y, H:i') ?? __('Belum pernah') }}
-                                    </td>
-
-                                    <td class="text-end">
-                                        <div class="d-flex flex-wrap justify-content-end gap-2">
-                                            <a
-                                                href="{{ route('admin.users.show', $managedUser) }}"
-                                                class="btn btn-sm btn-outline-primary"
-                                            >
-                                                <i class="bi bi-eye me-1" aria-hidden="true"></i>
-                                                {{ __('Detail') }}
-                                            </a>
-
-                                            @can('update', $managedUser)
-                                                <a
-                                                    href="{{ route('admin.users.edit', $managedUser) }}"
-                                                    class="btn btn-sm btn-outline-secondary"
-                                                >
-                                                    <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
-                                                    {{ __('Edit') }}
-                                                </a>
-                                            @endcan
-
-                                            @can('toggleActive', $managedUser)
-                                                <x-confirm-modal
-                                                    id="toggle-user-{{ $managedUser->id }}"
-                                                    action="{{ route('admin.users.toggle-active', $managedUser) }}"
-                                                    method="PATCH"
-                                                    title="{{ __('Ubah status akun') }}"
-                                                    message="{{ $managedUser->is_active ? __('Nonaktifkan akun ini? Pengguna tidak akan dapat masuk sampai akun diaktifkan kembali.') : __('Aktifkan akun ini kembali?') }}"
-                                                    confirm-label="{{ $managedUser->is_active ? __('Nonaktifkan') : __('Aktifkan') }}"
-                                                    confirm-icon="{{ $managedUser->is_active ? 'bi-person-dash' : 'bi-person-check' }}"
-                                                    confirm-variant="{{ $managedUser->is_active ? 'danger' : 'success' }}"
-                                                    trigger-label="{{ $managedUser->is_active ? __('Nonaktifkan') : __('Aktifkan') }}"
-                                                    trigger-icon="{{ $managedUser->is_active ? 'bi-person-dash' : 'bi-person-check' }}"
-                                                    trigger-class="btn btn-sm {{ $managedUser->is_active ? 'btn-outline-danger' : 'btn-outline-success' }}"
-                                                />
-                                            @endcan
-
-                                            @can('resetPassword', $managedUser)
-                                                <x-confirm-modal
-                                                    id="reset-password-user-{{ $managedUser->id }}"
-                                                    action="{{ route('admin.users.reset-password', $managedUser) }}"
-                                                    title="{{ __('Kirim tautan reset password') }}"
-                                                    message="{{ __('Kirim tautan reset password ke :email?', ['email' => $managedUser->email]) }}"
-                                                    confirm-label="{{ __('Kirim') }}"
-                                                    confirm-icon="bi-key"
-                                                    confirm-variant="secondary"
-                                                    trigger-label="{{ __('Reset Password') }}"
-                                                    trigger-icon="bi-key"
-                                                    trigger-class="btn btn-sm btn-outline-secondary"
-                                                />
-                                            @endcan
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5">
-                                        <div class="text-center py-5">
-                                            <i class="bi bi-people display-5 text-secondary" aria-hidden="true"></i>
-                                            <h2 class="h5 mt-3">{{ __('Belum ada pengguna') }}</h2>
-                                            <p class="text-secondary mb-3">
-                                                {{ $hasFilter ? __('Tidak ada pengguna yang cocok dengan pencarian atau filter.') : __('Belum ada akun pengguna yang tersimpan.') }}
-                                            </p>
-
-                                            @if ($hasFilter)
-                                                <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">
-                                                    {{ __('Tampilkan semua pengguna') }}
-                                                </a>
-                                            @else
-                                                @can('create', App\Models\User::class)
-                                                    <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
-                                                        <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
-                                                        {{ __('Tambah Pengguna') }}
-                                                    </a>
-                                                @endcan
-                                            @endif
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+                {{-- Jabatan --}}
+                <div class="row g-2 align-items-center">
+                    <div class="col-4 col-md-3">
+                        <span class="small fw-semibold text-secondary">{{ __('Jabatan') }}</span>
+                    </div>
+                    <div class="col-8 col-md-9">
+                        <span class="small">
+                            {{ $managedUser->position ?: __('Tanpa jabatan') }}
+                        </span>
+                    </div>
                 </div>
 
+                {{-- Status --}}
+                <div class="row g-2 align-items-center">
+                    <div class="col-4 col-md-3">
+                        <span class="small fw-semibold text-secondary">{{ __('Status') }}</span>
+                    </div>
+                    <div class="col-8 col-md-9">
+                        @if ($managedUser->is_active)
+                            <span class="badge text-bg-success">
+                                <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                                {{ __('Aktif') }}
+                            </span>
+                        @else
+                            <span class="badge text-bg-secondary">
+                                <i class="bi bi-slash-circle me-1" aria-hidden="true"></i>
+                                {{ __('Nonaktif') }}
+                            </span>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- Terakhir Masuk --}}
+                <div class="row g-2 align-items-center">
+                    <div class="col-4 col-md-3">
+                        <span class="small fw-semibold text-secondary">{{ __('Terakhir Masuk') }}</span>
+                    </div>
+                    <div class="col-8 col-md-9">
+                        <span class="small text-secondary">
+                            {{ $managedUser->last_login_at?->locale(app()->getLocale())->translatedFormat('d M Y, H:i') ?? __('Belum pernah') }}
+                        </span>
+                    </div>
+                </div>
+
+                {{-- Aksi --}}
+                <div class="row g-2 align-items-start">
+                    <div class="col-4 col-md-3">
+                        <span class="small fw-semibold text-secondary">{{ __('Aksi') }}</span>
+                    </div>
+                    <div class="col-8 col-md-9">
+                        <div class="d-flex flex-wrap gap-2">
+                            <a
+                                href="{{ route('admin.users.show', $managedUser) }}"
+                                class="btn btn-sm activities-detail-button"
+                                
+                            >
+                                <i class="bi bi-eye me-1" aria-hidden="true"></i>
+                                {{ __('Detail') }}
+                            </a>
+
+                            @can('update', $managedUser)
+                                <a
+                                    href="{{ route('admin.users.edit', $managedUser) }}"
+                                    class="btn btn-sm announcements-archive-button"
+                                >
+                                    <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
+                                    {{ __('Edit') }}
+                                </a>
+                            @endcan
+
+                            @can('toggleActive', $managedUser)
+                                <x-confirm-modal
+                                    id="toggle-user-{{ $managedUser->id }}"
+                                    action="{{ route('admin.users.toggle-active', $managedUser) }}"
+                                    method="PATCH"
+                                    title="{{ __('Ubah status akun') }}"
+                                    message="{{ $managedUser->is_active ? __('Nonaktifkan akun ini? Pengguna tidak akan dapat masuk sampai akun diaktifkan kembali.') : __('Aktifkan akun ini kembali?') }}"
+                                    confirm-label="{{ $managedUser->is_active ? __('Nonaktifkan') : __('Aktifkan') }}"
+                                    confirm-icon="{{ $managedUser->is_active ? 'bi-person-dash' : 'bi-person-check' }}"
+                                    confirm-variant="{{ $managedUser->is_active ? 'danger' : 'success' }}"
+                                    trigger-label="{{ $managedUser->is_active ? __('Nonaktifkan') : __('Aktifkan') }}"
+                                    trigger-icon="{{ $managedUser->is_active ? 'bi-person-dash' : 'bi-person-check' }}"
+                                    trigger-class="btn btn-sm {{ $managedUser->is_active ? 'btn-outline-danger' : 'btn-outline-success' }}"
+                                />
+                            @endcan
+
+                            @can('resetPassword', $managedUser)
+                                <x-confirm-modal
+                                    id="reset-password-user-{{ $managedUser->id }}"
+                                    action="{{ route('admin.users.reset-password', $managedUser) }}"
+                                    title="{{ __('Kirim tautan reset password') }}"
+                                    message="{{ __('Kirim tautan reset password ke :email?', ['email' => $managedUser->email]) }}"
+                                    confirm-label="{{ __('Kirim') }}"
+                                    confirm-icon="bi-key"
+                                    confirm-variant="secondary"
+                                    trigger-label="{{ __('Buat Sandi') }}"
+                                    trigger-icon="bi-key"
+                                    trigger-class="btn btn-sm btn-outline-success"
+                                />
+                            @endcan
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </article>
+    @empty
+        <div class="text-center py-5">
+            <i class="bi bi-people display-5 text-secondary" aria-hidden="true"></i>
+            <h2 class="h5 mt-3">{{ __('Belum ada pengguna') }}</h2>
+            <p class="text-secondary mb-3">
+                {{ $hasFilter ? __('Tidak ada pengguna yang cocok dengan pencarian atau filter.') : __('Belum ada akun pengguna yang tersimpan.') }}
+            </p>
+
+            @if ($hasFilter)
+                <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">
+                    {{ __('Tampilkan semua pengguna') }}
+                </a>
+            @else
+                @can('create', App\Models\User::class)
+                    <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
+                        <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
+                        {{ __('Tambah Pengguna') }}
+                    </a>
+                @endcan
+            @endif
+        </div>
+    @endforelse
+</div>
                 @if ($users->hasPages())
                     <div class="card-body border-top">
                         {{ $users->links() }}

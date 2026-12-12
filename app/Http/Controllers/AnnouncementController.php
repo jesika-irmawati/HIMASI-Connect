@@ -161,7 +161,7 @@ class AnnouncementController extends Controller
 
         return redirect()
             ->route('announcements.show', $announcement)
-            ->with('status', 'Pengumuman berhasil disimpan sebagai draf.');
+            ->with('status', __('Pengumuman berhasil disimpan sebagai draf.'));
     }
 
     /**
@@ -234,7 +234,7 @@ class AnnouncementController extends Controller
 
         return redirect()
             ->route('announcements.show', $announcement)
-            ->with('status', 'Pengumuman berhasil diperbarui.');
+            ->with('status', __('Pengumuman berhasil diperbarui.'));
     }
 
     /**
@@ -251,7 +251,7 @@ class AnnouncementController extends Controller
 
         return redirect()
             ->route('announcements.index')
-            ->with('status', 'Pengumuman berhasil dihapus.');
+            ->with('status', __('Pengumuman berhasil dihapus.'));
     }
 
     /**
@@ -268,7 +268,7 @@ class AnnouncementController extends Controller
 
         return redirect()
             ->route('announcements.show', $announcement)
-            ->with('status', 'Pengumuman berhasil diterbitkan.');
+            ->with('status', __('Pengumuman berhasil diterbitkan.'));
     }
 
     /**
@@ -282,7 +282,7 @@ class AnnouncementController extends Controller
 
         return redirect()
             ->route('announcements.show', $announcement)
-            ->with('status', 'Pengumuman berhasil diarsipkan.');
+            ->with('status', __('Pengumuman berhasil diarsipkan.'));
     }
 
     /**
@@ -299,7 +299,7 @@ class AnnouncementController extends Controller
         $path = $file->storeAs(self::IMAGE_DIRECTORY, $file->hashName(), self::IMAGE_DISK);
 
         if (! is_string($path)) {
-            throw new RuntimeException('Gambar pengumuman gagal disimpan.');
+            throw new RuntimeException(__('Gambar pengumuman gagal disimpan.'));
         }
 
         return $path;
@@ -359,9 +359,9 @@ class AnnouncementController extends Controller
     private function statusOptions(): array
     {
         return [
-            'draft' => 'Draf',
-            'published' => 'Terbit',
-            'archived' => 'Arsip',
+            'draft' => __('Draf'),
+            'published' => __('Terbit'),
+            'archived' => __('Arsip'),
         ];
     }
 }

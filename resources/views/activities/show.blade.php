@@ -5,7 +5,7 @@
 @section('content')
     @php
         $statusBadges = [
-            'upcoming' => ['label' => __('Akan datang'), 'class' => 'text-bg-primary', 'icon' => 'bi-hourglass-split'],
+            'upcoming' => ['label' => __('Akan datang'), 'class' => 'text-bg-navy', 'icon' => 'bi-hourglass-split'],
             'ongoing' => ['label' => __('Berlangsung'), 'class' => 'text-bg-success', 'icon' => 'bi-broadcast'],
             'completed' => ['label' => __('Selesai'), 'class' => 'text-bg-secondary', 'icon' => 'bi-check2-circle'],
             'cancelled' => ['label' => __('Dibatalkan'), 'class' => 'text-bg-danger', 'icon' => 'bi-x-circle'],
@@ -17,14 +17,6 @@
             'icon' => 'bi-circle',
         ];
     @endphp
-
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('activities.index') }}">{{ __('Manajemen Kegiatan') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ \Illuminate\Support\Str::limit($activity->title, 50) }}</li>
-        </ol>
-    </nav>
 
     @if (session('status'))
         <div class="alert alert-success" role="status">
@@ -61,32 +53,11 @@
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ route('activities.index') }}" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-                        {{ __('Kembali') }}
-                    </a>
-
-                    @if ($canUpdate)
-                        <a href="{{ route('activities.edit', $activity) }}" class="btn btn-primary">
-                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
-                            {{ __('Edit') }}
-                        </a>
-                    @endif
-
-                    @if ($canDelete)
-                        <x-confirm-modal
-                            id="delete-activity-{{ $activity->id }}"
-                            action="{{ route('activities.destroy', $activity) }}"
-                            method="DELETE"
-                            title="{{ __('Hapus kegiatan') }}"
-                            message="{{ __('Hapus kegiatan ini? Tindakan ini tidak dapat dibatalkan.') }}"
-                            confirm-label="{{ __('Hapus') }}"
-                            confirm-icon="bi-trash"
-                            trigger-label="{{ __('Hapus') }}"
-                            trigger-icon="bi-trash"
-                            trigger-class="btn btn-outline-danger"
-                        />
-                    @endif
+                <a href="{{ route('activities.index') }}" class="btn fw-bold"
+    style="background-color: #F2A7C3; color: #fff; border-color: #F2A7C3;">
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+    {{ __('Kembali') }}
+</a>
                 </div>
             </div>
         </div>
@@ -131,7 +102,8 @@
 
                         @if ($canManageTasks)
                             <button
-                                class="btn btn-primary btn-sm"
+                                class="btn fw-bold"
+style="background-color: #163A8A; color: #fff; border-color: #163A8A;"
                                 type="button"
                                 data-bs-toggle="collapse"
                                 data-bs-target="#taskCreateForm"
@@ -184,7 +156,7 @@
                                     @php
                                         $taskBadges = [
                                             'todo' => ['label' => __('Belum dikerjakan'), 'class' => 'text-bg-secondary'],
-                                            'in_progress' => ['label' => __('Sedang dikerjakan'), 'class' => 'text-bg-primary'],
+                                            'in_progress' => ['label' => __('Sedang dikerjakan'), 'class' => 'text-bg-success'],
                                             'done' => ['label' => __('Selesai'), 'class' => 'text-bg-success'],
                                             'cancelled' => ['label' => __('Dibatalkan'), 'class' => 'text-bg-danger'],
                                         ];
@@ -241,7 +213,7 @@
                                             @if ($canManageTasks)
                                                 <div class="d-flex flex-wrap gap-2 align-items-start">
                                                     <button
-                                                        class="btn btn-sm btn-outline-primary"
+                                                       class="btn btn-sm announcements-archive-button"
                                                         type="button"
                                                         data-bs-toggle="collapse"
                                                         data-bs-target="#taskEdit{{ $task->id }}"
@@ -302,10 +274,14 @@
 
                     <div class="card-body">
                         @if (auth()->user()?->hasPermission('voting.view'))
-                            <a href="{{ route('voting.show', $activity->voting) }}" class="btn btn-outline-primary">
-                                <i class="bi bi-check2-square me-1" aria-hidden="true"></i>
-                                {{ __('Lihat Voting: :title', ['title' => $activity->voting->title]) }}
-                            </a>
+                        <a href="{{ route('voting.show', [
+    'voting' => $activity->voting,
+'return_to_activity' => route('activities.show', $activity),
+]) }}"
+    class="btn activities-detail-button">
+    <i class="bi bi-check2-square me-1" aria-hidden="true"></i>
+    {{ __('Lihat Voting: :title', ['title' => $activity->voting->title]) }}
+</a>
                         @else
                             <p class="mb-0">{{ $activity->voting->title }}</p>
                         @endif

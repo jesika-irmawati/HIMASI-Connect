@@ -4,18 +4,16 @@
     'badge' => null,
     'crumb' => null,
     'actionsClass' => 'text-lg-end',
+    'showHome' => true,
 ])
 
 @php
     $crumb ??= $title;
 @endphp
 
-<nav aria-label="breadcrumb" class="mb-3">
-    <ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{{ $crumb }}</li>
-    </ol>
-</nav>
+@if ($showHome)
+
+@endif
 
 @if (isset($alerts) && trim((string) $alerts) !== '')
     {{ $alerts }}
@@ -32,7 +30,8 @@
                 <h1 class="h2 fw-bold mb-2">{{ $title }}</h1>
 
                 @if ($description)
-                    <p class="text-secondary mb-0">{{ $description }}</p>
+                <p class="mb-0" style="color: #163A8A;">
+                {{ $description }}</p>
                 @endif
             </div>
 

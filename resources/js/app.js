@@ -24,8 +24,14 @@ function paintToggle(theme) {
         return;
     }
 
+    const labels = {
+        actionLight: toggle.dataset.actionLight || 'Aktifkan Light Mode',
+        actionDark: toggle.dataset.actionDark || 'Aktifkan Dark Mode',
+        textLight: toggle.dataset.textLight || 'Terang',
+        textDark: toggle.dataset.textDark || 'Gelap',
+    };
     const isDark = theme === 'dark';
-    const label = isDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode';
+    const label = isDark ? labels.actionLight : labels.actionDark;
 
     toggle.setAttribute('title', label);
     toggle.setAttribute('aria-label', label);
@@ -38,7 +44,7 @@ function paintToggle(theme) {
 
     const text = toggle.querySelector('[data-theme-label]');
     if (text) {
-        text.textContent = isDark ? 'Terang' : 'Gelap';
+        text.textContent = isDark ? labels.textLight : labels.textDark;
     }
 }
 
@@ -74,3 +80,13 @@ if (!storedTheme() && window.matchMedia) {
         media.addListener(followSystem);
     }
 }
+// Toast notification khusus halaman autentikasi.
+document.querySelectorAll('[data-auth-toast]').forEach((toast) => {
+    window.setTimeout(() => {
+        toast.classList.add('auth-toast-hide');
+
+        window.setTimeout(() => {
+            toast.remove();
+        }, 300);
+    }, 4000);
+});

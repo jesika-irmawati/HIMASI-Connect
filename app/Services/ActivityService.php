@@ -208,7 +208,7 @@ class ActivityService
         try {
             $this->notifications->notifyTaskAssigned($task);
         } catch (Throwable $exception) {
-            Log::error('Gagal membuat notifikasi penugasan kegiatan.', [
+            Log::error(__('Gagal membuat notifikasi penugasan kegiatan.'), [
                 'task_id' => $task->getKey(),
                 'user_id' => $task->user_id,
                 'exception' => $exception,
@@ -228,7 +228,7 @@ class ActivityService
         $path = $image->storeAs(self::IMAGE_DIRECTORY, $image->hashName(), self::IMAGE_DISK);
 
         if (! is_string($path)) {
-            throw new RuntimeException('Gambar kegiatan gagal disimpan.');
+            throw new RuntimeException(__('Gambar kegiatan gagal disimpan.'));
         }
 
         return $path;

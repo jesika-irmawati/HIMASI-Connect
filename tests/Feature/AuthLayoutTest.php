@@ -22,15 +22,15 @@ class AuthLayoutTest extends TestCase
             ->assertOk()
             ->assertSee($logo, false)
             ->assertSee($photo, false)
-            ->assertSee('auth-hero-logo', false)
-            ->assertSee('auth-hero-photo', false)
+            ->assertSee('auth-hero-background', false)
             ->assertSee('auth-brand-logo', false)
-            ->assertSee('class="col-12 col-lg-6"', false)
+            ->assertSee('auth-layout', false)
             ->assertSee('Masuk ke akun Anda')
-            ->assertSee('Email atau NIM')
+            ->assertSee('Masukkan email atau NIM:')
             ->assertSee('Ingat saya')
             ->assertSee('Lupa kata sandi?')
-            ->assertDontSee('d-none d-lg-block', false);
+            ->assertDontSee('d-none d-lg-block', false)
+            ->assertDontSee('href="'.route('locale.update', 'en').'"', false);
     }
 
     public function test_forgot_password_page_uses_the_same_branding(): void
@@ -50,10 +50,11 @@ class AuthLayoutTest extends TestCase
             $this->assertStringContainsString("@extends('layouts.auth')", $source);
             $this->assertStringNotContainsString('<!DOCTYPE html>', $source);
             $this->assertStringNotContainsString('@vite(', $source);
-            $this->assertStringNotContainsString('auth.google', $source);
+            $this->assertStringNotContainsString('Socialite', $source);
         }
 
         $login = (string) file_get_contents(resource_path('views/auth/login.blade.php'));
         $this->assertStringContainsString("@section('google')", $login);
+        $this->assertStringContainsString("route('auth.google.redirect')", $login);
     }
 }

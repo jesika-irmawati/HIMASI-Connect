@@ -41,10 +41,10 @@ class UpdateRolePermissionsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'permissions.array' => 'Daftar hak akses tidak valid.',
-            'permissions.*.integer' => 'Hak akses yang dipilih tidak valid.',
-            'permissions.*.distinct' => 'Hak akses yang dipilih tidak boleh duplikat.',
-            'permissions.*.exists' => 'Hak akses yang dipilih tidak ditemukan.',
+            'permissions.array' => __('Daftar hak akses tidak valid.'),
+            'permissions.*.integer' => __('Hak akses yang dipilih tidak valid.'),
+            'permissions.*.distinct' => __('Hak akses yang dipilih tidak boleh duplikat.'),
+            'permissions.*.exists' => __('Hak akses yang dipilih tidak ditemukan.'),
         ];
     }
 }

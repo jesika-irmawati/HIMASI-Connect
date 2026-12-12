@@ -18,10 +18,11 @@ class LocaleSwitchTest extends TestCase
         $this->get(route('auth.login'))
             ->assertOk()
             ->assertSee('Masuk ke akun Anda')
-            ->assertSee('Email atau NIM');
+            ->assertSee('Masukkan email atau NIM:')
+            ->assertSee('Ingat saya');
     }
 
-    public function test_switching_to_english_updates_session_cookie_and_pages(): void
+    public function test_switching_to_english_updates_session_and_cookie_but_login_stays_indonesian(): void
     {
         $this->from(route('auth.login'))
             ->get(route('locale.update', 'en'))
@@ -31,10 +32,9 @@ class LocaleSwitchTest extends TestCase
 
         $this->get(route('auth.login'))
             ->assertOk()
-            ->assertSee('Sign in to your account')
-            ->assertSee('Email or NIM')
-            ->assertSee('Remember me')
-            ->assertDontSee('Masuk ke akun Anda');
+            ->assertSee('Masuk ke akun Anda')
+            ->assertSee('Masukkan email atau NIM:')
+            ->assertDontSee('Sign in to your account');
     }
 
     public function test_locale_persists_across_navigation_and_can_be_restored(): void
@@ -90,5 +90,36 @@ class LocaleSwitchTest extends TestCase
             ->assertSee('Page not found')
             ->assertSee('Back to Home')
             ->assertSee('data-bs-theme="light"', false);
+    }
+
+    public function test_login_page_has_no_language_switcher(): void
+    {
+        $this->get(route('auth.login'))
+            ->assertOk()
+            ->assertDontSee('href="'.route('locale.update', 'id').'"', false)
+            ->assertDontSee('href="'.route('locale.update', 'en').'"', false);
+    }
+
+    public function test_login_page_is_indonesian_even_when_english_is_stored(): void
+    {
+        $this->withUnencryptedCookie('himasi_locale', 'en')
+            ->withSession(['locale' => 'en'])
+            ->get(route('auth.login'))
+            ->assertOk()
+            ->assertSee('Masuk ke akun Anda')
+            ->assertDontSee('Sign in to your account');
+    }
+
+    public function test_session_choice_takes_precedence_over_a_stale_cookie(): void
+    {
+        $user = $this->createUserWithPermissions(['profile.view']);
+
+        $this->withUnencryptedCookie('himasi_locale', 'id')
+            ->withSession(['locale' => 'en'])
+            ->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Home')
+            ->assertDontSee('Beranda');
     }
 }

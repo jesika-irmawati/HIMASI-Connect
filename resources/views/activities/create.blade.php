@@ -3,19 +3,13 @@
 @section('title', __('Buat Kegiatan — HIMASI Connect'))
 
 @section('content')
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('activities.index') }}">{{ __('Manajemen Kegiatan') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ __('Buat Kegiatan') }}</li>
-        </ol>
-    </nav>
+
 
     <section class="card dashboard-hero mb-4">
         <div class="card-body p-4 p-lg-5">
             <span class="badge rounded-pill text-bg-light border mb-3">{{ __('Kegiatan') }}</span>
             <h1 class="h2 fw-bold mb-2">{{ __('Buat Kegiatan Baru') }}</h1>
-            <p class="text-secondary mb-0">
+            <p class="mb-0" style="color: #163A8A;">
                 {{ __('Lengkapi informasi kegiatan agar seluruh pengguna dapat mengikuti jadwal dan persiapannya.') }}
             </p>
         </div>

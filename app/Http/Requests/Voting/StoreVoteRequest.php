@@ -38,8 +38,8 @@ class StoreVoteRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'voting_option_id.required' => 'Pilih salah satu jawaban sebelum mengirim suara.',
-            'voting_option_id.integer' => 'Pilihan jawaban tidak valid.',
+            'voting_option_id.required' => __('Pilih salah satu jawaban sebelum mengirim suara.'),
+            'voting_option_id.integer' => __('Pilihan jawaban tidak valid.'),
         ];
     }
 }

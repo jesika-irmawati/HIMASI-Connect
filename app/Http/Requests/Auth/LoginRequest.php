@@ -61,12 +61,12 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'login.required' => 'Kolom email atau NIM wajib diisi.',
-            'login.string' => 'Kolom email atau NIM harus berupa teks.',
-            'login.max' => 'Kolom email atau NIM tidak boleh lebih dari :max karakter.',
-            'password.required' => 'Kolom kata sandi wajib diisi.',
-            'password.string' => 'Kolom kata sandi harus berupa teks.',
-            'remember.boolean' => 'Pilihan ingat saya tidak valid.',
+            'login.required' => __('Kolom email atau NIM/NIP wajib diisi.'),
+            'login.string' => __('Kolom email atau NIM/NIP harus berupa teks.'),
+            'login.max' => __('Kolom email atau NIM/NIP tidak boleh lebih dari :max karakter.'),
+            'password.required' => __('Kolom kata sandi wajib diisi.'),
+            'password.string' => __('Kolom kata sandi harus berupa teks.'),
+            'remember.boolean' => __('Pilihan ingat saya tidak valid.'),
         ];
     }
 
@@ -121,7 +121,7 @@ class LoginRequest extends FormRequest
      */
     protected function loginField(): string
     {
-        return str_contains($this->string('login')->toString(), '@') ? 'email' : 'nim';
+        return str_contains($this->string('login')->toString(), '@') ? 'email' : 'nim/nip';
     }
 
     /**

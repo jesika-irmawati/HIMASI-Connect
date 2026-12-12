@@ -115,10 +115,10 @@ class UserModelTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
         $this->seed(UserSeeder::class);
 
-        $superUser = User::where('email', 'superuser@himasi.test')->firstOrFail();
-        $pengurus = User::where('email', 'pengurus@himasi.test')->firstOrFail();
-        $anggota = User::where('email', 'anggota@himasi.test')->firstOrFail();
-        $pembina = User::where('email', 'pembina@himasi.test')->firstOrFail();
+        $superUser = User::where('email', 'superuser@himasi.com')->firstOrFail();
+        $pengurus = User::where('email', 'sebaro134@gmail.com')->firstOrFail();
+        $anggota = User::where('email', 'julian.berlin@himasi.com')->firstOrFail();
+        $pembina = User::where('email', 'gumilangmegasari@gmail.com')->firstOrFail();
 
         $this->assertTrue($superUser->isSuperUser());
         $this->assertTrue($superUser->hasPermission('user.view'));

@@ -30,9 +30,9 @@
     @endif
 
     <div class="mb-3">
-        <label for="title" class="form-label fw-semibold">
-            {{ __('Nama Kegiatan') }} <span class="text-danger">*</span>
-        </label>
+    <label for="title" class="form-label fw-bold" style="color: var(--himasi-blue-dark);">
+    {{ __('Nama Kegiatan') }} <span class="text-danger">*</span>
+</label>
         <input
             type="text"
             class="form-control @error('title') is-invalid @enderror"
@@ -52,7 +52,9 @@
 
     <div class="row g-3 mb-3">
         <div class="col-md-6">
-            <label for="type" class="form-label fw-semibold">{{ __('Jenis Kegiatan') }}</label>
+        <label for="type" class="form-label fw-bold" style="color: var(--himasi-blue-dark);">
+    {{ __('Jenis Kegiatan') }}
+</label>
             <input
                 type="text"
                 class="form-control @error('type') is-invalid @enderror"
@@ -76,9 +78,9 @@
         </div>
 
         <div class="col-md-6">
-            <label for="status" class="form-label fw-semibold">
-                {{ __('Status Kegiatan') }} <span class="text-danger">*</span>
-            </label>
+        <label for="status" class="form-label fw-bold" style="color: var(--himasi-blue-dark);">
+    {{ __('Status Kegiatan') }}
+</label>
             <select
                 class="form-select @error('status') is-invalid @enderror"
                 id="status"
@@ -101,9 +103,9 @@
     </div>
 
     <div class="mb-3">
-        <label for="starts_at" class="form-label fw-semibold">
-            {{ __('Waktu Kegiatan') }} <span class="text-danger">*</span>
-        </label>
+    <label for="starts_at" class="form-label fw-bold" style="color: var(--himasi-blue-dark);">
+    {{ __('Waktu Kegiatan') }}
+</label>
         <input
             type="datetime-local"
             class="form-control @error('starts_at') is-invalid @enderror"
@@ -119,7 +121,9 @@
 
     <div class="row g-3 mb-3">
         <div class="col-md-6">
-            <label for="location" class="form-label fw-semibold">{{ __('Lokasi') }}</label>
+        <label for="location" class="form-label fw-bold" style="color: var(--himasi-blue-dark);">
+    {{ __('Lokasi') }}
+</label>
             <input
                 type="text"
                 class="form-control @error('location') is-invalid @enderror"
@@ -135,9 +139,9 @@
         </div>
 
         <div class="col-md-6">
-            <label for="voting_id" class="form-label fw-semibold">
-                {{ __('Voting Terkait') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
-            </label>
+        <label for="voting_id" class="form-label fw-bold" style="color: var(--himasi-blue-dark);">
+    {{ __('Voting Terkait') }}
+</label>
             <select
                 class="form-select @error('voting_id') is-invalid @enderror"
                 id="voting_id"
@@ -161,9 +165,9 @@
     </div>
 
     <div class="mb-3">
-        <label for="description" class="form-label fw-semibold">
-            {{ __('Deskripsi Kegiatan') }} <span class="text-danger">*</span>
-        </label>
+    <label for="description" class="form-label fw-bold" style="color: var(--himasi-blue-dark);">
+    {{ __('Deskripsi Kegiatan') }}
+</label>
         <textarea
             class="form-control @error('description') is-invalid @enderror"
             id="description"
@@ -180,9 +184,9 @@
     </div>
 
     <div class="mb-4">
-        <label for="image" class="form-label fw-semibold">
-            {{ __('Gambar Kegiatan') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
-        </label>
+    <label for="image" class="form-label fw-bold" style="color: var(--himasi-blue-dark);">
+    {{ __('Gambar Kegiatan') }}
+</label>
 
         @if ($currentImage)
             <div class="mb-3">
@@ -223,16 +227,16 @@
     </div>
 
     <div class="d-flex flex-wrap gap-2">
-        <button type="submit" class="btn btn-primary">
+    <button type="submit" class="btn btn-himasi-pink forum-create-button">
             <i class="bi bi-save me-1" aria-hidden="true"></i>
             {{ $isEdit ? __('Simpan Perubahan') : __('Simpan Kegiatan') }}
         </button>
 
         <a
-            href="{{ $isEdit ? route('activities.show', $activity) : route('activities.index') }}"
-            class="btn btn-outline-secondary"
-        >
-            {{ __('Batal') }}
-        </a>
+    href="{{ route('activities.index') }}"
+    class="btn btn-outline-secondary"
+>
+    {{ __('Batal') }}
+</a>
     </div>
 </form>

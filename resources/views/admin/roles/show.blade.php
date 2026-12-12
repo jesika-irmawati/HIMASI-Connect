@@ -8,21 +8,6 @@
         $isSuperUserRole = $role->name === 'Super User';
     @endphp
 
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-
-            @can('viewAny', App\Models\User::class)
-                <li class="breadcrumb-item">
-                    <a href="{{ route('admin.users.index') }}">{{ __('Manajemen Pengguna dan Hak Akses') }}</a>
-                </li>
-            @endcan
-
-            <li class="breadcrumb-item"><a href="{{ route('admin.roles.index') }}">{{ __('Peran & Hak Akses') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ $role->name }}</li>
-        </ol>
-    </nav>
-
     @if (session('status'))
         <div class="alert alert-success" role="status">
             <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
@@ -68,24 +53,10 @@
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ route('admin.roles.index') }}" class="btn btn-outline-secondary">
+                    <a href="{{ route('admin.roles.index') }}" class="btn btn-himasi-pink text-white fw-bold">
                         <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
                         {{ __('Kembali') }}
                     </a>
-
-                    @can('update', $role)
-                        <a href="{{ route('admin.roles.edit', $role) }}" class="btn btn-primary">
-                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
-                            {{ __('Edit') }}
-                        </a>
-                    @endcan
-
-                    @can('assignPermission', $role)
-                        <a href="{{ route('admin.roles.permissions.edit', $role) }}" class="btn btn-outline-primary">
-                            <i class="bi bi-shield-check me-1" aria-hidden="true"></i>
-                            {{ __('Atur Hak Akses') }}
-                        </a>
-                    @endcan
 
                     @can('delete', $role)
                         <x-confirm-modal
@@ -207,7 +178,7 @@
                             @foreach ($groupedPermissions as $groupName => $permissions)
                                 <div class="col-md-6">
                                     <div class="small fw-semibold text-secondary text-uppercase mb-2">
-                                        {{ $groupName ?: __('Umum') }}
+                                        {{ \App\Models\Permission::groupLabel($groupName) }}
                                     </div>
 
                                     <ul class="list-unstyled small mb-0">
@@ -215,7 +186,7 @@
                                             <li class="d-flex gap-2 mb-2">
                                                 <i class="bi bi-check2-circle text-success mt-1" aria-hidden="true"></i>
                                                 <span>
-                                                    <span class="fw-semibold">{{ $permission->label ?: $permission->name }}</span>
+                                                    <span class="fw-semibold">{{ $permission->displayLabel() }}</span>
                                                     <span class="text-secondary d-block">{{ $permission->name }}</span>
                                                 </span>
                                             </li>
@@ -228,77 +199,7 @@
                 </div>
             </section>
 
-            <section class="card dashboard-card">
-                <div class="card-header d-flex flex-wrap justify-content-between align-items-start gap-2">
-                    <div>
-                        <h2 class="h5 mb-1">{{ __('Pengguna dengan Peran Ini') }}</h2>
-                        <p class="small text-secondary mb-0">{{ __('Sebagian akun yang menggunakan peran ini.') }}</p>
-                    </div>
-
-                    <span class="badge rounded-pill text-bg-light border">{{ __(':count pengguna', ['count' => $usersCount]) }}</span>
-                </div>
-
-                <div class="card-body">
-                    @if ($users->isEmpty())
-                        <div class="text-center py-4">
-                            <i class="bi bi-people display-6 text-secondary" aria-hidden="true"></i>
-                            <p class="text-secondary mb-0 mt-2">
-                                {{ __('Belum ada pengguna yang menggunakan peran ini.') }}
-                            </p>
-                        </div>
-                    @else
-                        <div class="table-responsive">
-                            <table class="table align-middle mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th scope="col">{{ __('Pengguna') }}</th>
-                                        <th scope="col">{{ __('Jabatan') }}</th>
-                                        <th scope="col">{{ __('Status') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($users as $managedUser)
-                                        <tr>
-                                            <td>
-                                                <div class="fw-semibold">{{ $managedUser->name }}</div>
-                                                <div class="small text-secondary text-break">{{ $managedUser->email }}</div>
-                                            </td>
-                                            <td class="small text-secondary">
-                                                {{ $managedUser->position ?: __('Tanpa jabatan') }}
-                                            </td>
-                                            <td>
-                                                @if ($managedUser->is_active)
-                                                    <span class="badge text-bg-success">{{ __('Aktif') }}</span>
-                                                @else
-                                                    <span class="badge text-bg-secondary">{{ __('Nonaktif') }}</span>
-                                                @endif
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-
-                        @if ($usersCount > $users->count())
-                            <div class="small text-secondary mt-3">
-                                {{ __('Menampilkan :shown dari :total pengguna.', ['shown' => $users->count(), 'total' => $usersCount]) }}
-                            </div>
-                        @endif
-                    @endif
-
-                    @can('viewAny', App\Models\User::class)
-                        <div class="mt-3">
-                            <a
-                                href="{{ route('admin.users.index', ['role' => $role->id]) }}"
-                                class="btn btn-outline-secondary btn-sm"
-                            >
-                                <i class="bi bi-people me-1" aria-hidden="true"></i>
-                                {{ __('Lihat Pengguna dengan Peran Ini') }}
-                            </a>
-                        </div>
-                    @endcan
-                </div>
-            </section>
+            
         </div>
 
         <aside class="col-lg-4">
@@ -344,6 +245,72 @@
                     </ul>
                 </div>
             </section>
+            <section class="card dashboard-card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+            <h2 class="h5 mb-1">{{ __('Pengguna dengan Peran Ini') }}</h2>
+            <p class="small text-secondary mb-0">{{ __('Sebagian akun yang menggunakan peran ini.') }}</p>
+        </div>
+
+        <span class="badge rounded-pill text-bg-light border">
+            {{ __(':count pengguna', ['count' => $usersCount]) }}
+        </span>
+    </div>
+    <div class="card-body">
+    @if ($users->isEmpty())
+        <div class="text-center py-4">
+            <i class="bi bi-people display-6 text-secondary" aria-hidden="true"></i>
+            <p class="text-secondary mb-0 mt-2">
+                {{ __('Belum ada pengguna yang menggunakan peran ini.') }}
+            </p>
+        </div>
+    @else
+        @foreach ($users as $managedUser)
+            <div class="{{ $loop->last ? '' : 'border-bottom pb-3 mb-3' }}">
+                <div class="row g-2 mb-2">
+                    <div class="col-5 fw-semibold small">
+                        {{ __('Pengguna') }}
+                    </div>
+                    <div class="col-7">
+                        <div class="fw-semibold">{{ $managedUser->name }}</div>
+                        <div class="small text-secondary text-break">{{ $managedUser->email }}</div>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-2">
+                    <div class="col-5 fw-semibold small">
+                        {{ __('Jabatan') }}
+                    </div>
+                    <div class="col-7 small">
+                        {{ $managedUser->position ?: __('Tanpa jabatan') }}
+                    </div>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-5 fw-semibold small">
+                        {{ __('Status') }}
+                    </div>
+                    <div class="col-7">
+                        @if ($managedUser->is_active)
+                            <span class="badge text-bg-success">{{ __('Aktif') }}</span>
+                        @else
+                            <span class="badge text-bg-secondary">{{ __('Nonaktif') }}</span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        @endforeach
+
+        @if ($usersCount > $users->count())
+            <div class="small text-secondary mt-3">
+                {{ __('Menampilkan :shown dari :total pengguna.', ['shown' => $users->count(), 'total' => $usersCount]) }}
+            </div>
+        @endif
+    @endif
+</div>
+
+                 
+</section>
         </aside>
     </div>
 @endsection

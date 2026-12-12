@@ -26,79 +26,71 @@
         $totalVotes = $results['total_votes'] ?? 0;
     @endphp
 
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('voting.index') }}">{{ __('Voting') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">
-                {{ \Illuminate\Support\Str::limit($voting->title, 60) }}
-            </li>
-        </ol>
-    </nav>
+    <section class="card dashboard-hero 
+    mb-4">
+        <div class="card-body p-4 
+        p-lg-5">
+        <div class="d-flex
+         flex-column flex-lg-row 
+         justify-content-between gap-4 
+         align-items-lg-start">
+            <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <a
+href="{{ request()->query('return_to_activity') ?: route('voting.index') }}"
+        class="btn fw-bold voting-back-button"
+    >
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+        {{ __('Kembali') }}
+    </a>
 
-    <section class="card dashboard-hero mb-4">
-        <div class="card-body p-4 p-lg-5">
-            <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-start">
-                <div>
-                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                        <span class="badge {{ $statusClass }}">
-                            <i class="bi {{ $statusIcon }} me-1" aria-hidden="true"></i>
-                            {{ $statusLabel }}
-                        </span>
+    <span class="badge {{ $statusClass }}">
+        <i class="bi {{ $statusIcon }} me-1" aria-hidden="true"></i>
+        {{ $statusLabel }}
+    </span>
+</div>
+                <h1 class="h2 fw-bold mb-3">{{ $voting->title }}</h1>
 
-                        @if ($voting->discussion)
-                            <x-badge tone="light" icon="bi-chat-dots" class="border">{{ __('Diskusi terkait') }}</x-badge>
-                        @endif
-                    </div>
-
-                    <h1 class="h2 fw-bold mb-3">{{ $voting->title }}</h1>
-
-                    <div class="small text-secondary d-flex flex-wrap gap-3">
-                        <span>
-                            <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
-                            {{ $voting->starts_at->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }}
-                            –
-                            {{ $voting->ends_at->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }} WIB
-                        </span>
-                        <span>
-                            <i class="bi bi-list-check me-1" aria-hidden="true"></i>
-                            {{ __(':count pilihan jawaban', ['count' => $voting->options->count()]) }}
-                        </span>
-                    </div>
-                </div>
-
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ route('voting.index') }}" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-                        {{ __('Kembali ke Voting') }}
-                    </a>
-
-                    @if ($canClose)
-                        <x-confirm-modal
-                            id="close-voting-{{ $voting->id }}"
-                            action="{{ route('voting.close', $voting) }}"
-                            method="PATCH"
-                            title="{{ __('Tutup Voting') }}"
-                            message="{{ __('Tutup voting ini sekarang? Hasil akhir akan tersedia sesuai izin pengguna.') }}"
-                            confirm-label="{{ __('Tutup Voting') }}"
-                            confirm-icon="bi-lock"
-                            trigger-label="{{ __('Tutup Voting') }}"
-                            trigger-icon="bi-lock"
-                            trigger-class="btn btn-outline-danger"
-                        />
-                    @endif
-
-                    @if (auth()->user()?->hasPermission('voting.create') && auth()->user()?->isKetuaOrWakilKetua())
-                        <a href="{{ route('voting.create') }}" class="btn btn-primary">
-                            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-                            {{ __('Buat Voting Baru') }}
-                        </a>
-                    @endif
+                <div class="small text-secondary d-flex flex-wrap gap-3">
+                    <span>
+                        <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
+                        {{ $voting->starts_at->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }}
+                        –
+                        {{ $voting->ends_at->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }} WIB
+                    </span>
+                    <span>
+                        <i class="bi bi-list-check me-1" aria-hidden="true"></i>
+                        {{ __(':count pilihan jawaban', ['count' => $voting->options->count()]) }}
+                    </span>
                 </div>
             </div>
-        </div>
-    </section>
 
+            <div class="d-flex flex-wrap gap-2">
+                @if ($canClose)
+                    <x-confirm-modal
+                        id="close-voting-{{ $voting->id }}"
+                        action="{{ route('voting.close', $voting) }}"
+                        method="PATCH"
+                        title="{{ __('Tutup Voting') }}"
+                        message="{{ __('Tutup voting ini sekarang? Hasil akhir akan tersedia sesuai izin pengguna.') }}"
+                        confirm-label="{{ __('Tutup Voting') }}"
+                        confirm-icon="bi-lock"
+                        trigger-label="{{ __('Tutup Voting') }}"
+                        trigger-icon="bi-lock"
+                        trigger-class="btn btn-outline-danger"
+                    />
+                @endif
+
+                @if (auth()->user()?->hasPermission('voting.create') && auth()->user()?->isKetuaOrWakilKetua())
+                    <a href="{{ route('voting.create') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                        {{ __('Buat Voting Baru') }}
+                    </a>
+                @endif
+        </div>
+        </div>
+    </div>
+</section>
     @if (session('status'))
         <x-alert type="success" icon="bi-check-circle" role="status">{{ session('status') }}</x-alert>
     @endif
@@ -127,15 +119,7 @@
                         {!! nl2br(e($voting->question)) !!}
                     </div>
 
-                    @if ($voting->discussion && auth()->user()?->hasPermission('forum.view'))
-                        <a
-                            href="{{ route('forum.show', $voting->discussion) }}"
-                            class="btn btn-sm btn-outline-primary mt-3"
-                        >
-                            <i class="bi bi-chat-dots me-1" aria-hidden="true"></i>
-                            {{ __('Lihat Diskusi Terkait') }}
-                        </a>
-                    @endif
+
                 </div>
             </section>
 

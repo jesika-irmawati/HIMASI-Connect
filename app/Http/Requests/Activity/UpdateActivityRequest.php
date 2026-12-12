@@ -47,7 +47,7 @@ class UpdateActivityRequest extends StoreActivityRequest
     public function messages(): array
     {
         return parent::messages() + [
-            'remove_image.boolean' => 'Pilihan hapus gambar tidak valid.',
+            'remove_image.boolean' => __('Pilihan hapus gambar tidak valid.'),
         ];
     }
 }

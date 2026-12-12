@@ -644,10 +644,9 @@ class DocumentTest extends TestCase
             ->assertSee('tampil.pdf')
             ->assertSee('1 KB')
             ->assertSee(route('documents.download', $document), false)
-            ->assertSee(route('documents.edit', $document), false)
-            ->assertSee('action="'.route('documents.destroy', $document).'"', false)
+            ->assertDontSee(route('documents.edit', $document), false)
+            ->assertDontSee('action="'.route('documents.destroy', $document).'"', false)
             ->assertDontSee(asset('storage/'.$document->file_path), false);
-
         $viewer = $this->createViewer();
 
         $this->actingAs($viewer)

@@ -5,7 +5,7 @@
 @section('content')
     @php
         $statusBadges = [
-            'upcoming' => ['label' => __('Akan datang'), 'class' => 'text-bg-primary', 'icon' => 'bi-hourglass-split'],
+            'upcoming' => ['label' => __('Akan datang'), 'class' => 'text-bg-success', 'icon' => 'bi-hourglass-split'],
             'ongoing' => ['label' => __('Berlangsung'), 'class' => 'text-bg-success', 'icon' => 'bi-broadcast'],
             'completed' => ['label' => __('Selesai'), 'class' => 'text-bg-secondary', 'icon' => 'bi-check2-circle'],
             'cancelled' => ['label' => __('Dibatalkan'), 'class' => 'text-bg-danger', 'icon' => 'bi-x-circle'],
@@ -25,16 +25,11 @@
             @endif
         </x-slot:alerts>
 
-        <span class="badge text-bg-light border">
-            <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>
-            {{ __(':count kegiatan', ['count' => $activities->total()]) }}
-        </span>
-
         @if ($canCreate)
-            <a href="{{ route('activities.create') }}" class="btn btn-primary mt-3">
-                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-                {{ __('Tambah Kegiatan') }}
-            </a>
+        <a href="{{ route('activities.create') }}" class="btn btn-himasi-pink forum-create-button mt-3">
+    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+    {{ __('Tambah Kegiatan') }}
+</a>
         @endif
     </x-page-header>
 
@@ -71,7 +66,7 @@
                 </div>
 
                 <div class="col-12 col-sm-6 col-lg-3 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary flex-grow-1">
+                <button type="submit" class="btn btn-primary activities-apply-button flex-grow-1">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i>
                         {{ __('Terapkan') }}
                     </button>
@@ -100,12 +95,7 @@
                     </p>
                 </div>
 
-                @if ($activities->count() > 0)
-                    <span class="badge rounded-pill text-bg-light border">
-                        {{ $activities->firstItem() }}–{{ $activities->lastItem() }}
-                        {{ __('dari') }} {{ $activities->total() }}
-                    </span>
-                @endif
+
             </div>
 
             @forelse ($activities as $activity)
@@ -180,7 +170,7 @@
                                 <div class="d-flex flex-wrap gap-2 mt-auto">
                                     <a
                                         href="{{ route('activities.show', $activity) }}"
-                                        class="btn btn-sm btn-outline-primary"
+                                        class="btn btn-sm activities-detail-button"
                                     >
                                         <i class="bi bi-eye me-1" aria-hidden="true"></i>
                                         {{ __('Detail') }}
@@ -189,7 +179,7 @@
                                     @if ($canUpdate)
                                         <a
                                             href="{{ route('activities.edit', $activity) }}"
-                                            class="btn btn-sm btn-outline-secondary"
+                                            class="btn btn-sm announcements-archive-button"
                                         >
                                             <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
                                             {{ __('Edit') }}

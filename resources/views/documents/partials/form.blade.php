@@ -25,7 +25,7 @@
     @endif
 
     <div class="mb-3">
-        <label for="title" class="form-label fw-semibold">
+    <label for="title" class="form-label small fw-semibold">
             {{ __('Judul Dokumentasi') }} <span class="text-danger">*</span>
         </label>
         <input
@@ -47,7 +47,7 @@
 
     <div class="row g-3 mb-3">
         <div class="col-md-6">
-            <label for="type" class="form-label fw-semibold">
+        <label for="type" class="form-label small fw-semibold">
                 {{ __('Jenis Dokumentasi') }} <span class="text-danger">*</span>
             </label>
             <input
@@ -63,7 +63,7 @@
             >
             <datalist id="document-types">
                 @foreach ($types as $typeOption)
-                    <option value="{{ $typeOption }}"></option>
+                    <option value="{{ $typeOption }}" label="{{ \App\Models\Document::typeLabel($typeOption) }}"></option>
                 @endforeach
             </datalist>
             @error('type')
@@ -73,7 +73,7 @@
         </div>
 
         <div class="col-md-6">
-            <label for="activity_id" class="form-label fw-semibold">
+        <label for="activity_id" class="form-label small fw-semibold">
                 {{ __('Kegiatan Terkait') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
             </label>
             <select
@@ -99,7 +99,7 @@
     </div>
 
     <div class="mb-3">
-        <label for="description" class="form-label fw-semibold">
+    <label for="description" class="form-label small fw-semibold">
             {{ __('Deskripsi Dokumentasi') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
         </label>
         <textarea
@@ -117,7 +117,7 @@
     </div>
 
     <div class="mb-4">
-        <label for="file" class="form-label fw-semibold">
+    <label for="file" class="form-label small fw-semibold">
             {{ __('File Dokumentasi') }}
             @if (! $isEdit)
                 <span class="text-danger">*</span>
@@ -156,13 +156,13 @@
     </div>
 
     <div class="d-flex flex-wrap gap-2">
-        <button type="submit" class="btn btn-primary">
+    <button type="submit" class="btn btn-himasi-pink text-white fw-normal">
             <i class="bi bi-upload me-1" aria-hidden="true"></i>
             {{ $isEdit ? __('Simpan Perubahan') : __('Unggah Dokumentasi') }}
         </button>
 
         <a
-            href="{{ $isEdit ? route('documents.show', $document) : route('documents.index') }}"
+href="{{ route('documents.index') }}"
             class="btn btn-outline-secondary"
         >
             {{ __('Batal') }}

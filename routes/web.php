@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\RoleController as AdminRoleController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\GoogleLoginController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\DashboardController;
@@ -64,6 +65,12 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
         ->name('auth.login.store');
+
+    Route::get('/auth/google/redirect', [GoogleLoginController::class, 'redirect'])
+        ->name('auth.google.redirect');
+
+    Route::get('/auth/google/callback', [GoogleLoginController::class, 'callback'])
+        ->name('auth.google.callback');
 
     Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('auth.password.request');

@@ -14,11 +14,16 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $request->cookie('himasi_locale');
+        // Guest authentication pages are intentionally Indonesian-only and have no language switcher.
+        if ($request->routeIs('auth.login', 'auth.login.store', 'auth.password.*')) {
+            App::setLocale(config('app.locale'));
 
-        if (! $locale && $request->hasSession()) {
-            $locale = $request->session()->get('locale');
+            return $next($request);
         }
+
+        $locale = $request->hasSession() ? $request->session()->get('locale') : null;
+
+        $locale ??= $request->cookie('himasi_locale');
 
         $locale ??= config('app.locale');
 

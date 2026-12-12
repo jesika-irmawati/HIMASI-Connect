@@ -55,7 +55,7 @@ class BladeComponentsTest extends TestCase
         $this->assertStringContainsString('card dashboard-stat-card h-100', $stat);
         $this->assertStringContainsString('display-6 fw-bold lh-1 mb-2', $stat);
         $this->assertStringContainsString('card dashboard-hero mb-4', $header);
-        $this->assertStringContainsString('Beranda', $header);
+        $this->assertStringNotContainsString('Beranda', $header);
     }
 
     public function test_no_view_uses_inline_confirm_dialogue(): void

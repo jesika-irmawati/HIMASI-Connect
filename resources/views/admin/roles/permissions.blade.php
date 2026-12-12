@@ -12,22 +12,6 @@
             : [];
     @endphp
 
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-
-            @can('viewAny', App\Models\User::class)
-                <li class="breadcrumb-item">
-                    <a href="{{ route('admin.users.index') }}">{{ __('Manajemen Pengguna dan Hak Akses') }}</a>
-                </li>
-            @endcan
-
-            <li class="breadcrumb-item"><a href="{{ route('admin.roles.index') }}">{{ __('Peran & Hak Akses') }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('admin.roles.show', $role) }}">{{ $role->name }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ __('Atur Hak Akses') }}</li>
-        </ol>
-    </nav>
-
     @if (session('status'))
         <div class="alert alert-success" role="status">
             <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
@@ -66,10 +50,10 @@
                     </p>
                 </div>
 
-                <a href="{{ route('admin.roles.show', $role) }}" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-                    {{ __('Kembali ke Detail') }}
-                </a>
+                <a href="{{ route('admin.roles.index') }}" class="btn btn-himasi-pink text-white fw-bold">
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+    {{ __('Kembali') }}
+</a>
             </div>
         </div>
     </section>
@@ -117,7 +101,7 @@
                     <section class="card dashboard-card mb-4">
                         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
                             <div>
-                                <h2 class="h5 mb-1">{{ $groupName ?: __('Umum') }}</h2>
+                                <h2 class="h5 mb-1">{{ \App\Models\Permission::groupLabel($groupName) }}</h2>
                                 <p class="small text-secondary mb-0">
                                     {{ __(':count hak akses pada kelompok ini.', ['count' => $permissions->count()]) }}
                                 </p>
@@ -152,15 +136,15 @@
                                             >
                                             <label class="form-check-label" for="permission-{{ $permission->id }}">
                                                 <span class="d-block fw-semibold">
-                                                    {{ $permission->label ?: $permission->name }}
+                                                    {{ $permission->displayLabel() }}
                                                 </span>
                                                 <span class="d-block small text-secondary font-monospace">
                                                     {{ $permission->name }}
                                                 </span>
 
-                                                @if ($permission->description)
+                                                @if ($permission->displayDescription())
                                                     <span class="d-block small text-secondary mt-1">
-                                                        {{ $permission->description }}
+                                                        {{ $permission->displayDescription() }}
                                                     </span>
                                                 @endif
                                             </label>
@@ -207,14 +191,7 @@
                             </dd>
                         </dl>
 
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="bi bi-save me-1" aria-hidden="true"></i>
-                            {{ __('Simpan Hak Akses') }}
-                        </button>
-
-                        <a href="{{ route('admin.roles.show', $role) }}" class="btn btn-outline-secondary w-100 mt-2">
-                            {{ __('Batal') }}
-                        </a>
+                        
                     </div>
                 </section>
 
@@ -238,10 +215,10 @@
 
         @if ($totalPermissions > 0)
             <div class="d-flex flex-wrap gap-2 mt-4">
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-save me-1" aria-hidden="true"></i>
-                    {{ __('Simpan Hak Akses') }}
-                </button>
+            <button type="submit" class="btn fw-bold text-white" style="background-color: #163A8A; border-color: #163A8A;">
+    <i class="bi bi-save me-1" aria-hidden="true"></i>
+    {{ __('Simpan Hak Akses') }}
+</button>
 
                 <a href="{{ route('admin.roles.show', $role) }}" class="btn btn-outline-secondary">
                     {{ __('Batal') }}

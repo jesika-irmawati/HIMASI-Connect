@@ -2,13 +2,42 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Database\Seeder;
 
 class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
+        $demoDocuments = [
+            [
+                'path' => 'documents/demo/lpj-rapat-koordinasi.pdf',
+                'title' => 'LPJ Rapat Koordinasi',
+                'description' => 'LPJ rapat koordinasi pengurus HIMASI.',
+            ],
+            [
+                'path' => 'documents/demo/keputusan-program-kerja.pdf',
+                'title' => 'Keputusan Program Kerja',
+                'description' => 'Keputusan program kerja HIMASI.',
+            ],
+            [
+                'path' => 'documents/demo/laporan-workshop.pdf',
+                'title' => 'Laporan Workshop',
+                'description' => 'Laporan persiapan workshop HIMASI.',
+            ],
+        ];
+        
+        foreach ($demoDocuments as $demoDocument) {
+            Storage::disk('private')->put(
+                $demoDocument['path'],
+                $this->generateDemoPdf(
+                    $demoDocument['title'],
+                    $demoDocument['description']
+                )
+            );
+        }
+
         $discussionTitles = [
             'Demo HIMASI: Usulan Program Kerja',
             'Demo HIMASI: Evaluasi Workshop',
@@ -55,19 +84,30 @@ class DemoDataSeeder extends Seeder
             $documentTitles,
             $notificationTitles
         ) {
-            $userIds = DB::table('users')
-                ->whereIn('email', [
-                    'ketua@himasi.test',
-                    'pengurus@himasi.test',
-                    'anggota@himasi.test',
-                    'pembina@himasi.test',
-                    'superuser@himasi.test',
-                ])
-                ->pluck('id', 'email');
+            $demoEmails = [
+                'ketua' => 'ria.gabrieliu@himasi.com',
+                'pengurus' => 'sebaro134@gmail.com',
+                'anggota' => 'julian.berlin@himasi.com',
+                'pembina' => 'gumilangmegasari@gmail.com',
+                'superuser' => 'superuser@himasi.com',
+            ];
 
-            $ketuaId = $userIds['ketua@himasi.test'];
-            $pengurusId = $userIds['pengurus@himasi.test'];
-            $anggotaId = $userIds['anggota@himasi.test'];
+            $userIds = DB::table('users')
+                ->whereIn('email', array_values($demoEmails))
+                ->pluck('id', 'email')
+                ->all();
+
+            foreach ($demoEmails as $email) {
+                if (! array_key_exists($email, $userIds)) {
+                    throw new \RuntimeException(
+                        "Akun demo {$email} tidak ditemukan. Jalankan UserSeeder terlebih dahulu."
+                    );
+                }
+            }
+
+            $ketuaId = $userIds[$demoEmails['ketua']];
+            $pengurusId = $userIds[$demoEmails['pengurus']];
+            $anggotaId = $userIds[$demoEmails['anggota']];
 
             // Hapus data demo lama dalam urutan aman terhadap foreign key.
             $demoDiscussionIds = DB::table('discussions')
@@ -394,7 +434,7 @@ class DemoDataSeeder extends Seeder
                     'title' => $documentTitles[0],
                     'type' => 'LPJ',
                     'description' => 'LPJ rapat koordinasi pengurus.',
-                    'file_path' => '/storage/demo/lpj-rapat-koordinasi.pdf',
+                    'file_path' => 'documents/demo/lpj-rapat-koordinasi.pdf',
                     'file_name' => 'lpj-rapat-koordinasi.pdf',
                     'file_mime' => 'application/pdf',
                     'file_size' => 102400,
@@ -407,7 +447,7 @@ class DemoDataSeeder extends Seeder
                     'title' => $documentTitles[1],
                     'type' => 'Keputusan',
                     'description' => 'Keputusan program kerja HIMASI.',
-                    'file_path' => '/storage/demo/keputusan-program-kerja.pdf',
+                    'file_path' => 'documents/demo/keputusan-program-kerja.pdf',
                     'file_name' => 'keputusan-program-kerja.pdf',
                     'file_mime' => 'application/pdf',
                     'file_size' => 204800,
@@ -420,7 +460,7 @@ class DemoDataSeeder extends Seeder
                     'title' => $documentTitles[2],
                     'type' => 'Laporan',
                     'description' => 'Laporan persiapan workshop.',
-                    'file_path' => '/storage/demo/laporan-workshop.pdf',
+                    'file_path' => 'documents/demo/laporan-workshop.pdf',
                     'file_name' => 'laporan-workshop.pdf',
                     'file_mime' => 'application/pdf',
                     'file_size' => 153600,
@@ -462,7 +502,7 @@ class DemoDataSeeder extends Seeder
                     'updated_at' => now()->subHours(5),
                 ],
                 [
-                    'user_id' => $userIds['pembina@himasi.test'],
+                    'user_id' => $userIds[$demoEmails['pembina']],
                     'announcement_id' => $announcement1Id,
                     'type' => 'announcement',
                     'title' => $notificationTitles[3],
@@ -493,5 +533,51 @@ class DemoDataSeeder extends Seeder
                 ],
             ]);
         });
+    }
+
+    private function generateDemoPdf(string $title, string $description): string
+    {
+        $escape = static function (string $text): string {
+            $text = preg_replace('/[^\x20-\x7E]/', '?', $text) ?? '';
+
+            return str_replace(
+                ['\\', '(', ')'],
+                ['\\\\', '\\(', '\\)'],
+                $text
+            );
+        };
+
+        $content = "BT\n/F1 16 Tf\n50 780 Td\n(".$escape($title).") Tj\n"
+            ."0 -30 Td\n/F1 11 Tf\n(".$escape($description).") Tj\nET";
+
+        $objects = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+            '<< /Length '.strlen($content)." >>\nstream\n".$content."\nendstream",
+        ];
+
+        $pdf = "%PDF-1.4\n";
+        $offsets = [0];
+
+        foreach ($objects as $index => $object) {
+            $offsets[] = strlen($pdf);
+            $pdf .= ($index + 1)." 0 obj\n".$object."\nendobj\n";
+        }
+
+        $xrefOffset = strlen($pdf);
+
+        $pdf .= "xref\n0 6\n";
+        $pdf .= "0000000000 65535 f \n";
+
+        foreach (array_slice($offsets, 1) as $offset) {
+            $pdf .= sprintf("%010d 00000 n \n", $offset);
+        }
+
+        $pdf .= "trailer\n<< /Size 6 /Root 1 0 R >>\n";
+        $pdf .= "startxref\n".$xrefOffset."\n%%EOF";
+
+        return $pdf;
     }
 }

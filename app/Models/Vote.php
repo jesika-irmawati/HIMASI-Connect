@@ -39,16 +39,16 @@ class Vote extends Model
                 ->exists();
 
             if (! $optionMatchesVoting) {
-                throw new InvalidArgumentException('Pilihan voting harus berasal dari voting yang sama.');
+                throw new InvalidArgumentException(__('Pilihan voting harus berasal dari voting yang sama.'));
             }
         });
 
         static::updating(function (): void {
-            throw new LogicException('Suara yang sudah diberikan tidak dapat diubah.');
+            throw new LogicException(__('Suara yang sudah diberikan tidak dapat diubah.'));
         });
 
         static::deleting(function (): void {
-            throw new LogicException('Suara yang sudah diberikan tidak dapat dihapus.');
+            throw new LogicException(__('Suara yang sudah diberikan tidak dapat dihapus.'));
         });
     }
 

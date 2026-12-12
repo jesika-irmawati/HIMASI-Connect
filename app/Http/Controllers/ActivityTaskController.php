@@ -24,7 +24,7 @@ class ActivityTaskController extends Controller
 
         return redirect()
             ->route('activities.show', $activity)
-            ->with('status', 'Tugas berhasil ditambahkan.');
+            ->with('status', __('Tugas berhasil ditambahkan.'));
     }
 
     /**
@@ -38,7 +38,7 @@ class ActivityTaskController extends Controller
 
         return redirect()
             ->route('activities.show', $activity)
-            ->with('status', 'Tugas berhasil diperbarui.');
+            ->with('status', __('Tugas berhasil diperbarui.'));
     }
 
     /**
@@ -52,6 +52,6 @@ class ActivityTaskController extends Controller
 
         return redirect()
             ->route('activities.show', $activity)
-            ->with('status', 'Tugas berhasil dihapus.');
+            ->with('status', __('Tugas berhasil dihapus.'));
     }
 }

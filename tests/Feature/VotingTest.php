@@ -275,7 +275,7 @@ class VotingTest extends TestCase
             ->assertOk()
             ->assertSee('Voting Pemantauan Satu')
             ->assertSee('Voting Pemantauan Dua')
-            ->assertSee('Akses pemantauan')
+            ->assertSee('Status Partisipasi')
             ->assertSee('Anda berwenang melihat hasil voting')
             ->assertDontSee('name="participation"', false)
             ->assertDontSee('Status Partisipasi Anda')

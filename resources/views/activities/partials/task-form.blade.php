@@ -7,7 +7,7 @@
 
 <div class="row g-3">
     <div class="col-md-8">
-        <label for="task-title-{{ $fieldId }}" class="form-label fw-semibold">
+        <label for="task-title-{{ $fieldId }}" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
             {{ __('Judul Tugas') }} <span class="text-danger">*</span>
         </label>
         <input
@@ -26,7 +26,7 @@
     </div>
 
     <div class="col-md-4">
-        <label for="task-user-{{ $fieldId }}" class="form-label fw-semibold">
+        <label for="task-user-{{ $fieldId }}" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
             {{ __('Penanggung Jawab') }} <span class="text-danger">*</span>
         </label>
         <select
@@ -51,7 +51,7 @@
     </div>
 
     <div class="col-md-4">
-        <label for="task-status-{{ $fieldId }}" class="form-label fw-semibold">
+        <label for="task-status-{{ $fieldId }}" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
             {{ __('Status') }} <span class="text-danger">*</span>
         </label>
         <select
@@ -75,7 +75,7 @@
     </div>
 
     <div class="col-md-4">
-        <label for="task-start-{{ $fieldId }}" class="form-label fw-semibold">{{ __('Tanggal Mulai') }}</label>
+        <label for="task-start-{{ $fieldId }}" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">{{ __('Tanggal Mulai') }}</label>
         <input
             type="date"
             class="form-control @error('start_date') is-invalid @enderror"
@@ -89,7 +89,7 @@
     </div>
 
     <div class="col-md-4">
-        <label for="task-due-{{ $fieldId }}" class="form-label fw-semibold">{{ __('Tanggal Tenggat') }}</label>
+        <label for="task-due-{{ $fieldId }}" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">{{ __('Tanggal Tenggat') }}</label>
         <input
             type="date"
             class="form-control @error('due_date') is-invalid @enderror"
@@ -103,7 +103,7 @@
     </div>
 
     <div class="col-12">
-        <label for="task-description-{{ $fieldId }}" class="form-label fw-semibold">{{ __('Deskripsi') }}</label>
+        <label for="task-description-{{ $fieldId }}" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">{{ __('Deskripsi') }}</label>
         <textarea
             class="form-control @error('description') is-invalid @enderror"
             id="task-description-{{ $fieldId }}"
@@ -120,7 +120,7 @@
 </div>
 
 <div class="d-flex flex-wrap gap-2 mt-3">
-    <button type="submit" class="btn btn-primary btn-sm">
+<button type="submit" class="btn btn-himasi-pink btn-sm">
         <i class="bi bi-save me-1" aria-hidden="true"></i>
         {{ $submitLabel }}
     </button>

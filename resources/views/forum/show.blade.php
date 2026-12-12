@@ -3,16 +3,6 @@
 @section('title', e($discussion->title).' — HIMASI Connect')
 
 @section('content')
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('forum.index') }}">{{ __('Forum Diskusi') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">
-                {{ \Illuminate\Support\Str::limit($discussion->title, 60) }}
-            </li>
-        </ol>
-    </nav>
-
     <section class="card dashboard-hero mb-4">
         <div class="card-body p-4 p-lg-5">
             <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-start">
@@ -24,11 +14,13 @@
                         </span>
                     </div>
 
-                    <h1 class="h2 fw-bold mb-3">{{ $discussion->title }}</h1>
+                    <h1 class="h2 fw-bold mb-3 text-break">{{ $discussion->title }}</h1>
 
-                    <div class="small text-secondary d-flex flex-wrap gap-3">
-                        <span>
-                            <i class="bi bi-person me-1" aria-hidden="true"></i>
+                    <div class="small text-secondary d-flex flex-wrap align-items-center gap-3">
+                        <span class="d-inline-flex align-items-center gap-1">
+                            <span class="avatar-initial" aria-hidden="true">
+                                {{ mb_substr($discussion->user?->name ?? 'H', 0, 1) }}
+                            </span>
                             {{ $discussion->user?->name ?? __('Pengguna') }}
                         </span>
                         <span>
@@ -42,39 +34,55 @@
                     </div>
                 </div>
 
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ route('forum.index') }}" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-                        {{ __('Kembali ke Forum') }}
-                    </a>
-
+                <div class="d-flex flex-column gap-2">
+                @if (request()->query('return_to') === 'voting_detail')
+    <a href="{{ url()->previous() }}" class="btn fw-bold forum-back-button">
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+        {{ __('Kembali') }}
+    </a>
+@elseif (request()->query('return_to') === 'voting')
+    <a href="{{ route('voting.index') }}" class="btn fw-bold forum-back-button">
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+        {{ __('Kembali') }}
+    </a>
+@else
+    <a href="{{ route('voting.index') }}" class="btn fw-bold forum-back-button">
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+        {{ __('Kembali') }}
+    </a>
+@endif
                     @can('close', $discussion)
-                        <form method="POST" action="{{ route('forum.close', $discussion) }}">
-                            @csrf
-                            @method('PATCH')
-                            <button type="submit" class="btn btn-outline-danger">
-                                <i class="bi bi-lock me-1" aria-hidden="true"></i>
-                                {{ __('Tutup Topik') }}
-                            </button>
-                        </form>
+                        <x-confirm-modal
+                            id="close-discussion-{{ $discussion->id }}"
+                            :action="route('forum.close', $discussion)"
+                            method="PATCH"
+                            :title="__('Tutup Topik')"
+                            :message="__('Tutup topik ini sekarang?')"
+                            :confirm-label="__('Tutup Topik')"
+                            confirm-icon="bi-lock"
+                            :trigger-label="__('Tutup Topik')"
+                            trigger-icon="bi-lock"
+                            trigger-class="btn btn-outline-danger"
+                        />
                     @endcan
 
-                    @if (auth()->user()?->hasPermission('forum.create'))
-                        <a href="{{ route('forum.create') }}" class="btn btn-primary">
-                            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-                            {{ __('Buat Topik Baru') }}
-                        </a>
-                    @endif
+                    @if (
+    ! in_array(request()->query('return_to'), ['voting', 'voting_detail'], true)
+    && auth()->user()?->hasPermission('forum.create')
+
+)   
+ <a href="{{ route('forum.create') }}" class="btn btn-himasi-pink forum-create-button">
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+        {{ __('Buat Topik Baru') }}
+    </a>
+@endif
                 </div>
             </div>
         </div>
     </section>
 
     @if (session('status'))
-        <div class="alert alert-success" role="status">
-            <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
-            {{ session('status') }}
-        </div>
+        <x-alert type="success" icon="bi-check-circle">{{ session('status') }}</x-alert>
     @endif
 
     <div class="row g-4">
@@ -133,12 +141,13 @@
                             </div>
                         </article>
                     @empty
-                        <div class="list-group-item text-center py-5">
-                            <i class="bi bi-chat-square-text display-6 text-secondary" aria-hidden="true"></i>
-                            <p class="text-secondary mb-1 mt-3">{{ __('Belum ada tanggapan pada topik ini.') }}</p>
-                            <p class="small text-secondary mb-0">
-                                {{ __('Tanggapan dari anggota lain akan ditampilkan di sini.') }}
-                            </p>
+                        <div class="list-group-item">
+                            <x-empty-state icon="bi-chat-square-text" class="py-5">
+                                <p class="text-secondary mb-1 mt-3">{{ __('Belum ada tanggapan pada topik ini.') }}</p>
+                                <p class="small text-secondary mb-0">
+                                    {{ __('Tanggapan dari anggota lain akan ditampilkan di sini.') }}
+                                </p>
+                            </x-empty-state>
                         </div>
                     @endforelse
                 </div>
@@ -150,10 +159,9 @@
                                 @csrf
 
                                 @if ($errors->any())
-                                    <div class="alert alert-danger" role="alert">
-                                        <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+                                    <x-alert type="danger" icon="bi-exclamation-triangle">
                                         {{ __('Periksa kembali tanggapan Anda.') }}
-                                    </div>
+                                    </x-alert>
                                 @endif
 
                                 <div class="mb-3">
@@ -175,22 +183,20 @@
                                     <div class="form-text">{{ __('Maksimal 5.000 karakter.') }}</div>
                                 </div>
 
-                                <button type="submit" class="btn btn-primary">
+                                <button type="submit" class="btn btn-primary forum-reply-button">
                                     <i class="bi bi-send me-1" aria-hidden="true"></i>
                                     {{ __('Kirim Tanggapan') }}
                                 </button>
                             </form>
                         @else
-                            <div class="alert alert-light border small mb-0" role="note">
-                                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                            <x-alert type="light" icon="bi-info-circle" class="small mb-0">
                                 {{ __('Anda tidak memiliki izin untuk menanggapi topik ini.') }}
-                            </div>
+                            </x-alert>
                         @endcan
                     @else
-                        <div class="alert alert-secondary small mb-0" role="note">
-                            <i class="bi bi-lock me-1" aria-hidden="true"></i>
+                        <x-alert type="secondary" icon="bi-lock" class="small mb-0">
                             {{ __('Topik ini telah ditutup.') }}
-                        </div>
+                        </x-alert>
                     @endif
                 </div>
             </section>

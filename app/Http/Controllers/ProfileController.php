@@ -92,7 +92,7 @@ class ProfileController extends Controller
 
         return redirect()
             ->route('profile.edit')
-            ->with('status', 'Kata sandi berhasil diperbarui.');
+            ->with('status', __('Kata sandi berhasil diperbarui.'));
     }
 
     /**
@@ -109,7 +109,7 @@ class ProfileController extends Controller
         $path = $file->storeAs(self::PHOTO_DIRECTORY, $file->hashName(), self::PHOTO_DISK);
 
         if (! is_string($path)) {
-            throw new RuntimeException('Foto profil gagal disimpan.');
+            throw new RuntimeException(__('Foto profil gagal disimpan.'));
         }
 
         return $path;

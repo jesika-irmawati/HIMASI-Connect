@@ -21,5 +21,11 @@ return [
     'forbidden' => 'You do not have permission to access this page.',
     'unauthenticated' => 'Please sign in first.',
     'last_super_user' => 'The system must have at least one active Super User.',
+    'google_button' => 'Sign in with Google',
+    'google_failed' => 'Google sign-in failed. Please try again.',
+    'google_unverified' => 'Your Google email is not verified.',
+    'google_not_registered' => 'This Google account is not registered with HIMASI Connect.',
+    'google_account_unverified' => 'Your HIMASI Connect account is not verified.',
+    'google_inactive' => 'Your account has been deactivated. Please contact the Super User.',
 
 ];

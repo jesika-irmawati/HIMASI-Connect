@@ -24,17 +24,13 @@
             @endif
         </x-slot:alerts>
 
-        <span class="badge text-bg-light border">
-            <i class="bi bi-megaphone me-1" aria-hidden="true"></i>
-            {{ __(':count pengumuman', ['count' => $announcements->total()]) }}
-        </span>
 
         @if ($canCreate)
-            <a href="{{ route('announcements.create') }}" class="btn btn-primary mt-3">
-                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-                {{ __('Buat Pengumuman') }}
-            </a>
-        @endif
+    <a href="{{ route('announcements.create') }}" class="btn btn-himasi-pink forum-create-button mt-3">
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+        {{ __('Buat Pengumuman') }}
+    </a>
+@endif
     </x-page-header>
 
     <section class="card dashboard-card mb-4">
@@ -83,22 +79,10 @@
                     </div>
                 @endif
 
-                <div class="col-6 col-lg-2">
-                    <div class="form-check mt-4 pt-2">
-                        <input
-                            class="form-check-input"
-                            type="checkbox"
-                            name="important"
-                            id="important"
-                            value="1"
-                            @checked($important)
-                        >
-                        <label class="form-check-label" for="important">{{ __('Penting') }}</label>
-                    </div>
-                </div>
+                
 
                 <div class="col-12 col-lg-2 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary flex-grow-1">
+                    <button type="submit" class="btn btn-primary forum-apply-button flex-grow-1">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i>
                         {{ __('Terapkan') }}
                     </button>
@@ -116,23 +100,10 @@
     <div class="row g-4">
         <div class="col-lg-8">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <div>
-                    <h2 class="h5 mb-1">{{ __('Daftar Pengumuman') }}</h2>
-                    <p class="small text-secondary mb-0">
-                        @if ($hasFilter)
-                            {{ __('Menampilkan hasil pencarian dan filter yang dipilih.') }}
-                        @else
-                            {{ __('Informasi terbaru yang dapat diakses sesuai hak akses Anda.') }}
-                        @endif
-                    </p>
-                </div>
+            <div>
+    <h2 class="h5 mb-1">{{ __('Daftar Pengumuman') }}</h2>
+</div>
 
-                @if ($announcements->count() > 0)
-                    <span class="badge rounded-pill text-bg-light border">
-                        {{ $announcements->firstItem() }}–{{ $announcements->lastItem() }}
-                        {{ __('dari') }} {{ $announcements->total() }}
-                    </span>
-                @endif
             </div>
 
             @forelse ($announcements as $announcement)
@@ -225,7 +196,7 @@
                                 <div class="d-flex flex-wrap gap-2 mt-auto">
                                     <a
                                         href="{{ route('announcements.show', $announcement) }}"
-                                        class="btn btn-sm btn-outline-primary"
+                                        class="btn btn-sm activities-detail-button"
                                     >
                                         <i class="bi bi-eye me-1" aria-hidden="true"></i>
                                         {{ __('Detail') }}
@@ -269,7 +240,7 @@
                                             confirm-variant="dark"
                                             trigger-label="{{ __('Arsipkan') }}"
                                             trigger-icon="bi-archive"
-                                            trigger-class="btn btn-sm btn-outline-dark"
+                                            trigger-class="btn btn-sm announcements-archive-button"
                                         />
                                     @endif
 
@@ -321,9 +292,8 @@
                 </div>
             @endif
         </div>
-
         <aside class="col-lg-4">
-            <section class="card dashboard-card mb-4">
+        <section class="card dashboard-card mb-4 mt-5">
                 <div class="card-header">
                     <h2 class="h5 mb-1">{{ __('Pengumuman Penting') }}</h2>
                     <p class="small text-secondary mb-0">{{ __('Informasi yang memerlukan perhatian khusus.') }}</p>
@@ -382,7 +352,7 @@
                         @if ($archiveCount > 0)
                             <a
                                 href="{{ route('announcements.index', ['status' => 'archived']) }}"
-                                class="btn btn-sm btn-outline-secondary mt-3"
+                                class="btn btn-sm forum-apply-button mt-3"
                             >
                                 {{ __('Lihat semua arsip') }}
                             </a>

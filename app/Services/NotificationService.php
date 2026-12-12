@@ -111,12 +111,11 @@ class NotificationService
             'user_id' => $task->user_id,
             'announcement_id' => null,
             'type' => 'activity',
-            'title' => Str::limit('Tugas baru: '.$task->title, 255, ''),
-            'content' => 'Anda ditugaskan pada kegiatan "'
-                .$task->activity->title
-                .'" untuk tugas "'
-                .$task->title
-                .'".',
+            'title' => Str::limit(__('Tugas baru: ').$task->title, 255, ''),
+            'content' => __('Anda ditugaskan pada kegiatan ":activity" untuk tugas ":task".', [
+                'activity' => $task->activity->title,
+                'task' => $task->title,
+            ]),
             'read_at' => null,
         ]);
     }

@@ -70,7 +70,7 @@ class ThemeModeTest extends TestCase
         foreach ([
             'html[data-bs-theme="dark"]',
             '.auth-page',
-            '.app-header .navbar.bg-white',
+            '.app-header',
             '.dashboard-card',
             '.calendar-day',
             '.alert-light',

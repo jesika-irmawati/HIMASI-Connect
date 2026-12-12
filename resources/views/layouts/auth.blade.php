@@ -8,77 +8,57 @@
     <title>@yield('title', 'HIMASI Connect')</title>
 
     @include('partials.theme-init')
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="auth-page">
-    <main class="container py-4 py-md-5">
-        <div class="row justify-content-center align-items-center min-vh-100 g-4">
-            <div class="col-12 col-lg-6">
-                <div class="auth-hero pe-lg-5">
-                    <div class="d-flex align-items-center gap-3 mb-4">
-                        <img
-                            src="{{ asset('images/branding/LOGO HIMASI.png') }}"
-                            alt="{{ __('Logo HIMASI') }}"
-                            class="auth-hero-logo"
-                        >
-                        <span class="badge rounded-pill text-bg-light border">{{ __('Sistem Informasi HIMASI') }}</span>
-                    </div>
+    <main class="auth-layout">
+        {{-- Panel kiri: foto dan sambutan --}}
+        <section class="auth-hero">
+            <img
+                src="{{ asset('images/branding/FOTO HIMASI.jpg') }}"
+                alt="{{ __('Kegiatan HIMASI') }}"
+                class="auth-hero-background"
+            >
 
-                    <img
-                        src="{{ asset('images/branding/FOTO HIMASI.jpg') }}"
-                        alt="{{ __('Kegiatan HIMASI') }}"
-                        class="img-fluid rounded auth-hero-photo mb-4"
-                    >
+            <div class="auth-hero-overlay"></div>
 
-                    <h1 class="display-6 fw-bold mb-3">
-                        {{ __('Terhubung, berdiskusi, dan mengambil keputusan bersama.') }}
-                    </h1>
+            <div class="auth-hero-content">
+                <p class="auth-hero-welcome">
+                    {{ __('Selamat Datang di') }}
+                </p>
 
-                    <p class="lead mb-4">
-                        {{ __('HIMASI Connect membantu pengurus dan anggota mengelola informasi, forum, voting, kegiatan, serta dokumentasi organisasi dalam satu tempat.') }}
-                    </p>
+                <h1 class="auth-hero-title">
+                    HIMASI <span>Connect</span>
+                </h1>
 
-                    <ul class="auth-feature-list">
-                        <li>
-                            <span class="auth-feature-dot" aria-hidden="true"></span>
-                            <span>{{ __('Forum diskusi dan penyampaian pendapat antaranggota.') }}</span>
-                        </li>
-                        <li>
-                            <span class="auth-feature-dot" aria-hidden="true"></span>
-                            <span>{{ __('Voting organisasi dengan aturan akses yang jelas.') }}</span>
-                        </li>
-                        <li>
-                            <span class="auth-feature-dot" aria-hidden="true"></span>
-                            <span>{{ __('Informasi kegiatan, pengumuman, dan dokumentasi terpusat.') }}</span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="col-12 col-sm-10 col-md-8 col-lg-5">
-                <div class="card auth-card">
-                    <div class="card-body p-4 p-md-5">
-                        <div class="d-flex align-items-center gap-2 mb-4">
-                            <img
-                                src="{{ asset('images/branding/LOGO HIMASI.png') }}"
-                                alt="{{ __('Logo HIMASI') }}"
-                                class="auth-brand-logo"
-                            >
-                            <span class="fw-bold text-primary-emphasis">HIMASI Connect</span>
-                        </div>
-
-                        @yield('content')
-
-                        {{-- Posisi tombol Google Login disiapkan untuk Task 6.18. --}}
-                        @yield('google')
-                    </div>
-                </div>
-
-                <p class="small text-secondary text-center mt-3 mb-0">
-                    &copy; {{ date('Y') }} HIMASI Connect
+                <p class="auth-hero-tagline">
+                    {{ __('Terhubung, berkolaborasi, dan berkembang bersama.') }}
                 </p>
             </div>
-        </div>
+        </section>
+
+        {{-- Panel kanan: form login --}}
+        <section class="auth-panel">
+            <div class="auth-panel-content">
+                <div class="auth-brand">
+                    <img
+                        src="{{ asset('images/branding/LOGO HIMASI.png') }}"
+                        alt="{{ __('Logo HIMASI') }}"
+                        class="auth-brand-logo"
+                    >
+                </div>
+
+                @yield('content')
+
+                {{-- Slot tombol Google Login untuk Task 6.18 --}}
+                @yield('google')
+            </div>
+
+            <p class="auth-footer">
+                HIMASI Connect
+            </p>
+        </section>
     </main>
 </body>
 </html>

@@ -56,9 +56,9 @@ class StoreMessageRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'body.required' => 'Isi tanggapan wajib diisi.',
-            'body.string' => 'Isi tanggapan harus berupa teks.',
-            'body.max' => 'Isi tanggapan tidak boleh lebih dari :max karakter.',
+            'body.required' => __('Isi tanggapan wajib diisi.'),
+            'body.string' => __('Isi tanggapan harus berupa teks.'),
+            'body.max' => __('Isi tanggapan tidak boleh lebih dari :max karakter.'),
         ];
     }
 }

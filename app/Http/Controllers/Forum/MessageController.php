@@ -21,6 +21,6 @@ class MessageController extends Controller
 
         return redirect()
             ->route('forum.show', $discussion)
-            ->with('status', 'Balasan berhasil dikirim.');
+            ->with('status', __('Balasan berhasil dikirim.'));
     }
 }

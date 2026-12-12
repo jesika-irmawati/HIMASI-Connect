@@ -8,22 +8,6 @@
         $isSuperUserRole = $role->name === 'Super User';
     @endphp
 
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-
-            @can('viewAny', App\Models\User::class)
-                <li class="breadcrumb-item">
-                    <a href="{{ route('admin.users.index') }}">{{ __('Manajemen Pengguna dan Hak Akses') }}</a>
-                </li>
-            @endcan
-
-            <li class="breadcrumb-item"><a href="{{ route('admin.roles.index') }}">{{ __('Peran & Hak Akses') }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('admin.roles.show', $role) }}">{{ $role->name }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ __('Edit') }}</li>
-        </ol>
-    </nav>
-
     <section class="card dashboard-hero mb-4">
         <div class="card-body p-4 p-lg-5">
             <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-start">
@@ -81,13 +65,6 @@
                         <dt class="col-6 text-secondary fw-normal">{{ __('Hak akses') }}</dt>
                         <dd class="col-6 mb-0 text-end">{{ $role->permissions_count }}</dd>
                     </dl>
-
-                    @can('assignPermission', $role)
-                        <a href="{{ route('admin.roles.permissions.edit', $role) }}" class="btn btn-outline-primary w-100">
-                            <i class="bi bi-shield-check me-1" aria-hidden="true"></i>
-                            {{ __('Atur Hak Akses') }}
-                        </a>
-                    @endcan
 
                     @if ($isSuperUserRole)
                         <div class="alert alert-warning mb-0 mt-3" role="note">

@@ -25,12 +25,6 @@
         ];
     @endphp
 
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ __('Manajemen Dokumentasi') }}</li>
-        </ol>
-    </nav>
 
     @if (session('status'))
         <div class="alert alert-success" role="status">
@@ -45,22 +39,18 @@
                 <div>
                     <span class="badge rounded-pill text-bg-light border mb-3">{{ __('Dokumentasi') }}</span>
                     <h1 class="h2 fw-bold mb-2">{{ __('Manajemen Dokumentasi') }}</h1>
-                    <p class="text-secondary mb-0">
-                        {{ __('Kelola dokumentasi hasil pembahasan, keputusan, dan kegiatan organisasi HIMASI.') }}
-                    </p>
+                    <p class="mb-0" style="color: #163A8A;">
+    {{ __('Kelola dokumentasi hasil pembahasan, keputusan, dan kegiatan organisasi HIMASI.') }}
+</p>
                 </div>
 
                 <div class="text-lg-end">
-                    <span class="badge text-bg-light border">
-                        <i class="bi bi-folder2-open me-1" aria-hidden="true"></i>
-                        {{ __(':count dokumentasi', ['count' => $documents->total()]) }}
-                    </span>
-
+                  
                     @if ($canCreate)
-                        <a href="{{ route('documents.create') }}" class="btn btn-primary mt-3">
-                            <i class="bi bi-upload me-1" aria-hidden="true"></i>
-                            {{ __('Unggah Dokumentasi') }}
-                        </a>
+                    <a href="{{ route('documents.create') }}" class="btn btn-himasi-pink forum-create-button fw-bold text-white mt-3">
+    <i class="bi bi-upload me-1" aria-hidden="true"></i>
+    {{ __('Unggah Dokumentasi') }}
+</a>
                     @endif
                 </div>
             </div>
@@ -73,18 +63,18 @@
                 <div class="col-12 col-lg-4">
                     <label for="search" class="form-label small fw-semibold">{{ __('Cari dokumentasi') }}</label>
                     <div class="input-group">
-                        <span class="input-group-text bg-white">
-                            <i class="bi bi-search" aria-hidden="true"></i>
-                        </span>
-                        <input
-                            type="search"
-                            class="form-control"
-                            id="search"
-                            name="search"
-                            value="{{ $search }}"
-                            placeholder="{{ __('Cari judul, deskripsi, atau nama file...') }}"
-                        >
-                    </div>
+    <span class="input-group-text bg-white">
+        <i class="bi bi-search" aria-hidden="true"></i>
+    </span>
+    <input
+        type="search"
+        class="form-control document-search-input"
+        id="search"
+        name="search"
+        value="{{ $search }}"
+        placeholder="{{ __('Cari judul, deskripsi, atau nama file...') }}"
+    >
+</div>
                 </div>
 
                 <div class="col-6 col-lg-2">
@@ -93,7 +83,7 @@
                         <option value="">{{ __('Semua jenis') }}</option>
                         @foreach ($types as $typeOption)
                             <option value="{{ $typeOption }}" @if ($type === $typeOption) selected @endif>
-                                {{ $typeOption }}
+                                {{ \App\Models\Document::typeLabel($typeOption) }}
                             </option>
                         @endforeach
                     </select>
@@ -137,7 +127,7 @@
                 </div>
 
                 <div class="col-12 col-lg-3 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary flex-grow-1">
+                <button type="submit" class="btn btn-primary flex-grow-1 fw-bold text-white" style="background-color: #163A8A; border-color: #163A8A;">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i>
                         {{ __('Terapkan') }}
                     </button>
@@ -157,20 +147,10 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
                     <h2 class="h5 mb-1">{{ __('Daftar Dokumentasi') }}</h2>
-                    <p class="small text-secondary mb-0">
-                        @if ($hasFilter)
-                            {{ __('Menampilkan hasil pencarian dan filter yang dipilih.') }}
-                        @else
-                            {{ __('Dokumentasi terbaru yang dapat diakses sesuai hak akses Anda.') }}
-                        @endif
-                    </p>
+                   
                 </div>
 
-                @if ($documents->count() > 0)
-                    <span class="badge rounded-pill text-bg-light border">
-                        {{ __(':from–:to dari :total', ['from' => $documents->firstItem(), 'to' => $documents->lastItem(), 'total' => $documents->total()]) }}
-                    </span>
-                @endif
+
             </div>
 
             @forelse ($documents as $document)
@@ -180,26 +160,24 @@
                 @endphp
 
                 <article class="card dashboard-card mb-3">
-                    <div class="card-body">
-                        <div class="d-flex flex-column flex-sm-row gap-3">
+                    <div class="row g-0">
+                        <div class="col-md-4">
                             <div
-                                class="rounded bg-light d-flex align-items-center justify-content-center flex-shrink-0"
-                                style="width: 76px; height: 76px;"
+                                class="d-flex align-items-center justify-content-center bg-light h-100 rounded-start"
+                                style="min-height: 200px;"
                             >
-                                <i class="bi {{ $fileIcon }} display-6 text-primary" aria-hidden="true"></i>
+                            <i class="bi {{ $fileIcon }} display-5" style="color: #163A8A;" aria-hidden="true"></i>
                             </div>
+                        </div>
 
-                            <div class="flex-grow-1 min-w-0">
+                        <div class="col-md-8">
+                            <div class="card-body h-100 d-flex flex-column">
+                                <div class="flex-grow-1 min-w-0">
                                 <div class="d-flex flex-wrap gap-2 mb-2">
-                                    <span class="badge text-bg-light border">{{ $document->type }}</span>
+                                    <span class="badge text-bg-light border">{{ \App\Models\Document::typeLabel($document->type) }}</span>
                                     <span class="badge text-bg-light border text-uppercase">{{ $extension ?: 'FILE' }}</span>
 
-                                    @if ($document->activity)
-                                        <span class="badge text-bg-info">
-                                            <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
-                                            {{ $document->activity->title }}
-                                        </span>
-                                    @endif
+
                                 </div>
 
                                 <h3 class="h5 mb-2">
@@ -238,13 +216,14 @@
                                 </div>
 
                                 <div class="d-flex flex-wrap gap-2 mt-3">
-                                    <a
-                                        href="{{ route('documents.show', $document) }}"
-                                        class="btn btn-sm btn-outline-primary"
-                                    >
-                                        <i class="bi bi-eye me-1" aria-hidden="true"></i>
-                                        {{ __('Detail') }}
-                                    </a>
+                                <a
+    href="{{ route('documents.show', $document) }}"
+    class="btn btn-sm btn-outline-primary"
+    style="--bs-btn-color: #F2A7C3; --bs-btn-border-color: #F2A7C3; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #F2A7C3; --bs-btn-hover-border-color: #F2A7C3; --bs-btn-active-color: #fff; --bs-btn-active-bg: #F2A7C3; --bs-btn-active-border-color: #F2A7C3;"
+>
+    <i class="bi bi-eye me-1" aria-hidden="true"></i>
+    {{ __('Detail') }}
+</a>
 
                                     @if ($canDownload)
                                         <a
@@ -284,6 +263,7 @@
                             </div>
                         </div>
                     </div>
+                    </div>
                 </article>
             @empty
                 <div class="card dashboard-card">
@@ -315,8 +295,8 @@
             @endif
         </div>
 
-        <aside class="col-lg-4">
-            <section class="card dashboard-card mb-4">
+        <aside class="col-lg-4 pt-5">
+        <section class="card dashboard-card mb-4">
                 <div class="card-header d-flex justify-content-between align-items-start gap-3">
                     <div>
                         <h2 class="h5 mb-1">{{ __('Jenis Dokumentasi') }}</h2>
@@ -333,7 +313,7 @@
                         >
                             <span>
                                 <i class="bi bi-folder me-1 text-secondary" aria-hidden="true"></i>
-                                {{ $typeCount->type }}
+                                {{ \App\Models\Document::typeLabel($typeCount->type) }}
                             </span>
                             <span class="badge text-bg-light border">{{ $typeCount->total }}</span>
                         </a>
@@ -362,7 +342,7 @@
                                 <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
                                 {{ $recentDocument->created_at->locale(app()->getLocale())->translatedFormat('d M Y') }}
                                 <span class="mx-1">·</span>
-                                {{ $recentDocument->type }}
+                                {{ \App\Models\Document::typeLabel($recentDocument->type) }}
                             </div>
                         </a>
                     @empty

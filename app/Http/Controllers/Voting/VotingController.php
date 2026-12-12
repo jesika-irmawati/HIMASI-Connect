@@ -154,7 +154,7 @@ class VotingController extends Controller
 
         return redirect()
             ->route('voting.index')
-            ->with('status', 'Voting berhasil dibuat.');
+            ->with('status', __('Voting berhasil dibuat.'));
     }
 
     /**
@@ -166,7 +166,7 @@ class VotingController extends Controller
 
         return redirect()
             ->route('voting.show', $voting)
-            ->with('status', 'Voting berhasil ditutup.');
+            ->with('status', __('Voting berhasil ditutup.'));
     }
 
     /**

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Lang;
 
 class Document extends Model
 {
@@ -17,6 +18,20 @@ class Document extends Model
      * @var array<int, string>
      */
     public const TYPES = ['Umum', 'Proposal', 'LPJ', 'Laporan', 'Keputusan'];
+
+    /**
+     * Get the display label for a document type without changing the stored value.
+     */
+    public static function typeLabel(?string $type): string
+    {
+        if ($type === null || $type === '') {
+            return '-';
+        }
+
+        $key = 'document_types.'.$type;
+
+        return Lang::has($key, app()->getLocale(), false) ? __($key) : $type;
+    }
 
     /**
      * The attributes that are mass assignable.
@@ -59,7 +74,7 @@ class Document extends Model
     public function fileSizeLabel(): string
     {
         if ($this->file_size === null) {
-            return 'Tidak diketahui';
+            return __('Tidak diketahui');
         }
 
         $size = max(0, (int) $this->file_size);

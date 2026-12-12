@@ -23,13 +23,7 @@
         $fileIcon = $fileIcons[$extension] ?? 'bi-file-earmark-text';
     @endphp
 
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('documents.index') }}">{{ __('Manajemen Dokumentasi') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ \Illuminate\Support\Str::limit($document->title, 50) }}</li>
-        </ol>
-    </nav>
+
 
     @if (session('status'))
         <div class="alert alert-success" role="status">
@@ -43,15 +37,10 @@
             <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-start">
                 <div>
                     <div class="d-flex flex-wrap gap-2 mb-3">
-                        <span class="badge text-bg-light border">{{ $document->type }}</span>
+                        <span class="badge text-bg-light border">{{ \App\Models\Document::typeLabel($document->type) }}</span>
                         <span class="badge text-bg-light border text-uppercase">{{ $extension ?: 'FILE' }}</span>
 
-                        @if ($document->activity)
-                            <span class="badge text-bg-info">
-                                <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
-                                {{ $document->activity->title }}
-                            </span>
-                        @endif
+                        
                     </div>
 
                     <h1 class="h2 fw-bold mb-2">{{ $document->title }}</h1>
@@ -66,39 +55,10 @@
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ route('documents.index') }}" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-                        {{ __('Kembali') }}
-                    </a>
-
-                    @if ($canDownload)
-                        <a href="{{ route('documents.download', $document) }}" class="btn btn-success">
-                            <i class="bi bi-download me-1" aria-hidden="true"></i>
-                            {{ __('Unduh File') }}
-                        </a>
-                    @endif
-
-                    @if ($canUpdate)
-                        <a href="{{ route('documents.edit', $document) }}" class="btn btn-primary">
-                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
-                            {{ __('Edit') }}
-                        </a>
-                    @endif
-
-                    @if ($canDelete)
-                        <x-confirm-modal
-                            id="delete-document-{{ $document->id }}"
-                            action="{{ route('documents.destroy', $document) }}"
-                            method="DELETE"
-                            title="{{ __('Hapus dokumentasi') }}"
-                            message="{{ __('Hapus dokumentasi ini? File yang tersimpan juga akan dihapus dan tindakan ini tidak dapat dibatalkan.') }}"
-                            confirm-label="{{ __('Hapus') }}"
-                            confirm-icon="bi-trash"
-                            trigger-label="{{ __('Hapus') }}"
-                            trigger-icon="bi-trash"
-                            trigger-class="btn btn-outline-danger"
-                        />
-                    @endif
+                <a href="{{ route('documents.index') }}" class="btn btn-himasi-pink fw-bold forum-create-button">
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+    {{ __('Kembali') }}
+</a>
                 </div>
             </div>
         </div>
@@ -167,7 +127,7 @@
                 <div class="card-body">
                     <dl class="row small mb-0">
                         <dt class="col-5 text-secondary fw-normal">{{ __('Jenis') }}</dt>
-                        <dd class="col-7 text-end fw-semibold">{{ $document->type }}</dd>
+                        <dd class="col-7 text-end fw-semibold">{{ \App\Models\Document::typeLabel($document->type) }}</dd>
 
                         <dt class="col-5 text-secondary fw-normal">{{ __('Pengunggah') }}</dt>
                         <dd class="col-7 text-end fw-semibold">{{ $document->user?->name ?? '—' }}</dd>

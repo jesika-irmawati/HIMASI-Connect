@@ -14,25 +14,31 @@ class NotificationController extends Controller
     /**
      * Supported notification types and their display metadata.
      *
-     * @var array<string, array{label: string, icon: string, tone: string}>
+     * @return array<string, array{label: string, icon: string, tone: string}>
      */
-    private const TYPES = [
-        'announcement' => ['label' => 'Pengumuman', 'icon' => 'bi-megaphone', 'tone' => 'info'],
-        'activity' => ['label' => 'Kegiatan', 'icon' => 'bi-calendar-event', 'tone' => 'primary'],
-        'voting' => ['label' => 'Voting', 'icon' => 'bi-check2-square', 'tone' => 'success'],
-        'system' => ['label' => 'Sistem', 'icon' => 'bi-info-circle', 'tone' => 'secondary'],
-    ];
+    private function types(): array
+    {
+        return [
+            'announcement' => ['label' => __('Pengumuman'), 'icon' => 'bi-megaphone', 'tone' => 'info'],
+            'activity' => ['label' => __('Kegiatan'), 'icon' => 'bi-calendar-event', 'tone' => 'primary'],
+            'voting' => ['label' => __('Voting'), 'icon' => 'bi-check2-square', 'tone' => 'success'],
+            'system' => ['label' => __('Sistem'), 'icon' => 'bi-info-circle', 'tone' => 'secondary'],
+        ];
+    }
 
     /**
      * Supported read-status filters.
      *
-     * @var array<string, string>
+     * @return array<string, string>
      */
-    private const STATUSES = [
-        'all' => 'Semua',
-        'unread' => 'Belum Dibaca',
-        'read' => 'Sudah Dibaca',
-    ];
+    private function statuses(): array
+    {
+        return [
+            'all' => __('Semua'),
+            'unread' => __('Belum Dibaca'),
+            'read' => __('Sudah Dibaca'),
+        ];
+    }
 
     public function __construct(private readonly NotificationService $notifications) {}
 
@@ -47,12 +53,12 @@ class NotificationController extends Controller
         $search = is_string($searchInput) ? trim($searchInput) : '';
 
         $statusInput = $request->query('status');
-        $status = is_string($statusInput) && array_key_exists($statusInput, self::STATUSES)
+        $status = is_string($statusInput) && array_key_exists($statusInput, $this->statuses())
             ? $statusInput
             : 'all';
 
         $typeInput = $request->query('type');
-        $type = is_string($typeInput) && array_key_exists($typeInput, self::TYPES)
+        $type = is_string($typeInput) && array_key_exists($typeInput, $this->types())
             ? $typeInput
             : null;
 
@@ -62,32 +68,32 @@ class NotificationController extends Controller
 
         $stats = [
             [
-                'label' => 'Total Notifikasi',
+                'label' => __('Total Notifikasi'),
                 'value' => $summary['total'],
                 'icon' => 'bi-bell',
                 'tone' => 'primary',
-                'hint' => 'Seluruh notifikasi Anda',
+                'hint' => __('Seluruh notifikasi Anda'),
             ],
             [
-                'label' => 'Belum Dibaca',
+                'label' => __('Belum Dibaca'),
                 'value' => $summary['unread'],
                 'icon' => 'bi-envelope',
                 'tone' => 'danger',
-                'hint' => 'Menunggu untuk dibaca',
+                'hint' => __('Menunggu untuk dibaca'),
             ],
             [
-                'label' => 'Sudah Dibaca',
+                'label' => __('Sudah Dibaca'),
                 'value' => $summary['read'],
                 'icon' => 'bi-envelope-open',
                 'tone' => 'success',
-                'hint' => 'Telah dibaca',
+                'hint' => __('Telah dibaca'),
             ],
             [
-                'label' => 'Jenis Notifikasi',
+                'label' => __('Jenis Notifikasi'),
                 'value' => $typeCounts->count(),
                 'icon' => 'bi-tags',
                 'tone' => 'info',
-                'hint' => 'Kategori notifikasi',
+                'hint' => __('Kategori notifikasi'),
             ],
         ];
 
@@ -95,8 +101,8 @@ class NotificationController extends Controller
             'notifications' => $notifications,
             'stats' => $stats,
             'typeCounts' => $typeCounts,
-            'types' => self::TYPES,
-            'statuses' => self::STATUSES,
+            'types' => $this->types(),
+            'statuses' => $this->statuses(),
             'search' => $search,
             'status' => $status,
             'type' => $type,
@@ -116,8 +122,8 @@ class NotificationController extends Controller
         return redirect()
             ->route('notifications.index')
             ->with('status', $marked
-                ? 'Notifikasi berhasil ditandai sebagai sudah dibaca.'
-                : 'Notifikasi sudah ditandai sebagai sudah dibaca.');
+                ? __('Notifikasi berhasil ditandai sebagai sudah dibaca.')
+                : __('Notifikasi sudah ditandai sebagai sudah dibaca.'));
     }
 
     /**
@@ -130,8 +136,8 @@ class NotificationController extends Controller
         return redirect()
             ->route('notifications.index')
             ->with('status', $updated > 0
-                ? $updated.' notifikasi berhasil ditandai sebagai sudah dibaca.'
-                : 'Tidak ada notifikasi yang belum dibaca.');
+                ? __(':count notifikasi berhasil ditandai sebagai sudah dibaca.', ['count' => $updated])
+                : __('Tidak ada notifikasi yang belum dibaca.'));
     }
 
     /**

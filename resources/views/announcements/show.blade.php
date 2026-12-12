@@ -17,13 +17,7 @@
         ];
     @endphp
 
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('announcements.index') }}">{{ __('Pengumuman Kegiatan') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ \Illuminate\Support\Str::limit($announcement->title, 50) }}</li>
-        </ol>
-    </nav>
+    
 
     @if (session('status'))
         <div class="alert alert-success" role="status">
@@ -68,17 +62,11 @@
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ route('announcements.index') }}" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-                        {{ __('Kembali') }}
-                    </a>
-
-                    @if ($canUpdate)
-                        <a href="{{ route('announcements.edit', $announcement) }}" class="btn btn-primary">
-                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
-                            {{ __('Edit') }}
-                        </a>
-                    @endif
+                <a href="{{ route('announcements.index') }}" class="btn btn-himasi-pink fw-bold forum-create-button">
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+    {{ __('Kembali') }}
+</a>
+                    
 
                     @if ($canPublish)
                         <x-confirm-modal
@@ -96,36 +84,9 @@
                         />
                     @endif
 
-                    @if ($canArchive)
-                        <x-confirm-modal
-                            id="archive-announcement-{{ $announcement->id }}"
-                            action="{{ route('announcements.archive', $announcement) }}"
-                            method="PATCH"
-                            title="{{ __('Arsipkan pengumuman') }}"
-                            message="{{ __('Arsipkan pengumuman ini?') }}"
-                            confirm-label="{{ __('Arsipkan') }}"
-                            confirm-icon="bi-archive"
-                            confirm-variant="dark"
-                            trigger-label="{{ __('Arsipkan') }}"
-                            trigger-icon="bi-archive"
-                            trigger-class="btn btn-outline-dark"
-                        />
-                    @endif
+                    
 
-                    @if ($canDelete)
-                        <x-confirm-modal
-                            id="delete-announcement-{{ $announcement->id }}"
-                            action="{{ route('announcements.destroy', $announcement) }}"
-                            method="DELETE"
-                            title="{{ __('Hapus pengumuman') }}"
-                            message="{{ __('Hapus pengumuman ini? Tindakan ini tidak dapat dibatalkan.') }}"
-                            confirm-label="{{ __('Hapus') }}"
-                            confirm-icon="bi-trash"
-                            trigger-label="{{ __('Hapus') }}"
-                            trigger-icon="bi-trash"
-                            trigger-class="btn btn-outline-danger"
-                        />
-                    @endif
+                    
                 </div>
             </div>
         </div>

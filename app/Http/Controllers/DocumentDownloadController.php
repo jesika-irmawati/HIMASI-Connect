@@ -20,7 +20,7 @@ class DocumentDownloadController extends Controller
         $disk = Storage::disk('private');
 
         if (! $disk->exists($document->file_path)) {
-            abort(404, 'File dokumentasi tidak ditemukan.');
+            abort(404, __('File dokumentasi tidak ditemukan.'));
         }
 
         $mimeType = is_string($document->file_mime)

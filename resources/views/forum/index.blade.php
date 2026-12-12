@@ -3,90 +3,105 @@
 @section('title', __('Forum Diskusi — HIMASI Connect'))
 
 @section('content')
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ __('Forum Diskusi') }}</li>
-        </ol>
-    </nav>
-
-    <section class="card dashboard-hero mb-4">
-        <div class="card-body p-4 p-lg-5">
-            <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-start">
-                <div>
-                    <span class="badge rounded-pill text-bg-light border mb-3">{{ __('Forum Diskusi') }}</span>
-                    <h1 class="h2 fw-bold mb-2">{{ __('Forum Diskusi HIMASI') }}</h1>
-                    <p class="text-secondary mb-0">
-                        {{ __('Diskusikan ide, kegiatan, dan informasi organisasi bersama seluruh anggota HIMASI.') }}
-                    </p>
-                </div>
-
-                @if (auth()->user()?->hasPermission('forum.create'))
-                    <div class="d-flex align-items-center gap-2">
-                        <a href="{{ route('forum.create') }}" class="btn btn-primary">
-                            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-                            {{ __('Buat Topik Baru') }}
-                        </a>
-                    </div>
-                @endif
+<section class="card dashboard-hero mb-4">
+    <div class="card-body p-4 p-lg-5">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-start">
+            <div>
+                <span class="badge rounded-pill text-bg-light border mb-3">{{ __('Forum Diskusi') }}</span>
+                <h1 class="h2 fw-bold mb-2">{{ __('Forum Diskusi HIMASI') }}</h1>
+                <p class="mb-0" style="color: var(--himasi-blue-dark); font-weight: 400;">
+                    {{ __('Diskusikan ide, kegiatan, dan informasi organisasi bersama seluruh anggota HIMASI.') }}
+                </p>
             </div>
-        </div>
-    </section>
 
+            @if (auth()->user()?->hasPermission('forum.create'))
+                <div class="d-flex align-items-center gap-2">
+                    <a href="{{ route('forum.create') }}" class="btn btn-himasi-pink forum-create-button">
+                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                        {{ __('Buat Topik Baru') }}
+                    </a>
+                </div>
+            @endif
+        </div>
+    </div>
+</section>
     <div class="row g-4">
         <div class="col-lg-8">
             <section class="card dashboard-card mb-4">
                 <div class="card-body">
-                    <form method="GET" action="{{ route('forum.index') }}" class="row g-3 align-items-end">
-                        <div class="col-12 col-lg-5">
-                            <label for="search" class="form-label small fw-semibold">{{ __('Cari diskusi') }}</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-white">
-                                    <i class="bi bi-search" aria-hidden="true"></i>
-                                </span>
-                                <input
-                                    type="search"
-                                    class="form-control"
-                                    id="search"
-                                    name="search"
-                                    value="{{ $search }}"
-                                    placeholder="{{ __('Cari judul atau deskripsi...') }}"
-                                >
-                            </div>
-                        </div>
+                <form method="GET" action="{{ route('forum.index') }}" class="row g-3 align-items-end">
+    <div class="col-12 col-lg-5">
+        <label for="search" class="form-label fw-bold" style="color: var(--himasi-blue-dark); font-size: 16px;">
+            {{ __('Cari diskusi') }}
+        </label>
+        <div class="input-group">
+            <span class="input-group-text bg-white" style="color: var(--himasi-blue-dark);">
+                <i class="bi bi-search" aria-hidden="true"></i>
+            </span>
+            <input
+                type="search"
+                class="form-control"
+                id="search"
+                name="search"
+                value="{{ $search }}"
+                placeholder="{{ __('Cari judul atau deskripsi...') }}"
+                style="color: var(--himasi-blue-dark); font-size: 16px;"
+            >
+        </div>
+    </div>
 
-                        <div class="col-6 col-lg-2">
-                            <label for="category" class="form-label small fw-semibold">{{ __('Kategori') }}</label>
-                            <select class="form-select" id="category" name="category">
-                                <option value="">{{ __('Semua') }}</option>
-                                @foreach ($categories as $categoryOption)
-                                    <option value="{{ $categoryOption }}" @if ($category === $categoryOption) selected @endif>
-                                        {{ $categoryOption }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
+    <div class="col-6 col-lg-2">
+        <label for="category" class="form-label fw-bold" style="color: var(--himasi-blue-dark); font-size: 16px;">
+            {{ __('Kategori') }}
+        </label>
+        <select
+            class="form-select forum-category-select"
+            id="category"
+            name="category"
+            style="color: var(--himasi-blue-dark); font-size: 16px;"
+        >
+            <option value="">{{ __('Semua') }}</option>
+            @foreach ($categories as $categoryOption)
+                <option value="{{ $categoryOption }}" @if ($category === $categoryOption) selected @endif>
+                    {{ $categoryOption }}
+                </option>
+            @endforeach
+        </select>
+    </div>
 
-                        <div class="col-6 col-lg-2">
-                            <label for="status" class="form-label small fw-semibold">{{ __('Status') }}</label>
-                            <select class="form-select" id="status" name="status">
-                                <option value="">{{ __('Semua') }}</option>
-                                <option value="open" @if ($status === 'open') selected @endif>{{ __('Terbuka') }}</option>
-                                <option value="closed" @if ($status === 'closed') selected @endif>{{ __('Ditutup') }}</option>
-                            </select>
-                        </div>
+    <div class="col-6 col-lg-2">
+        <label for="status" class="form-label fw-bold" style="color: var(--himasi-blue-dark); font-size: 16px;">
+            {{ __('Status') }}
+        </label>
+        <select
+            class="form-select"
+            id="status"
+            name="status"
+            style="color: var(--himasi-blue-dark); font-size: 16px;"
+        >
+            <option value="">{{ __('Semua') }}</option>
+            <option value="open" @if ($status === 'open') selected @endif>{{ __('Terbuka') }}</option>
+            <option value="closed" @if ($status === 'closed') selected @endif>{{ __('Ditutup') }}</option>
+        </select>
+    </div>
 
-                        <div class="col-12 col-lg-3 d-flex gap-2">
-                            <button type="submit" class="btn btn-primary flex-grow-1">
-                                <i class="bi bi-funnel me-1" aria-hidden="true"></i>
-                                {{ __('Terapkan') }}
-                            </button>
+    <div class="col-12 col-lg-3 d-flex flex-column align-items-start gap-2">
+    @if ($search !== '' || $category !== null || $status !== null)
+    <a href="{{ route('forum.index') }}" class="btn btn-outline-secondary forum-filter-reset">
+    {{ __('Reset') }}
+</a>
+    @endif
 
-                            @if ($search !== '' || $category !== null || $status !== null)
-                                <a href="{{ route('forum.index') }}" class="btn btn-outline-secondary">{{ __('Reset') }}</a>
-                            @endif
-                        </div>
-                    </form>
+    <button
+        type="submit"
+        class="btn fw-bold text-white forum-apply-button"
+        style="background-color: var(--himasi-blue-dark); border-color: var(--himasi-blue-dark);"
+    >
+        <i class="bi bi-funnel me-1" aria-hidden="true"></i>
+        {{ __('Terapkan') }}
+    </button>
+</div>
+</form>
                 </div>
             </section>
 
@@ -104,7 +119,7 @@
                     </div>
 
                     @if ($search !== '' || $category !== null || $status !== null)
-                        <span class="badge rounded-pill text-bg-primary">{{ __('Filter aktif') }}</span>
+                    <span class="badge rounded-pill text-bg-success">{{ __('Filter aktif') }}</span>
                     @endif
                 </div>
 
@@ -118,7 +133,7 @@
                                 </span>
                             </div>
 
-                            <h3 class="h6 fw-semibold mb-2">
+                            <h3 class="h6 fw-semibold mb-2 text-break">
                                 <a href="{{ route('forum.show', $discussion) }}" class="text-decoration-none text-reset">
                                     {{ $discussion->title }}
                                 </a>
@@ -128,15 +143,19 @@
                                 {{ \Illuminate\Support\Str::limit($discussion->description, 180) }}
                             </p>
 
-                            <div class="d-flex flex-wrap gap-3 small text-secondary">
-                                <span>
-                                    <i class="bi bi-person me-1" aria-hidden="true"></i>
-                                    {{ $discussion->user?->name ?? __('Pengguna') }}
+                            <div class="d-flex flex-wrap align-items-center gap-3 small text-secondary">
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <span class="avatar-initial flex-shrink-0 d-inline-flex align-items-center justify-content-center" aria-hidden="true">
+                                        {{ mb_substr($discussion->user?->name ?? 'H', 0, 1) }}
+                                    </span>
+                                    <span class="text-end">
+                                        {{ $discussion->user?->name ?? __('Pengguna') }}
+                                    </span>
                                 </span>
-                                <span>
-                                    <i class="bi bi-clock me-1" aria-hidden="true"></i>
-                                    {{ $discussion->created_at->locale(app()->getLocale())->diffForHumans() }}
-                                </span>
+                                <span class="d-inline-flex align-items-center gap-1">
+    <i class="bi bi-clock" aria-hidden="true"></i>
+    {{ $discussion->created_at->locale(app()->getLocale())->diffForHumans() }}
+</span>
                                 <span>
                                     <i class="bi bi-chat-dots me-1" aria-hidden="true"></i>
                                     {{ __(':count tanggapan', ['count' => $discussion->messages_count]) }}
@@ -144,12 +163,13 @@
                             </div>
                         </article>
                     @empty
-                        <div class="list-group-item text-center py-5">
-                            <i class="bi bi-chat-square-text display-6 text-secondary" aria-hidden="true"></i>
-                            <p class="text-secondary mb-1 mt-3">{{ __('Tidak ada topik diskusi yang ditemukan.') }}</p>
-                            <p class="small text-secondary mb-0">
-                                {{ __('Coba ubah kata kunci atau filter yang digunakan.') }}
-                            </p>
+                        <div class="list-group-item">
+                            <x-empty-state icon="bi-chat-square-text" class="py-5">
+                                <p class="text-secondary mb-1 mt-3">{{ __('Tidak ada topik diskusi yang ditemukan.') }}</p>
+                                <p class="small text-secondary mb-0">
+                                    {{ __('Coba ubah kata kunci atau filter yang digunakan.') }}
+                                </p>
+                            </x-empty-state>
                         </div>
                     @endforelse
                 </div>
@@ -164,24 +184,30 @@
 
         <div class="col-lg-4">
             <section class="card dashboard-card mb-4">
-                <div class="card-header">
-                    <h2 class="h5 mb-1">{{ __('Topik Populer') }}</h2>
-                    <p class="small text-secondary mb-0">{{ __('Berdasarkan tanggapan dalam 30 hari terakhir.') }}</p>
-                </div>
+            <div class="card-header">
+    <h2 class="h5 mb-1">{{ __('Topik Populer') }}</h2>
+    <p class="small text-secondary mb-0">
+        {{ __('Berdasarkan tanggapan dalam 30 hari terakhir.') }}
+    </p>
+</div>
 
                 @if ($popularDiscussions->isEmpty())
-                    <div class="card-body text-center py-4">
-                        <i class="bi bi-graph-up display-6 text-secondary" aria-hidden="true"></i>
-                        <p class="small text-secondary mb-0 mt-2">
-                            {{ __('Belum ada topik populer dalam 30 hari terakhir.') }}
-                        </p>
+                    <div class="card-body">
+                        <x-empty-state icon="bi-graph-up">
+                            <p class="small text-secondary mb-0 mt-2">
+                                {{ __('Belum ada topik populer dalam 30 hari terakhir.') }}
+                            </p>
+                        </x-empty-state>
                     </div>
                 @else
                     <div class="list-group list-group-flush">
                         @foreach ($popularDiscussions as $popularDiscussion)
                             <div class="list-group-item px-3 py-3">
                                 <div class="d-flex gap-3">
-                                    <span class="avatar-initial flex-shrink-0">{{ $loop->iteration }}</span>
+                                <span class="avatar-initial flex-shrink-0"
+                                style="background-color: var(--himasi-pink); color: #FFFFFF; font-weight: 700;">
+                                    {{ $loop->iteration }}
+                                    </span>
 
                                     <div class="flex-grow-1 overflow-hidden">
                                         <div class="fw-semibold small text-break">

@@ -76,7 +76,7 @@ class ActivityController extends Controller
 
         return redirect()
             ->route('activities.show', $activity)
-            ->with('status', 'Kegiatan berhasil dibuat.');
+            ->with('status', __('Kegiatan berhasil dibuat.'));
     }
 
     /**
@@ -147,7 +147,7 @@ class ActivityController extends Controller
 
         return redirect()
             ->route('activities.show', $activity)
-            ->with('status', 'Kegiatan berhasil diperbarui.');
+            ->with('status', __('Kegiatan berhasil diperbarui.'));
     }
 
     /**
@@ -159,7 +159,7 @@ class ActivityController extends Controller
 
         return redirect()
             ->route('activities.index')
-            ->with('status', 'Kegiatan berhasil dihapus.');
+            ->with('status', __('Kegiatan berhasil dihapus.'));
     }
 
     /**
@@ -170,10 +170,10 @@ class ActivityController extends Controller
     private function statusOptions(): array
     {
         return [
-            'upcoming' => 'Akan datang',
-            'ongoing' => 'Berlangsung',
-            'completed' => 'Selesai',
-            'cancelled' => 'Dibatalkan',
+            'upcoming' => __('Akan datang'),
+            'ongoing' => __('Berlangsung'),
+            'completed' => __('Selesai'),
+            'cancelled' => __('Dibatalkan'),
         ];
     }
 }

@@ -28,12 +28,15 @@ class UserController extends Controller
     /**
      * Account status labels used by filters and views.
      *
-     * @var array<string, string>
+     * @return array<string, string>
      */
-    private const STATUSES = [
-        'active' => 'Aktif',
-        'inactive' => 'Nonaktif',
-    ];
+    private function statuses(): array
+    {
+        return [
+            'active' => __('Aktif'),
+            'inactive' => __('Nonaktif'),
+        ];
+    }
 
     public function __construct(
         private readonly NotificationService $notifications,
@@ -71,7 +74,7 @@ class UserController extends Controller
         }
 
         $statusInput = $request->query('status');
-        $status = is_string($statusInput) && array_key_exists($statusInput, self::STATUSES)
+        $status = is_string($statusInput) && array_key_exists($statusInput, $this->statuses())
             ? $statusInput
             : null;
 
@@ -83,7 +86,7 @@ class UserController extends Controller
 
                     $query->where('name', 'like', $like)
                         ->orWhere('email', 'like', $like)
-                        ->orWhere('nim', 'like', $like)
+                        ->orWhere('nim/nip', 'like', $like)
                         ->orWhere('no_hp', 'like', $like)
                         ->orWhere('prodi', 'like', $like);
                 });
@@ -110,7 +113,7 @@ class UserController extends Controller
             'roleId' => $roleId,
             'position' => $position,
             'status' => $status,
-            'statuses' => self::STATUSES,
+            'statuses' => $this->statuses(),
             'stats' => $this->stats(),
             'usersWithoutRole' => User::query()->whereNull('role_id')->count(),
             'unreadNotifications' => $this->notifications->unreadCount($user),
@@ -148,7 +151,7 @@ class UserController extends Controller
 
         return redirect()
             ->route('admin.users.show', $managedUser)
-            ->with('status', 'Pengguna berhasil ditambahkan.');
+            ->with('status', __('Pengguna berhasil ditambahkan.'));
     }
 
     /**
@@ -196,7 +199,7 @@ class UserController extends Controller
 
         return redirect()
             ->route('admin.users.show', $managedUser)
-            ->with('status', 'Data pengguna berhasil diperbarui.');
+            ->with('status', __('Data pengguna berhasil diperbarui.'));
     }
 
     /**
@@ -216,8 +219,8 @@ class UserController extends Controller
         }
 
         $message = $managedUser->is_active
-            ? 'Akun pengguna berhasil diaktifkan.'
-            : 'Akun pengguna berhasil dinonaktifkan.';
+            ? __('Akun pengguna berhasil diaktifkan.')
+            : __('Akun pengguna berhasil dinonaktifkan.');
 
         return back()->with('status', $message);
     }
@@ -236,8 +239,10 @@ class UserController extends Controller
         if ($status === Password::RESET_LINK_SENT) {
             return back()->with(
                 'status',
-                'Tautan reset password untuk '.$managedUser->name
-                    .' telah dikirim ke '.$managedUser->email.'.'
+                __('Tautan reset password untuk :name telah dikirim ke :email.', [
+                    'name' => $managedUser->name,
+                    'email' => $managedUser->email,
+                ])
             );
         }
 
@@ -253,32 +258,32 @@ class UserController extends Controller
     {
         return [
             [
-                'label' => 'Total Pengguna',
+                'label' => __('Total Pengguna'),
                 'value' => User::query()->count(),
                 'icon' => 'bi-people',
                 'tone' => 'primary',
-                'hint' => 'Akun terdaftar',
+                'hint' => __('Akun terdaftar'),
             ],
             [
-                'label' => 'Pengguna Aktif',
+                'label' => __('Pengguna Aktif'),
                 'value' => User::query()->where('is_active', true)->count(),
                 'icon' => 'bi-person-check',
                 'tone' => 'success',
-                'hint' => 'Dapat mengakses sistem',
+                'hint' => __('Dapat mengakses sistem'),
             ],
             [
-                'label' => 'Pengguna Nonaktif',
+                'label' => __('Pengguna Nonaktif'),
                 'value' => User::query()->where('is_active', false)->count(),
                 'icon' => 'bi-person-dash',
                 'tone' => 'secondary',
-                'hint' => 'Akses sedang dibatasi',
+                'hint' => __('Akses sedang dibatasi'),
             ],
             [
-                'label' => 'Total Peran',
+                'label' => __('Total Peran'),
                 'value' => Role::query()->count(),
                 'icon' => 'bi-shield-check',
                 'tone' => 'info',
-                'hint' => 'Peran pengguna',
+                'hint' => __('Peran pengguna'),
             ],
         ];
     }

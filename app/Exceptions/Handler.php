@@ -53,11 +53,9 @@ class Handler extends ExceptionHandler
      */
     public function render($request, Throwable $e): Response
     {
-        $locale = $request->cookie('himasi_locale');
+        $locale = $request->hasSession() ? $request->session()->get('locale') : null;
 
-        if (! $locale && $request->hasSession()) {
-            $locale = $request->session()->get('locale');
-        }
+        $locale ??= $request->cookie('himasi_locale');
 
         if (in_array($locale, ['id', 'en'], true)) {
             App::setLocale($locale);

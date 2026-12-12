@@ -35,26 +35,36 @@ class DashboardController extends Controller
         $user = $request->user()->loadMissing('role.permissions');
         $roleName = $user->role?->name;
 
-        $upcomingActivities = Activity::query()
-            ->upcoming()
-            ->where('starts_at', '>=', now())
-            ->orderBy('starts_at')
-            ->limit(self::LIST_LIMIT)
-            ->get();
+        $canViewActivities = $user->hasPermission('activity.view');
+        $canViewAnnouncements = $user->hasPermission('announcement.view');
+        $canViewForum = $user->hasPermission('forum.view');
 
-        $latestAnnouncements = Announcement::query()
-            ->with(['user:id,name', 'activity:id,title'])
-            ->published()
-            ->latest('published_at')
-            ->limit(self::LIST_LIMIT)
-            ->get();
+        $upcomingActivities = $canViewActivities
+            ? Activity::query()
+                ->upcoming()
+                ->where('starts_at', '>=', now())
+                ->orderBy('starts_at')
+                ->limit(self::LIST_LIMIT)
+                ->get()
+            : collect();
 
-        $recentDiscussions = Discussion::query()
-            ->with('user:id,name')
-            ->withCount('messages')
-            ->latest()
-            ->limit(self::LIST_LIMIT)
-            ->get();
+        $latestAnnouncements = $canViewAnnouncements
+            ? Announcement::query()
+                ->with(['user:id,name', 'activity:id,title'])
+                ->published()
+                ->latest('published_at')
+                ->limit(self::LIST_LIMIT)
+                ->get()
+            : collect();
+
+        $recentDiscussions = $canViewForum
+            ? Discussion::query()
+                ->with('user:id,name')
+                ->withCount('messages')
+                ->latest()
+                ->limit(self::LIST_LIMIT)
+                ->get()
+            : collect();
 
         $requestedMonth = $request->query('month');
 
@@ -66,9 +76,15 @@ class DashboardController extends Controller
             'upcomingActivities' => $upcomingActivities,
             'latestAnnouncements' => $latestAnnouncements,
             'recentDiscussions' => $recentDiscussions,
-            'calendar' => $this->calendarFor($this->resolveMonth(is_string($requestedMonth) ? $requestedMonth : null)),
+            'calendar' => $canViewActivities
+                ? $this->calendarFor($this->resolveMonth(is_string($requestedMonth) ? $requestedMonth : null))
+                : null,
             'myTasks' => $this->tasksFor($user, $roleName),
             'votingParticipation' => $this->votingParticipationFor($user, $roleName),
+            'canViewActivities' => $canViewActivities,
+            'canViewAnnouncements' => $canViewAnnouncements,
+            'canViewForum' => $canViewForum,
+            'canViewTasks' => $user->hasPermission('activity.task.view'),
             'unreadNotifications' => $this->notifications->unreadCount($user),
         ]);
     }
@@ -82,27 +98,27 @@ class DashboardController extends Controller
     {
         if ($roleName === 'Super User') {
             return [
-                $this->stat('Total Pengguna', User::query()->count(), 'bi-people', 'primary', 'Akun terdaftar'),
-                $this->stat('Pengguna Aktif', User::query()->where('is_active', true)->count(), 'bi-person-check', 'success', 'Dapat mengakses sistem'),
-                $this->stat('Total Peran', Role::query()->count(), 'bi-shield-check', 'info', 'Peran pengguna'),
-                $this->stat('Izin Akses', Permission::query()->count(), 'bi-key', 'warning', 'Permission terdaftar'),
+                $this->stat(__('Total Pengguna'), User::query()->count(), 'bi-people', 'primary', __('Akun terdaftar')),
+                $this->stat(__('Pengguna Aktif'), User::query()->where('is_active', true)->count(), 'bi-person-check', 'success', __('Dapat mengakses sistem')),
+                $this->stat(__('Total Peran'), Role::query()->count(), 'bi-shield-check', 'info', __('Peran pengguna')),
+                $this->stat(__('Izin Akses'), Permission::query()->count(), 'bi-key', 'warning', __('Permission terdaftar')),
             ];
         }
 
         if ($roleName === 'Pembina') {
             return [
-                $this->stat('Kegiatan Mendatang', $this->upcomingActivityCount(), 'bi-calendar-event', 'primary', 'Kegiatan yang akan datang'),
-                $this->stat('Pengumuman Terbit', Announcement::query()->published()->count(), 'bi-megaphone', 'info', 'Informasi terbaru'),
-                $this->stat('Diskusi Terbuka', Discussion::query()->open()->count(), 'bi-chat-dots', 'success', 'Topik yang dapat diikuti'),
-                $this->stat('Voting Selesai', Voting::query()->closed()->count(), 'bi-check2-square', 'secondary', 'Hasil dapat dipantau'),
+                $this->stat(__('Kegiatan Mendatang'), $this->upcomingActivityCount(), 'bi-calendar-event', 'primary', __('Kegiatan yang akan datang')),
+                $this->stat(__('Pengumuman Terbit'), Announcement::query()->published()->count(), 'bi-megaphone', 'info', __('Informasi terbaru')),
+                $this->stat(__('Diskusi Terbuka'), Discussion::query()->open()->count(), 'bi-chat-dots', 'success', __('Topik yang dapat diikuti')),
+                $this->stat(__('Voting Selesai'), Voting::query()->closed()->count(), 'bi-check2-square', 'secondary', __('Hasil dapat dipantau')),
             ];
         }
 
         return [
-            $this->stat('Tugas Saya', $this->openTasksQuery($user)->count(), 'bi-list-task', 'primary', 'Belum selesai'),
-            $this->stat('Tugas Terlambat', $this->openTasksQuery($user)->overdue()->count(), 'bi-exclamation-triangle', 'danger', 'Perlu perhatian'),
-            $this->stat('Kegiatan Mendatang', $this->upcomingActivityCount(), 'bi-calendar-event', 'info', 'Kegiatan yang akan datang'),
-            $this->stat('Voting Aktif', Voting::query()->active()->count(), 'bi-check2-square', 'success', 'Sedang berlangsung'),
+            $this->stat(__('Tugas Saya'), $this->openTasksQuery($user)->count(), 'bi-list-task', 'primary', __('Belum selesai')),
+            $this->stat(__('Tugas Terlambat'), $this->openTasksQuery($user)->overdue()->count(), 'bi-exclamation-triangle', 'danger', __('Perlu perhatian')),
+            $this->stat(__('Kegiatan Mendatang'), $this->upcomingActivityCount(), 'bi-calendar-event', 'info', __('Kegiatan yang akan datang')),
+            $this->stat(__('Voting Aktif'), Voting::query()->active()->count(), 'bi-check2-square', 'success', __('Sedang berlangsung')),
         ];
     }
 
@@ -142,6 +158,10 @@ class DashboardController extends Controller
      */
     private function tasksFor(User $user, ?string $roleName): Collection
     {
+        if (! $user->hasPermission('activity.task.view')) {
+            return collect();
+        }
+
         if (! in_array($roleName, ['Pengurus', 'Anggota'], true)) {
             return collect();
         }
@@ -160,6 +180,10 @@ class DashboardController extends Controller
      */
     private function votingParticipationFor(User $user, ?string $roleName): ?array
     {
+        if (! $user->hasPermission('voting.vote')) {
+            return null;
+        }
+
         if (! in_array($roleName, ['Pengurus', 'Anggota'], true)) {
             return null;
         }
@@ -194,7 +218,7 @@ class DashboardController extends Controller
             'Pembina' => 'Pembina HIMASI',
             'Pengurus' => $user->position ? 'Pengurus · '.$user->position : 'Pengurus HIMASI',
             'Anggota' => 'Anggota HIMASI',
-            default => $roleName ?? 'Tanpa Peran',
+            default => $roleName ?? __('Tanpa Peran'),
         };
     }
 

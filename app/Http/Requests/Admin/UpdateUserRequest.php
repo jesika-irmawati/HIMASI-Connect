@@ -36,11 +36,11 @@ class UpdateUserRequest extends StoreUserRequest
                 'max:255',
                 Rule::unique('users', 'email')->ignore($this->route('managedUser')),
             ],
-            'nim' => [
+            'nim/nip' => [
                 'nullable',
                 'string',
                 'max:20',
-                Rule::unique('users', 'nim')->ignore($this->route('managedUser')),
+                Rule::unique('users', 'nim/nip')->ignore($this->route('managedUser')),
             ],
             'no_hp' => ['nullable', 'string', 'max:20'],
             'prodi' => ['nullable', 'string', 'max:255'],

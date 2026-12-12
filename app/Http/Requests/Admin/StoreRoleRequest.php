@@ -61,13 +61,13 @@ class StoreRoleRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Nama peran wajib diisi.',
-            'name.string' => 'Nama peran harus berupa teks.',
-            'name.max' => 'Nama peran tidak boleh lebih dari :max karakter.',
-            'name.not_in' => 'Nama peran “Super User” dicadangkan untuk peran sistem.',
-            'name.unique' => 'Nama peran sudah digunakan.',
-            'description.string' => 'Deskripsi peran harus berupa teks.',
-            'description.max' => 'Deskripsi peran tidak boleh lebih dari :max karakter.',
+            'name.required' => __('Nama peran wajib diisi.'),
+            'name.string' => __('Nama peran harus berupa teks.'),
+            'name.max' => __('Nama peran tidak boleh lebih dari :max karakter.'),
+            'name.not_in' => __('Nama peran “Super User” dicadangkan untuk peran sistem.'),
+            'name.unique' => __('Nama peran sudah digunakan.'),
+            'description.string' => __('Deskripsi peran harus berupa teks.'),
+            'description.max' => __('Deskripsi peran tidak boleh lebih dari :max karakter.'),
         ];
     }
 }

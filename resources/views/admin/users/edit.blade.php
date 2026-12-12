@@ -3,16 +3,6 @@
 @section('title', __('Edit Pengguna — HIMASI Connect'))
 
 @section('content')
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('admin.users.index') }}">{{ __('Manajemen Pengguna dan Hak Akses') }}</a></li>
-            <li class="breadcrumb-item">
-                <a href="{{ route('admin.users.show', $managedUser) }}">{{ $managedUser->name }}</a>
-            </li>
-            <li class="breadcrumb-item active" aria-current="page">{{ __('Edit') }}</li>
-        </ol>
-    </nav>
 
     <section class="card dashboard-hero mb-4">
         <div class="card-body p-4 p-lg-5">
