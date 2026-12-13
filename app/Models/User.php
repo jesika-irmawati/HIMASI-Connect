@@ -24,7 +24,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'nim/nip',
+        'nim_nip',
         'no_hp',
         'prodi',
         'foto',

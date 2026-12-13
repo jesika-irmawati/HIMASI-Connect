@@ -119,11 +119,15 @@ class LoginRequest extends FormRequest
     /**
      * Determine whether the login identifier is an email or a NIM.
      */
-    protected function loginField(): string
-    {
-        return str_contains($this->string('login')->toString(), '@') ? 'email' : 'nim/nip';
-    }
-
+/**
+ * Determine whether the login identifier is an email or a NIM/NIP.
+ */
+protected function loginField(): string
+{
+    return str_contains($this->string('login')->toString(), '@')
+        ? 'email'
+        : 'nim_nip';
+}
     /**
      * Get the rate limiting throttle key for the request.
      */

@@ -1259,7 +1259,7 @@ html[data-bs-theme="dark"] .voting-tabs .nav-link.active {
 
     .auth-panel-content {
         width: 100%;
-        max-width: 440px;
+        max-width: 340px;
         margin: auto 0;
     }
 
@@ -1290,6 +1290,11 @@ html[data-bs-theme="dark"] .voting-tabs .nav-link.active {
         line-height: 1.5;
         text-align: center;
     }
+    .auth-brand,
+.auth-login-title,
+.auth-login-description {
+    transform: translateY(-12px);
+}
 
     .auth-form-group {
         margin-bottom: 1rem;
@@ -1303,8 +1308,8 @@ html[data-bs-theme="dark"] .voting-tabs .nav-link.active {
     }
 
     .auth-panel-content .form-control {
-        min-height: 42px;
-        padding: 0.55rem 0.8rem;
+        min-height: 36px;
+        padding: 0.35rem 0.8rem;
         border: 1px solid var(--himasi-login-blue);
         border-radius: 0.6rem;
         background: var(--himasi-login-gray);
@@ -1326,9 +1331,10 @@ html[data-bs-theme="dark"] .voting-tabs .nav-link.active {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 0.5rem;
+        gap: 1px;
         margin: 0.85rem 0 1rem;
-        font-size: 13px;
+        font-size: 12px;
+        transform: translateY(-8px);
     }
 
     .auth-login-options .form-check {
@@ -1337,9 +1343,21 @@ html[data-bs-theme="dark"] .voting-tabs .nav-link.active {
 
     .auth-login-options a {
         color: #dc3545;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 700;
         text-decoration: none;
+    }
+
+    .auth-login-options .form-check-label {
+        font-size: 12px;
+    }
+    .auth-login-options .form-check-input:checked {
+        background-color: var(--himasi-login-navy);
+        border-color: var(--himasi-login-navy);
+    }
+    .auth-login-options .form-check-input:focus {
+        border-color: var(--himasi-login-navy);
+        box-shadow: 0 0 0 0.2rem rgba(22, 58, 138, 0.2);
     }
 
     .auth-login-options a:hover {
@@ -1353,14 +1371,15 @@ html[data-bs-theme="dark"] .voting-tabs .nav-link.active {
         justify-content: center;
     }
 
-    .auth-submit-button {
+    .auth-panel-content .auth-submit-button {
         width: 90px;
-        min-height: 20px;
-        padding: 0 0.3rem;
+        min-height: 34px;
+        padding: 0.2rem 0.3rem;
         border-radius: 0.6rem;
         font-size: 13px;
         font-weight: 600;
     }
+
 
     .auth-panel-content .btn-primary {
         --bs-btn-bg: var(--himasi-login-blue);
@@ -1397,8 +1416,8 @@ html[data-bs-theme="dark"] .voting-tabs .nav-link.active {
         justify-content: center;
         align-items: center;
         gap: 0.5rem;
-        min-height: 42px;
-        padding: 0.5rem;
+        min-height: 34px;
+        padding: 0.2rem 0.5rem;
         border: 1px solid var(--himasi-login-blue);
         border-radius: 0.6rem;
         background: #ffffff;
@@ -1409,6 +1428,12 @@ html[data-bs-theme="dark"] .voting-tabs .nav-link.active {
     .auth-google-note {
         color: #8a96a6;
         font-size: 11px;
+    }
+
+    .auth-google-icon {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
     }
 
     .auth-footer {
@@ -1428,6 +1453,7 @@ html[data-bs-theme="dark"] .voting-tabs .nav-link.active {
     .auth-panel {
         padding-top: 0.5rem;
         padding-bottom: 0.5rem;
+
     }
 
     .auth-brand {
@@ -1816,4 +1842,57 @@ html[data-bs-theme="dark"] .voting-tabs .nav-link.active {
     opacity: 0;
     transform: translateY(-8px);
     pointer-events: none;
+}
+/* Filter status notifikasi */
+.notification-status-button {
+    background-color: #FFFFFF;
+    font-weight: 400;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Belum Dibaca - merah */
+.notification-status-unread {
+    border: 1px solid #dc3545;
+    color: #dc3545;
+}
+
+.notification-status-unread:hover,
+.notification-status-unread:focus-visible,
+.notification-status-unread.active {
+    border-color: #dc3545;
+    background-color: #dc3545;
+    color: #FFFFFF;
+}
+
+/* Sudah Dibaca - hijau */
+.notification-status-read {
+    border: 1px solid #198754;
+    color: #198754;
+}
+
+.notification-status-read:hover,
+.notification-status-read:focus-visible,
+.notification-status-read.active {
+    border-color: #198754;
+    background-color: #198754;
+    color: #FFFFFF;
+}
+@media (min-width: 992px) {
+    .notification-summary-column {
+        padding-top: 4rem;
+
+    }
+}
+/* Label informasi profil */
+.profile-info-label {
+    color: var(--himasi-blue-dark);
+    font-weight: 700;
+}
+.profile-info-list {
+    row-gap: 1.25rem;
+}
+
+.profile-info-label {
+    color: #163A8A;
+    font-weight: 700;
 }

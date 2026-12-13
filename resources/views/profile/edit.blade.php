@@ -8,12 +8,6 @@
         $roleName = $role?->name ?? __('Tanpa Peran');
     @endphp
 
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ __('Profil Saya') }}</li>
-        </ol>
-    </nav>
 
     @if (session('status'))
         <div class="alert alert-success" role="status">
@@ -93,12 +87,6 @@
                     </div>
                 </div>
 
-                <div class="text-lg-end">
-                    <span class="badge rounded-pill text-bg-light border mb-2">{{ __('Profil Saya') }}</span>
-                    <p class="small text-secondary mb-0">
-                        {{ __('Kelola informasi akun dan keamanan kata sandi Anda.') }}
-                    </p>
-                </div>
             </div>
         </div>
     </section>
@@ -131,32 +119,33 @@
                         <div class="small text-secondary">{{ $roleName }}</div>
                     </div>
 
-                    <dl class="row small mb-0">
-                        <dt class="col-5 text-secondary fw-normal">NIM</dt>
-                        <dd class="col-7 mb-2 text-end">{{ $user->nim ?: __('Belum diisi') }}</dd>
+                    <dl class="row small mb-0 profile-info-list">
+    <dt class="col-5 profile-info-label">NIM/NIP</dt>
+    <dd class="col-7 mb-2 text-end">{{ $user->nim_nip ?: __('Belum diisi') }}</dd>
 
-                        <dt class="col-5 text-secondary fw-normal">{{ __('Program studi') }}</dt>
-                        <dd class="col-7 mb-2 text-end">{{ $user->prodi ?: __('Belum diisi') }}</dd>
+    <dt class="col-5 profile-info-label">{{ __('Program Studi') }}</dt>
+    <dd class="col-7 mb-2 text-end">{{ $user->prodi ?: __('Belum diisi') }}</dd>
 
-                        <dt class="col-5 text-secondary fw-normal">{{ __('Nomor HP') }}</dt>
-                        <dd class="col-7 mb-2 text-end">{{ $user->no_hp ?: __('Belum diisi') }}</dd>
+    <dt class="col-5 profile-info-label">{{ __('Nomor HP') }}</dt>
+    <dd class="col-7 mb-2 text-end">{{ $user->no_hp ?: __('Belum diisi') }}</dd>
 
-                        <dt class="col-5 text-secondary fw-normal">{{ __('Jabatan') }}</dt>
-                        <dd class="col-7 mb-2 text-end">{{ $user->position ?: __('Tanpa jabatan') }}</dd>
+    <dt class="col-5 profile-info-label">{{ __('Jabatan') }}</dt>
+    <dd class="col-7 mb-2 text-end">{{ $user->position ?: __('Tanpa jabatan') }}</dd>
 
-                        <dt class="col-5 text-secondary fw-normal">{{ __('Status') }}</dt>
-                        <dd class="col-7 mb-2 text-end">{{ $user->is_active ? __('Aktif') : __('Nonaktif') }}</dd>
+    <dt class="col-5 profile-info-label">{{ __('Status') }}</dt>
+    <dd class="col-7 mb-2 text-end">{{ $user->is_active ? __('Aktif') : __('Nonaktif') }}</dd>
 
-                        <dt class="col-5 text-secondary fw-normal">{{ __('Terakhir masuk') }}</dt>
-                        <dd class="col-7 mb-2 text-end">
-                            {{ $user->last_login_at?->locale(app()->getLocale())->translatedFormat('d M Y, H:i') ?? __('Belum pernah') }}
-                        </dd>
+    <dt class="col-5 profile-info-label">{{ __('Terakhir Masuk') }}</dt>
+    <dd class="col-7 mb-2 text-end">
+        {{ $user->last_login_at?->locale(app()->getLocale())->translatedFormat('d M Y, H:i') ?? __('Belum pernah') }}
+    </dd>
 
-                        <dt class="col-5 text-secondary fw-normal">{{ __('Bergabung') }}</dt>
-                        <dd class="col-7 mb-0 text-end">
-                            {{ $user->created_at?->locale(app()->getLocale())->translatedFormat('d M Y') ?? '-' }}
-                        </dd>
-                    </dl>
+    <dt class="col-5 profile-info-label">{{ __('Bergabung') }}</dt>
+    <dd class="col-7 mb-0 text-end">
+        {{ $user->created_at?->locale(app()->getLocale())->translatedFormat('d M Y') ?? '-' }}
+    </dd>
+</dl>
+
                 </div>
             </section>
         </aside>
@@ -177,7 +166,7 @@
                             @method('PATCH')
 
                             <div class="mb-3">
-                                <label for="name" class="form-label fw-semibold">
+                            <label for="title" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                                     {{ __('Nama Lengkap') }} <span class="text-danger">*</span>
                                 </label>
                                 <input
@@ -198,7 +187,7 @@
 
                             <div class="row g-3 mb-3">
                                 <div class="col-md-6">
-                                    <label for="email" class="form-label fw-semibold">
+                                <label for="title" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                                         {{ __('Email') }} <span class="text-danger">*</span>
                                     </label>
                                     <input
@@ -219,15 +208,15 @@
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label for="nim" class="form-label fw-semibold">
-                                        NIM <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
+                                <label for="title" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
+                                        NIM/NIP <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
                                     </label>
                                     <input
                                         type="text"
-                                        class="form-control @error('nim') is-invalid @enderror"
-                                        id="nim"
-                                        name="nim"
-                                        value="{{ old('nim', $user->nim) }}"
+                                        class="form-control @error('nim_nip') is-invalid @enderror"
+                                        id="nim_nip"
+                                        name="nim_nip"
+                                        value="{{ old('nim_nip', $user->nim_nip) }}"
                                         maxlength="20"
                                         placeholder="{{ __('Contoh: 2021000001') }}"
                                         autocomplete="off"
@@ -235,14 +224,14 @@
                                     @error('nim')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
-                                    <div class="form-text">{{ __('NIM harus unik jika diisi.') }}</div>
+                                    <div class="form-text">{{ __('NIM/NIP harus unik jika diisi.') }}</div>
                                 </div>
                             </div>
 
                             <div class="row g-3 mb-3">
                                 <div class="col-md-6">
-                                    <label for="no_hp" class="form-label fw-semibold">
-                                        {{ __('Nomor HP') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
+                                <label for="title" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
+                                {{ __('Nomor HP') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
                                     </label>
                                     <input
                                         type="text"
@@ -260,7 +249,7 @@
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label for="prodi" class="form-label fw-semibold">
+                                <label for="title" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                                         {{ __('Program Studi') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
                                     </label>
                                     <input
@@ -280,7 +269,7 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="photo" class="form-label fw-semibold">
+                            <label for="title" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                                     {{ __('Foto Profil') }} <span class="text-secondary fw-normal">{{ __('(opsional)') }}</span>
                                 </label>
                                 <input
@@ -328,7 +317,7 @@
                             </div>
 
                             <div class="d-flex flex-wrap gap-2">
-                                <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-himasi-pink">
                                     <i class="bi bi-save me-1" aria-hidden="true"></i>
                                     {{ __('Simpan Perubahan') }}
                                 </button>
@@ -366,7 +355,7 @@
                             @method('PATCH')
 
                             <div class="mb-3">
-                                <label for="current_password" class="form-label fw-semibold">
+                            <label for="title" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                                     {{ __('Kata Sandi Saat Ini') }} <span class="text-danger">*</span>
                                 </label>
                                 <input
@@ -384,7 +373,7 @@
 
                             <div class="row g-3 mb-3">
                                 <div class="col-md-6">
-                                    <label for="password" class="form-label fw-semibold">
+                                <label for="title" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                                         {{ __('Kata Sandi Baru') }} <span class="text-danger">*</span>
                                     </label>
                                     <input
@@ -402,7 +391,7 @@
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label for="password_confirmation" class="form-label fw-semibold">
+                                <label for="title" class="form-label fw-semibold" style="color: #163A8A; font-size: 16px;">
                                         {{ __('Konfirmasi Kata Sandi Baru') }} <span class="text-danger">*</span>
                                     </label>
                                     <input

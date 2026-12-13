@@ -13,12 +13,6 @@
         ];
     @endphp
 
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Beranda') }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ __('Notifikasi') }}</li>
-        </ol>
-    </nav>
 
     @if (session('status'))
         <div class="alert alert-success" role="status">
@@ -40,16 +34,12 @@
                 <div>
                     <span class="badge rounded-pill text-bg-light border mb-3">{{ __('Notifikasi') }}</span>
                     <h1 class="h2 fw-bold mb-2">{{ __('Notifikasi') }}</h1>
-                    <p class="text-secondary mb-0">
+                    <p class="mb-0" style="color: var(--himasi-blue-dark); font-weight: 400;">
                         {{ __('Pantau pemberitahuan kegiatan, pengumuman, voting, dan informasi sistem untuk akun Anda.') }}
                     </p>
                 </div>
 
                 <div class="text-lg-end">
-                    <span class="badge text-bg-light border">
-                        <i class="bi bi-bell me-1" aria-hidden="true"></i>
-                        {{ __(':count notifikasi', ['count' => $notifications->total()]) }}
-                    </span>
 
                     @if ($canMarkAllRead && $stats[1]['value'] > 0)
                         <form method="POST" action="{{ route('notifications.mark-all-read') }}" class="mt-3">
@@ -103,7 +93,13 @@
 
                     <a
                         href="{{ route('notifications.index', $statusQuery) }}"
-                        class="btn btn-sm {{ $status === $statusValue ? 'btn-primary' : 'btn-outline-secondary' }}"
+                        class="btn btn-sm
+    {{ $statusValue === 'unread'
+        ? 'notification-status-button notification-status-unread'
+        : ($statusValue === 'read'
+            ? 'notification-status-button notification-status-read'
+            : ($status === $statusValue ? 'btn-primary' : 'btn-outline-secondary')) }}
+    {{ in_array($statusValue, ['unread', 'read'], true) && $status === $statusValue ? 'active' : '' }}"
                         @if ($status === $statusValue) aria-current="true" @endif
                     >
                         {{ $statusLabel }}
@@ -147,13 +143,11 @@
                         @endforeach
                     </select>
                 </div>
-
                 <div class="col-6 col-lg-3 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary flex-grow-1">
+                <button type="submit" class="btn btn-primary forum-apply-button flex-grow-1">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i>
                         {{ __('Terapkan') }}
                     </button>
-
                     @if ($hasFilter)
                         <a href="{{ route('notifications.index') }}" class="btn btn-outline-secondary">
                             {{ __('Reset') }}
@@ -272,11 +266,6 @@
                             {{ $hasFilter ? __('Tidak ada notifikasi yang cocok dengan pencarian atau filter.') : __('Belum ada notifikasi untuk ditampilkan.') }}
                         </p>
 
-                        @if ($hasFilter)
-                            <a href="{{ route('notifications.index') }}" class="btn btn-outline-secondary">
-                                {{ __('Tampilkan semua notifikasi') }}
-                            </a>
-                        @endif
                     </div>
                 </div>
             @endforelse
@@ -288,7 +277,7 @@
             @endif
         </div>
 
-        <aside class="col-lg-4">
+        <aside class="col-lg-4 notification-summary-column">
             <section class="card dashboard-card mb-4">
                 <div class="card-header d-flex justify-content-between align-items-start gap-2">
                     <div>
@@ -321,44 +310,6 @@
                             </span>
                         </a>
                     @endforeach
-                </div>
-            </section>
-
-            <section class="card dashboard-card">
-                <div class="card-header">
-                    <h2 class="h5 mb-1">{{ __('Aksi Cepat') }}</h2>
-                    <p class="small text-secondary mb-0">{{ __('Kelola notifikasi Anda dengan cepat.') }}</p>
-                </div>
-
-                <div class="card-body d-grid gap-2">
-                    <a href="{{ route('notifications.index', ['status' => 'unread']) }}" class="btn btn-outline-primary">
-                        <i class="bi bi-envelope me-1" aria-hidden="true"></i>
-                        {{ __('Lihat Belum Dibaca') }}
-                    </a>
-
-                    <a href="{{ route('notifications.index', ['status' => 'read']) }}" class="btn btn-outline-secondary">
-                        <i class="bi bi-envelope-open me-1" aria-hidden="true"></i>
-                        {{ __('Lihat Sudah Dibaca') }}
-                    </a>
-
-                    @if ($canMarkAllRead)
-                        <form method="POST" action="{{ route('notifications.mark-all-read') }}">
-                            @csrf
-                            @method('PATCH')
-
-                            <button type="submit" class="btn btn-outline-success w-100">
-                                <i class="bi bi-check2-all me-1" aria-hidden="true"></i>
-                                {{ __('Tandai Semua Dibaca') }}
-                            </button>
-                        </form>
-                    @endif
-
-                    @if ($hasFilter)
-                        <a href="{{ route('notifications.index') }}" class="btn btn-outline-secondary">
-                            <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>
-                            {{ __('Reset Filter') }}
-                        </a>
-                    @endif
                 </div>
             </section>
         </aside>

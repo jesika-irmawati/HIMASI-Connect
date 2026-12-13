@@ -80,8 +80,10 @@ if (!storedTheme() && window.matchMedia) {
         media.addListener(followSystem);
     }
 }
-// Toast notification khusus halaman autentikasi.
-document.querySelectorAll('[data-auth-toast]').forEach((toast) => {
+// Notifikasi sukses otomatis untuk seluruh halaman.
+document.querySelectorAll(
+    '.alert.alert-success, [data-auth-toast], [data-auto-dismiss]'
+).forEach((toast) => {
     window.setTimeout(() => {
         toast.classList.add('auth-toast-hide');
 
